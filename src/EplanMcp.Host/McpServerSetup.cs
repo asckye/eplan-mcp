@@ -102,10 +102,12 @@ internal static class McpServerSetup
             registry.Apply(options.ToolCollection ?? [], choice.Profile);
             options.ServerInstructions = ServerInstructions.Text + (options.ToolCollection?.Any(t => t.ProtocolTool.Name == ContextTools.GetTool) == true ? ServerInstructions.Plugins : string.Empty);
 
-            // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022).
+            // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022); the
+            // engineering prompts name full-profile tools, so they follow the same rule (ADR-0068).
             if (choice.Profile != ToolProfile.Full)
             {
                 options.ResourceCollection?.Clear();
+                options.PromptCollection?.Clear();
             }
         });
 
@@ -220,6 +222,7 @@ internal static class McpServerSetup
             .WithResources<PackResources>()
             .WithResources<PlanTools>()
             .WithResources<PlanApplyTools>()
+            .WithPrompts<EngineeringPrompts>(HostJson.Options)
             .WithMessageFilters(filters => filters.AddIncomingFilter(PlanApplyTools.CancelApply))
             .WithRequestFilters(filters => filters.AddCallToolFilter(UnknownArgumentFilter.Apply));
     }

@@ -1,0 +1,87 @@
+﻿{
+  "prompts": [
+    {
+      "name": "bom_readiness",
+      "title": "Check an EPLAN BOM for ordering",
+      "description": "Checks whether a project's parts list is ready for purchasing: missing order numbers, manufacturers, database entries and macros, inconsistent types, devices without parts. Reads only.",
+      "arguments": [
+        {
+          "name": "project",
+          "description": "Project name or path, as eplan_project_list gives it.",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "description": "Manufacturer short name or text to limit the check to, for example SIE; omitted means all parts.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "plc_io_check",
+      "title": "Check PLC I/O in EPLAN",
+      "description": "Checks a project's PLC cards and I/O points against an I/O list: overview, rack and function pages are one device, every used channel is addressed and commented, symbolic addresses name the final device. Reads only.",
+      "arguments": [
+        {
+          "name": "project",
+          "description": "Project name or path, as eplan_project_list gives it.",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "description": "Cards or pages to check, for example =K1+UC1-KE1..KE4; omitted means every PLC card.",
+          "required": false
+        },
+        {
+          "name": "pack",
+          "description": "Rule pack (plugin) ID with the company's PLC conventions; omitted means the enabled ones.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "project_review",
+      "title": "Review an EPLAN project",
+      "description": "Reviews a whole project or a page range: plugin rules, EPLAN's check, supply, interruption pairing, potentials, unique terminal and cable names, parts and PLC, as one table by severity. Reads only.",
+      "arguments": [
+        {
+          "name": "project",
+          "description": "Project name or path, as eplan_project_list gives it.",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "description": "Pages to review, for example =AP+ST1/1..10; omitted means the whole project.",
+          "required": false
+        },
+        {
+          "name": "pack",
+          "description": "Rule pack (plugin) ID to review against; omitted means the enabled ones.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "schematic_drawing",
+      "title": "Draw EPLAN pages to a standard",
+      "description": "Draws or extends schematic pages to the drawing rules and a company or country rule pack: ledgers first, one representative page reviewed until clean, then the rest.",
+      "arguments": [
+        {
+          "name": "project",
+          "description": "Project name or path, as eplan_project_list gives it.",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "description": "What to draw: the pages or the circuits, for example 'motor M1 power and sensor pages'.",
+          "required": false
+        },
+        {
+          "name": "pack",
+          "description": "Rule pack (plugin) ID of the standard to draw to; omitted means the enabled ones.",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
