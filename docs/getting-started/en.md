@@ -29,7 +29,9 @@ After verification, right-click the ZIP → Properties → select **Unblock**, i
 
 Extract the entire ZIP, which contains one top-level folder, `EplanMcp-<version>`. Move that whole folder to a short, permanent location; you can rename it to `D:\EplanMcp`. Keep every file and subfolder together; do not copy only the EXE or launch it from an archive preview. This program folder is separate from the data root, `%USERPROFILE%\EplanMcp`. No administrator privileges or PATH changes are needed.
 
-Close EPLAN and open **`D:\EplanMcp\workbench\EplanMcp.Workbench.exe`** (adjust the prefix for your location). On the status page, tick the detected variants you use, such as Electric P8 and Pro Panel, then choose "Register EPLAN add-in" and read each result. Keep the program folder at this location afterwards.
+Close EPLAN and open **`D:\EplanMcp\workbench\EplanMcp.Workbench.exe`** (adjust the prefix for your location). The status page ticks Electric P8 in advance (Pro Panel when Electric P8 is not installed). **Tick only the variants you have a licence for**, then choose "Register chosen" and read each result. A variant without a licence (CPM or View, for example) stops at EPLAN's licence window during registration; the variants after it are then not tried, and the result names the variant that left EPLAN open. Keep the program folder at this location afterwards.
+
+You can also skip registration and start your usual EPLAN from its shortcut: while Workbench runs, it notices that this EPLAN has not loaded the add-in and says on the status page which variant it is. Choose "Register after EPLAN closes", then close EPLAN as usual, and Workbench registers the add-in for that variant only.
 
 Registration starts EPLAN, waits for the add-in to load, then requests a normal shutdown of that instance. Handle and close any login or licence windows yourself; do not force the process to end. A system messages window that EPLAN shows at start-up is closed for you so that EPLAN can close, and its messages stay in EPLAN's system log. Only after registration succeeds should you start your usual EPLAN instance and open a project.
 

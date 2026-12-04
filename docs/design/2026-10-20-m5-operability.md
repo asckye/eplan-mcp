@@ -22,7 +22,7 @@
 |---|---|
 | 审批队列 | 默认页面，`Ctrl+1`；等待和本次运行中已回答的问题 |
 | 审计 | `Ctrl+2`；日期、工具、项目、决定和结果筛选，详情抽屉、打开目录、`audit verify --format json` |
-| 状态 | `Ctrl+3`；打开或刷新时调用 `doctor --format json`，不自动轮询 |
+| 状态 | `Ctrl+3`；打开或刷新时调用 `doctor --format json`，不自动轮询；插件监视的横幅见 4.2“Workbench 插件监视” |
 | MCP 与客户端 | `Ctrl+4`；客户端卡片多选，`client-config --dry-run --format json` 预览，再确认写入；Claude Code 插件命令、VM 连接设置 |
 | 设置抽屉 | 语言、主题、登录时启动，`config.json` 只读及用默认程序打开 |
 
@@ -168,7 +168,8 @@ flowchart LR
   - 命令行：`install-addin [--variant <变体>]… [--format json]`、`uninstall-addin [--format json]`。不带 `--variant` 时注册找到的全部变体；Workbench 按勾选逐个传 `--variant`。变体是 `<Program Files>\EPLAN\<变体>\<版本目录>\Bin\W3u.exe` 存在的目录（A22），`--variant` 不区分大小写；有一个没有安装时什么都不做，并列出已安装的变体。
   - 版本：支持范围 2024–2027 内的都注册，未实测的（ADR-0009）附说明；范围外的跳过；只有范围外的版本时报 `no_eplan` 并列出找到的版本。
   - 插件：只看运行中的 `eplanmcp.exe` 旁边。安装布局为 `<app>\bridge\net481\EplanMcp.Bridge.Eplan.dll`，去掉整个 `<app>\bridge\` 的下载标记；开发时（Host 在 `src\EplanMcp.Host\bin\<配置>\<框架>\`）用同一配置的 `src\EplanMcp.Bridge.Eplan\bin\<配置>\net481\` 中的插件，去掉这个目录的标记；两处都没有时报告找过的路径。
-  - 运行中的判断：本 Windows 会话中有任何 `EPLAN.exe` 在运行就拒绝。从外面判断不出运行中的 EPLAN 是哪个变体：`HKCU\Software\EPLAN\RemoteServer\<端口>` 的 `EplanProductVariant` 实测是授权名称"Eplan Demo System"（A1），不是变体名，所以不用它。
+  - 运行中的判断：本 Windows 会话中有任何 `EPLAN.exe` 在运行就拒绝。`HKCU\Software\EPLAN\RemoteServer\<端口>` 的 `EplanProductVariant` 实测是授权名称"Eplan Demo System"（A1），不是变体名，所以不用它。运行中 EPLAN 的命令行带 `/Variant:`（快捷方式都带，Bridge 也从这里读变体），可以从外面读出（2026-12-04 起 `addin-variants` 用它）；但另起一个 EPLAN 会加载全部插件（A23），所以注册仍要求没有 EPLAN 在运行。
+  - 一个变体留下 EPLAN 之后（2026-12-04）：某个变体启动的 EPLAN 没有在等待时间内加载插件、留着没有关时，后面的变体不再尝试，结果为 `skipped`，问题 `left_open_before` 写明前面哪个变体留下了哪个进程。以前它们都因“EPLAN 正在运行”被拒绝，掩盖了真正的原因（虚拟机上第一个注册的 CPM 没有许可，停在授权窗口上，后面四个变体全部报“请先关闭所有 EPLAN”）。
   - 启动：经 shell 启动 `EPLAN.exe`，工作目录是 EPLAN 的 `Bin`：EPLAN 不继承 eplanmcp 的句柄（否则读取 eplanmcp 输出的安装程序、Workbench 要等到 EPLAN 退出），留下的 EPLAN 也不占用 `app\` 目录。
   - 等待与关闭：每 0.5 秒查一次管道，等到所启动进程的 `EplanMcp.Bridge.<进程号>.*` 出现，最多 2 分钟；然后像点关闭按钮一样请 EPLAN 关闭，每 3 秒再请一次，最多 60 秒。每次请求之前都要刷新进程对象：.NET 的 `Process` 缓存第一次找到的主窗口句柄，EPLAN 启动早期是启动画面，不刷新时请求都发给了它（A23，第二轮实机核对）。主窗口不可用（有模态对话框，例如插件加载失败或撤销出错时的"系统消息"窗口）或到时没有退出时，不强制结束，请工程师自己关闭。
   - 判断已注册：管道只说明有一个注册加载了，不说明是这一次的（A23：已注册在路径 A 时，插件在启动时从 A 加载，`/register` 路径 B 没有生效）。所以握手要报告 EPLAN 注册插件的位置（`addinPath`，取自 `IEplAddInShadowCopy.OnBeforeInit`，B2；传的是 DLL 还是目录未核实，两种都接受），与要注册的 DLL 相同才算"已注册"，写入记录。
@@ -176,6 +177,12 @@ flowchart LR
   - 结果：2 分钟内没有管道、EPLAN 仍在运行为"未确认"，EPLAN 留着，**也写入记录**：工程师处理完登录或授权对话框后注册仍会生效，卸载要能撤销它；管道出现之前 EPLAN 就退出为"失败"，不记录。任何一项有问题时退出码为 1，跳过的不算。
   - 撤销：只运行现在仍然安装着的 `EPLAN.exe` 和变体，从不运行记录中写的其他程序；EPLAN 或变体已经不在时跳过并删除这条记录。撤销时插件先加载、再执行 `/unregister`（A23），所以同样等管道出现、再等 10 秒，然后删除记录、关闭 EPLAN；未确认或失败时保留记录，可以再运行一次。`/unregister` 按程序集名撤销，不论注册指向哪里：别人后来注册的也会被撤销，启动 EPLAN 之前看不出来。
   - `doctor` 的三项检查（插件文件带下载标记、记录的变体在运行但插件没有加载、Q15 的情况）留到后续 PR。
+  - **Workbench 插件监视**（项目负责人 2026-12-04 决定）：已安装的变体不等于有许可的变体，没有许可的变体在注册时会停在授权窗口上；工程师实际启动的变体一定有许可。所以：
+    - `addin-variants --format json`（schema 2）除已安装的变体外，还报告有注册记录的变体（`registered`），以及本会话中每个运行的 EPLAN：进程号、命令行 `/Variant:` 指明的已安装变体（读不出时为 `null`）、插件管道是否已经出现。它不启动也不写任何东西。
+    - Workbench 每 5 秒自己列一次 EPLAN 进程（不运行 Host）。发现新的 EPLAN 时问一次 `addin-variants`；它的变体没有注册记录、插件也没有加载时立即提示；有注册记录的，启动 3 分钟后插件仍没有加载才提示（EPLAN 可能启动得慢或停在登录窗口上）；同一进程只提示一次，Host 出错时至少隔 15 秒再问。注册命令运行期间，它启动的 EPLAN 不在监视范围内。这是状态页“不自动轮询”的唯一例外，`doctor` 仍然不轮询。
+    - 提示是状态页上的横幅，再加一条 toast，窗口隐藏或最小化时改为托盘通知。读得出变体时有“EPLAN 关闭后自动注册”按钮；之后全部 EPLAN 关闭时，Workbench 只为这些变体运行 `install-addin`，结果照常显示。读不出变体时请工程师在下面勾选。
+    - 没有勾选任何变体时，“一键注册插件”不再勾选全部变体，而是取默认选择：有注册记录的变体和正在运行但没有插件的 EPLAN 的变体；都没有时为 Electric P8，没有 Electric P8 时为 Pro Panel。首次打开状态页时也预先勾选这个默认选择。
+    - 限制：开发时用 `eng\scripts\eplan-addin.ps1` 做的注册不在记录里，这样的 EPLAN 会被立即提示一次。
 
 ### 4.3 ZIP、升级、卸载与离线
 - **交付**：只提供 ZIP，见 ADR-0016 的 2026-10-22 修订；不再构建 Inno Setup。

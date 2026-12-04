@@ -70,7 +70,11 @@ internal sealed class StatusView(HostCommands host, Func<bool> accepting) : INot
         ("Status.Group.Environment", ["msix", "path.length", "host.version"]),
     ];
 
+    /// <summary>The variants nearly every licence has, in that order, for a machine with nothing registered or running.</summary>
+    private static readonly string[] _common = ["Electric P8", "Pro Panel"];
+
     private DoctorReport? _report;
+    private IReadOnlyList<string> _choice = [];
     private HostCommandException? _error;
     private AddinReport? _addins;
 
@@ -121,7 +125,15 @@ internal sealed class StatusView(HostCommands host, Func<bool> accepting) : INot
         try
         {
             (_report, _error) = (await host.DoctorAsync(cancellationToken).ConfigureAwait(true), null);
-            Variants = [.. (await host.VariantsAsync(cancellationToken).ConfigureAwait(true)).Variants.Select(v => Variants.FirstOrDefault(c => c.Name == v) ?? new VariantChoice(v))];
+            AddinVariants found = await host.VariantsAsync(cancellationToken).ConfigureAwait(true);
+            bool first = Variants.Count == 0;
+            Variants = [.. found.Variants.Select(v => Variants.FirstOrDefault(c => c.Name == v) ?? new VariantChoice(v))];
+            _choice = DefaultChoice(found);
+            if (first)
+            {
+                Choose(_choice);
+            }
+
             State = StatusState.Ready;
         }
         catch (HostCommandException ex)
@@ -143,6 +155,70 @@ internal sealed class StatusView(HostCommands host, Func<bool> accepting) : INot
             Changed();
         }
     }
+
+    /// <summary>
+    /// The variants worth registering without asking (owner, 2026-12-04): those registered before and those of a running
+    /// EPLAN without the add-in, which were started and so have a licence; else Electric P8, else Pro Panel. Never every
+    /// installed variant: one without a licence stops at the licence dialog of the EPLAN that registration starts.
+    /// </summary>
+    internal static IReadOnlyList<string> DefaultChoice(AddinVariants found)
+    {
+        string[] used = [.. found.Variants.Where(v => found.Registered.Contains(v, StringComparer.OrdinalIgnoreCase)
+            || found.Running.Any(r => !r.AddinLoaded && string.Equals(r.Variant, v, StringComparison.OrdinalIgnoreCase)))];
+        if (used.Length > 0)
+        {
+            return used;
+        }
+
+        string? common = _common.FirstOrDefault(c => found.Variants.Contains(c, StringComparer.OrdinalIgnoreCase));
+        return common is null ? [] : [found.Variants.First(v => v.Equals(common, StringComparison.OrdinalIgnoreCase))];
+    }
+
+    /// <summary>Ticks exactly <paramref name="variants"/> among the installed ones.</summary>
+    public void Choose(IEnumerable<string> variants)
+    {
+        string[] chosen = [.. variants];
+        foreach (VariantChoice variant in Variants)
+        {
+            variant.IsSelected = chosen.Contains(variant.Name, StringComparer.OrdinalIgnoreCase);
+        }
+
+        Changed();
+    }
+
+    /// <summary>"Register" with nothing ticked: ticks <see cref="DefaultChoice"/> instead of every variant; false when that is empty.</summary>
+    public bool ChooseDefault()
+    {
+        if (Variants.Any(v => v.IsSelected))
+        {
+            return true;
+        }
+
+        Choose(_choice);
+        return Variants.Any(v => v.IsSelected);
+    }
+
+    /// <summary>An EPLAN the add-in watch found without the add-in, for the banner; null when there is none to show.</summary>
+    public AddinMissing? Missing
+    {
+        get;
+        set
+        {
+            field = value;
+            Changed();
+        }
+    }
+
+    /// <summary>The variants to register once every EPLAN is closed (the watch keeps them).</summary>
+    public IReadOnlyList<string> Pending
+    {
+        get;
+        set
+        {
+            field = value;
+            Changed();
+        }
+    } = [];
 
     public async Task RegisterAsync(bool uninstall, CancellationToken cancellationToken)
     {
@@ -222,7 +298,7 @@ internal sealed class StatusView(HostCommands host, Func<bool> accepting) : INot
             {
                 AddinResultKind.NotConfirmed => CheckStatus.Warning,
                 AddinResultKind.Failed or AddinResultKind.Refused => CheckStatus.Failure,
-                AddinResultKind.Skipped => CheckStatus.Info,
+                AddinResultKind.Skipped => result.Problem is null ? CheckStatus.Info : CheckStatus.Warning,
                 _ => result.Problem is null ? CheckStatus.Ok : CheckStatus.Failure,
             };
             lines.Add(new(status, Text(Catalogue.Chinese, true), Text(Catalogue.English, false)));

@@ -211,7 +211,27 @@ public partial class MainWindow : Window
     internal void AttachSettings(StartAtLogin login, string configFile, SafetyPolicyStore? policy = null, IShellOpen? shell = null) =>
         SettingsPage.Attach(login, configFile, policy ?? _policy, shell);
 
-    internal void AttachStatus(StatusView view) => StatusPage.Attach(view);
+    internal void AttachStatus(StatusView view, AddinWatch? watch = null)
+    {
+        StatusPage.Attach(view);
+        if (watch is not null)
+        {
+            StatusPage.AttachWatch(watch);
+        }
+    }
+
+    /// <summary>Brings the window back on the checks page, for the add-in watch's notification.</summary>
+    internal void OpenStatus()
+    {
+        Restore();
+        Navigate(WorkbenchPage.Status, NavigationOrigin.Reminder);
+    }
+
+    /// <summary>Whether the engineer would miss a toast: the window is hidden or minimized.</summary>
+    internal bool IsAway => !IsVisible || WindowState == WindowState.Minimized;
+
+    /// <summary>The watch's after-close list is due: register it on the checks page, whose toast says the outcome.</summary>
+    internal Task RegisterAfterCloseAsync(IReadOnlyList<string> variants) => StatusPage.RegisterAfterCloseAsync(variants);
 
     internal void AttachClients(ClientsView view) => ClientsPage.Attach(view);
 

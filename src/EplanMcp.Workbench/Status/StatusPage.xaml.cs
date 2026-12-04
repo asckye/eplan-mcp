@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using EplanMcp.Workbench.Approvals;
 using EplanMcp.Workbench.Shell;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
@@ -13,6 +14,7 @@ namespace EplanMcp.Workbench.Status;
 public partial class StatusPage : UserControl, IWorkbenchPage
 {
     private StatusView? _view;
+    private AddinWatch? _watch;
 
     public StatusPage()
     {
@@ -44,6 +46,9 @@ public partial class StatusPage : UserControl, IWorkbenchPage
         view.PropertyChanged += OnViewChanged;
         Show();
     }
+
+    /// <summary>The add-in watch whose findings the banner shows and whose after-close list its buttons fill.</summary>
+    internal void AttachWatch(AddinWatch watch) => _watch = watch;
 
     internal void Refresh()
     {
@@ -101,6 +106,7 @@ public partial class StatusPage : UserControl, IWorkbenchPage
         IReadOnlyList<StatusLine> suspensions = view.Suspensions;
         SuspensionBanner.Visibility = suspensions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         Suspensions.ItemsSource = suspensions;
+        ShowMissing(view, loc);
 
         // Workbench 4.0: what needs handling first, then what passed; each check with its group as a tag.
         CheckRow[] rows = [.. view.Groups.SelectMany(g => g.Lines.Select(l => new CheckRow(g.Key, l)))];
@@ -126,7 +132,85 @@ public partial class StatusPage : UserControl, IWorkbenchPage
         }
     }
 
-    /// <summary>The add-in's fix: register it for the variants chosen, all of them when none is.</summary>
+    /// <summary>
+    /// The banner of the add-in watch: what is waiting for EPLAN to close, else the EPLAN found without the add-in. An
+    /// EPLAN whose variant its command line does not name gets no after-close button: which variant it is, the engineer
+    /// says by ticking it below.
+    /// </summary>
+    private void ShowMissing(StatusView view, Loc loc)
+    {
+        string text;
+        bool afterClose = false;
+        if (view.Pending.Count > 0)
+        {
+            text = loc.T("Addin.Missing.Pending", string.Join(loc["Addin.NoteSeparator"], view.Pending.Select(v => ProjectText.Line(v))));
+            DismissButton.Content = loc["Addin.Missing.Cancel"];
+        }
+        else if (view.Missing is { } missing)
+        {
+            afterClose = missing.Variant is not null;
+            text = missing.Variant is { } variant
+                ? loc.T("Addin.Missing.Variant", ProjectText.Line(variant), missing.ProcessId)
+                : loc.T("Addin.Missing.Unknown", missing.ProcessId);
+            DismissButton.Content = loc["Addin.Missing.Dismiss"];
+        }
+        else
+        {
+            MissingBanner.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        MissingBanner.Visibility = Visibility.Visible;
+        AfterCloseButton.Visibility = afterClose ? Visibility.Visible : Visibility.Collapsed;
+        if (MissingText.Text != text)
+        {
+            MissingText.Text = text;
+            AccessibleStatus.Announce(MissingText);
+        }
+    }
+
+    private void OnRegisterAfterClose(object sender, RoutedEventArgs e)
+    {
+        if (_view?.Missing is { Variant: { } variant } && _watch is { } watch)
+        {
+            watch.RegisterAfterClose(variant);
+            _view.Missing = null;
+        }
+    }
+
+    private void OnDismissMissing(object sender, RoutedEventArgs e)
+    {
+        if (_view is not { } view)
+        {
+            return;
+        }
+
+        if (view.Pending.Count > 0)
+        {
+            _watch?.CancelPending();
+        }
+        else
+        {
+            view.Missing = null;
+        }
+    }
+
+    /// <summary>Registers <paramref name="variants"/> now that every EPLAN is closed (the watch's after-close list).</summary>
+    internal Task RegisterAfterCloseAsync(IReadOnlyList<string> variants)
+    {
+        if (_view is not { } view)
+        {
+            return Task.CompletedTask;
+        }
+
+        view.Choose(variants);
+        return RegisterAsync(false);
+    }
+
+    /// <summary>
+    /// The add-in's fix: register it for the variants chosen; with none chosen, for the default choice (registered
+    /// before, or started and so licensed; else Electric P8), never for every installed variant (owner, 2026-12-04).
+    /// </summary>
     private void OnFix(object sender, RoutedEventArgs e) => _ = FixAsync();
 
     internal Task FixAsync()
@@ -136,12 +220,10 @@ public partial class StatusPage : UserControl, IWorkbenchPage
             return Task.CompletedTask;
         }
 
-        if (!view.Variants.Any(v => v.IsSelected))
+        if (!view.ChooseDefault())
         {
-            foreach (VariantChoice variant in view.Variants)
-            {
-                variant.IsSelected = true;
-            }
+            Toasts.Show(Loc.Current["Addin.Choose"], ToastTone.Warning);
+            return Task.CompletedTask;
         }
 
         return RegisterAsync(false);

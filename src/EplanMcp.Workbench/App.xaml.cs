@@ -40,6 +40,7 @@ public sealed partial class App : Application, IDisposable
     private MainWindow? _window;
     private Vm.VmView? _vm;
     private Project.HostToolClient? _tools;
+    private DispatcherTimer? _addinTimer;
 
     /// <summary>The writes the engineer starts in the Workbench, which its approval server answers for (ADR-0065).</summary>
     private readonly EngineerWrites _engineerWrites = new();
@@ -107,7 +108,8 @@ public sealed partial class App : Application, IDisposable
         _tools = hostExecutable is not null ? new Project.HostToolClient(hostExecutable, _engineerWrites) : null; // its writes are answered by _server
         _window.AttachProject(new ProjectView(_tools));
         _window.AttachAudit(new AuditView(_locations.Audit, host, TimeProvider.System));
-        _window.AttachStatus(new StatusView(host, () => _listening && _queue.IsAccepting));
+        var status = new StatusView(host, () => _listening && _queue.IsAccepting);
+        _window.AttachStatus(status, host.IsAvailable ? WatchAddin(host, status) : null);
         _window.AttachClients(clients);
         _window.AttachMcp(_vm, clients, hostExecutable);
         _window.AttachLogs(new LogsView(_locations.Logs, _locations.Config));
@@ -121,6 +123,7 @@ public sealed partial class App : Application, IDisposable
 
     public void Dispose()
     {
+        _addinTimer?.Stop();
         _vm?.Dispose();
         // The Host child ends with the Workbench; a Host that does not stop in two seconds is left to the job's end.
         _tools?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(2));
@@ -137,6 +140,48 @@ public sealed partial class App : Application, IDisposable
     }
 
     private void Restore() => _window?.Restore();
+
+    /// <summary>
+    /// The add-in watch (owner, 2026-12-04): every few seconds on the UI thread, an EPLAN without the add-in goes to the
+    /// checks page's banner, with a toast, or a tray notification while the window is away; the variants chosen there
+    /// are registered once every EPLAN is closed.
+    /// </summary>
+    private AddinWatch WatchAddin(HostCommands host, StatusView status)
+    {
+        var watch = new AddinWatch(host.VariantsAsync, AddinWatch.Running, () => status.State == StatusState.Running, TimeProvider.System);
+        watch.Missing += missing =>
+        {
+            status.Missing = missing;
+            Loc loc = Loc.Current;
+            if (_window is { IsAway: true })
+            {
+                _tray?.Notify(missing.Variant is { } v ? loc.T("Addin.Missing.Tray", v) : loc["Addin.Missing.TrayUnknown"], () => _window.OpenStatus());
+            }
+            else
+            {
+                Toasts.Show(missing.Variant is { } variant ? loc.T("Addin.Missing.Variant", variant, missing.ProcessId) : loc.T("Addin.Missing.Unknown", missing.ProcessId), ToastTone.Warning);
+            }
+        };
+        watch.PendingChanged += () => status.Pending = [.. watch.Pending];
+        watch.Due += variants =>
+        {
+            string names = string.Join(", ", variants);
+            if (_window is { IsAway: true })
+            {
+                _tray?.Notify(Loc.Current.T("Addin.AfterClose.Starting", names), () => _window.OpenStatus());
+            }
+            else
+            {
+                Toasts.Show(Loc.Current.T("Addin.AfterClose.Starting", names), ToastTone.Info);
+            }
+
+            _ = _window?.RegisterAfterCloseAsync(variants);
+        };
+
+        _addinTimer = new DispatcherTimer(AddinWatch.Poll, DispatcherPriority.Background, (_, _) => _ = watch.TickAsync(CancellationToken.None), Dispatcher);
+        _addinTimer.Start();
+        return watch;
+    }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {

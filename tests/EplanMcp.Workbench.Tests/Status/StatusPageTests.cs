@@ -188,11 +188,14 @@ public sealed class StatusPageTests(WpfContext wpf)
             WpfContext.Drain();
             var register = (Button)page.FindName("RegisterButton");
             var unregister = (Button)page.FindName("UnregisterButton");
+            CheckBox box = Descendants<CheckBox>(page).First();
+            Assert.Equal("Electric P8", UIElementAutomationPeer.CreatePeerForElement(box).GetName());
+            Assert.True(box.IsChecked); // the default choice on a machine with nothing registered
+            box.IsChecked = false;
+            WpfContext.Drain();
             Assert.False(register.IsEnabled);
             Assert.True(unregister.IsEnabled);
             Assert.NotEmpty(AutomationProperties.GetHelpText(register));
-            CheckBox box = Descendants<CheckBox>(page).First();
-            Assert.Equal("Electric P8", UIElementAutomationPeer.CreatePeerForElement(box).GetName());
             box.IsChecked = true;
             WpfContext.Drain();
             TaskCompletionSource<HostRun> held = _host.Hold();
@@ -207,6 +210,46 @@ public sealed class StatusPageTests(WpfContext wpf)
             Assert.Contains(Descendants<TextBlock>(page), t => t.Text.Contains(language == AppLanguage.Chinese ? "未确认" : "Not confirmed", StringComparison.Ordinal));
             Assert.Equal(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting((TextBlock)page.FindName("Caption")));
             Assert.NotEmpty(UIElementAutomationPeer.CreatePeerForElement(unregister).GetName());
+        }));
+    }
+
+    [Fact]
+    public void AnEplanWithoutTheAddin_ShowsABanner_WhoseButtonKeepsItsVariantForAfterEplanCloses()
+    {
+        _host.Answer = args => Reply(args, 0, AddinViewTests.Doctor);
+        wpf.RunWithLanguage(AppLanguage.Chinese, () => With(window =>
+        {
+            var view = new StatusView(new HostCommands(_host), () => true);
+            var watch = new AddinWatch(_ => throw new InvalidOperationException("not asked"), () => [], () => false, TimeProvider.System);
+            window.AttachStatus(view, watch);
+            var page = (StatusPage)window.FindName("StatusPage");
+            window.Navigate(WorkbenchPage.Status, NavigationOrigin.Menu);
+            Until(() => _host.Runs.Count >= 2);
+            var banner = (Border)page.FindName("MissingBanner");
+            var afterClose = (Button)page.FindName("AfterCloseButton");
+            Assert.False(banner.IsVisible);
+
+            view.Missing = new(4000, null);
+            WpfContext.Drain();
+            Assert.True(banner.IsVisible);
+            Assert.False(afterClose.IsVisible); // which variant it is, the engineer ticks below
+            Assert.Contains("看不出它是哪个变体", ((TextBlock)page.FindName("MissingText")).Text, StringComparison.Ordinal);
+
+            view.Missing = new(5292, "Electric P8");
+            watch.PendingChanged += () => view.Pending = [.. watch.Pending];
+            WpfContext.Drain();
+            Assert.Contains("EPLAN Electric P8（进程 5292）没有加载 EplanMcp 插件", ((TextBlock)page.FindName("MissingText")).Text, StringComparison.Ordinal);
+            Click(afterClose);
+            WpfContext.Drain();
+
+            Assert.Equal(["Electric P8"], watch.Pending);
+            Assert.Null(view.Missing);
+            Assert.Contains("关闭全部 EPLAN 后", ((TextBlock)page.FindName("MissingText")).Text, StringComparison.Ordinal);
+            Assert.Equal("取消", ((Button)page.FindName("DismissButton")).Content);
+            Click((Button)page.FindName("DismissButton"));
+            WpfContext.Drain();
+            Assert.Empty(watch.Pending);
+            Assert.False(banner.IsVisible);
         }));
     }
 

@@ -76,6 +76,13 @@ internal sealed class TrayIcon : IDisposable
         _icon.ShowBalloonTip(0, Loc.Current["App.Name"], ReminderText(pending, tool), ToolTipIcon.None);
     }
 
+    /// <summary>A notification of the Workbench's own (an EPLAN without the add-in), never project text (T20); clicking it runs <paramref name="open"/>.</summary>
+    public void Notify(string text, Action open)
+    {
+        _openReminded = open;
+        _icon.ShowBalloonTip(0, Loc.Current["App.Name"], text, ToolTipIcon.None);
+    }
+
     /// <summary>"3 questions wait for approval · new: eplan_page_delete"; a tool name that is not one is left out.</summary>
     public static string ReminderText(int pending, string tool)
     {

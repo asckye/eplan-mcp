@@ -27,7 +27,7 @@ public sealed class AddinViewTests(WpfContext wpf)
         var view = new StatusView(new HostCommands(_host), () => true);
         await view.RunAsync(Token);
         Assert.Equal(["Electric P8", "Pro Panel"], view.Variants.Select(v => v.Name));
-        view.Variants[1].IsSelected = true;
+        view.Choose(["Pro Panel"]);
         _host.Answer = _ => Result(example);
 
         await view.RegisterAsync(example == "uninstall", Token);
@@ -62,7 +62,7 @@ public sealed class AddinViewTests(WpfContext wpf)
             """;
         var view = new StatusView(new HostCommands(_host), () => true);
         await view.RunAsync(Token);
-        view.Variants[0].IsSelected = true;
+        view.Choose(["Electric P8"]);
         _host.Answer = _ => new(1, refused);
 
         await view.RegisterAsync(false, Token);
@@ -78,9 +78,10 @@ public sealed class AddinViewTests(WpfContext wpf)
     {
         var view = new StatusView(new HostCommands(_host), () => true);
         await view.RunAsync(Token);
+        view.Choose([]);
         await view.RegisterAsync(false, Token);
         Assert.Equal(2, _host.Runs.Count);
-        view.Variants[0].IsSelected = true;
+        view.Choose(["Electric P8"]);
         TaskCompletionSource<HostRun> held = _host.Hold();
 
         Task pending = view.RegisterAsync(false, Token);
@@ -95,11 +96,46 @@ public sealed class AddinViewTests(WpfContext wpf)
     }
 
     [Fact]
+    public async Task TheFirstLoad_TicksTheDefaultChoice_AndRegisterWithNothingTickedTakesItAgain()
+    {
+        _host.Answer = args => new(0, args[0] == "addin-variants"
+            ? """{"schemaVersion":2,"variants":["CPM","Electric P8","Pro Panel"],"registered":["Pro Panel"],"running":[]}"""
+            : Doctor);
+        var view = new StatusView(new HostCommands(_host), () => true);
+
+        await view.RunAsync(Token);
+        Assert.Equal(["Pro Panel"], view.Variants.Where(v => v.IsSelected).Select(v => v.Name));
+
+        view.Choose([]);
+        await view.RunAsync(Token);
+        Assert.DoesNotContain(view.Variants, v => v.IsSelected); // a refresh keeps what the engineer ticked
+        Assert.True(view.ChooseDefault());
+        Assert.Equal(["Pro Panel"], view.Variants.Where(v => v.IsSelected).Select(v => v.Name));
+    }
+
+    [Fact]
+    public async Task ASkippedVariantWithAReason_IsAWarning()
+    {
+        const string skipped = """
+            {"schemaVersion":1,"action":"install","dll":"D:\\EplanMcp\\bridge\\net481\\EplanMcp.Bridge.Eplan.dll","problem":null,"results":[
+              {"eplan":"C:\\Program Files\\EPLAN\\Platform\\2026.0.3\\Bin\\EPLAN.exe","version":"2026.0.3.25421","variant":"Pro Panel","result":"skipped","processId":null,"notes":[],
+               "problem":{"code":"left_open_before","zh":"没有尝试：前面为 CPM 启动的 EPLAN（进程 5292）还开着","en":"Not tried: the EPLAN started for CPM earlier (process 5292) is still open"}}]}
+            """;
+        var view = new StatusView(new HostCommands(_host), () => true);
+        await view.RunAsync(Token);
+        _host.Answer = _ => new(1, skipped);
+
+        await view.RegisterAsync(false, Token);
+
+        Assert.Equal(CheckStatus.Warning, Assert.Single(view.Groups.Single(g => g.Key == "Addin.Results").Lines).Status);
+    }
+
+    [Fact]
     public async Task AnUnreadableResultOrTimeout_LeavesThePageUsableAndShowsNoPartialResults()
     {
         var view = new StatusView(new HostCommands(_host), () => true);
         await view.RunAsync(Token);
-        view.Variants[0].IsSelected = true;
+        view.Choose(["Electric P8"]);
         _host.Answer = _ => Result("success") with { Output = Result("success").Output.Replace("registered", "unknown_result", StringComparison.Ordinal) };
         await view.RegisterAsync(false, Token);
         Assert.Equal(StatusState.Failed, view.State);

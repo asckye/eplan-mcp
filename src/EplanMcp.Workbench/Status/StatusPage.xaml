@@ -106,6 +106,19 @@
           </DockPanel>
         </Border>
 
+        <!-- An EPLAN running without the add-in (the add-in watch): register its variant once EPLAN is closed. -->
+        <Border x:Name="MissingBanner" Margin="{StaticResource Ui.Gap.Bottom.SM}" Style="{StaticResource Primer.Alert.Warning}" Visibility="Collapsed">
+          <DockPanel>
+            <Path DockPanel.Dock="Left" Style="{StaticResource Primer.AlertIcon.Warning}" Width="{StaticResource Ui.IconSize.Small}" Height="{StaticResource Ui.IconSize.Small}" Margin="{StaticResource Ui.Gap.Icon}" VerticalAlignment="Top" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="AfterCloseButton" Content="{l:Tr Addin.Missing.AfterClose}" Style="{StaticResource Workbench.ButtonSmPrimary}" Click="OnRegisterAfterClose" Margin="{StaticResource Ui.Gap.Right.XS}" />
+              <Button x:Name="DismissButton" Content="{l:Tr Addin.Missing.Dismiss}" Style="{StaticResource Workbench.ButtonSm}" Click="OnDismissMissing" />
+            </StackPanel>
+            <TextBlock x:Name="MissingText" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center"
+                       Margin="{StaticResource Ui.Gap.Right.SM}" AutomationProperties.LiveSetting="Polite" />
+          </DockPanel>
+        </Border>
+
         <!-- What needs handling: a red caption and a red box, a fix where the Workbench can make one. -->
         <StackPanel x:Name="FailSection" Margin="{StaticResource Ui.Gap.Bottom.Normal}" Visibility="Collapsed">
           <TextBlock x:Name="FailCaption" Style="{StaticResource Workbench.SectionLabel}" Foreground="{DynamicResource State.Error.Text}" AutomationProperties.HeadingLevel="Level2" />

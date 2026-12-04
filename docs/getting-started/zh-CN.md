@@ -29,7 +29,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\EplanMcp-<version>.zip'
 
 解压整个 ZIP，得到唯一顶层文件夹 `EplanMcp-<version>`。将整个文件夹移至短且固定的位置，可改名为 `D:\EplanMcp`；保留全部文件和子目录，不要只复制 EXE，也不要从压缩包预览中启动。程序目录与数据根目录 `%USERPROFILE%\EplanMcp` 分开，无需管理员权限，不修改 PATH。
 
-关闭 EPLAN，打开 **`D:\EplanMcp\workbench\EplanMcp.Workbench.exe`**（其他位置替换前缀）。在 Workbench 状态页勾选检测到的 Electric P8、Pro Panel 等所需变体，点击“注册 EPLAN 插件”，读取每个变体的结果。首次运行后保持程序目录位置不变。
+关闭 EPLAN，打开 **`D:\EplanMcp\workbench\EplanMcp.Workbench.exe`**（其他位置替换前缀）。Workbench 状态页预先勾选 Electric P8（没有它时为 Pro Panel）；**只勾选你有许可的变体**，再点击“注册所选插件”，读取每个变体的结果。没有许可的变体（例如 CPM、View）在注册时会停在 EPLAN 的授权窗口上，这时后面的变体不再尝试，结果写明是哪个变体留下了 EPLAN。首次运行后保持程序目录位置不变。
+
+也可以先不注册，直接用快捷方式启动平常用的 EPLAN：Workbench 开着时会发现这个 EPLAN 没有加载插件，在状态页提示它是哪个变体。点击“EPLAN 关闭后自动注册”，然后像平时一样关闭 EPLAN，Workbench 就只为这个变体注册。
 
 注册会启动 EPLAN，等待插件加载，再请求正常关闭这个实例。遇到登录或授权窗口，请自己处理并关闭；不要强制结束进程。EPLAN 启动时显示的系统消息窗口会被自动关闭，以便 EPLAN 能够退出，其中的消息保留在 EPLAN 的系统日志里。只有注册成功后，再启动平常使用的 EPLAN 并打开项目。
 
