@@ -72,7 +72,12 @@ internal sealed partial class FakeEplan : IEplanProcesses, IBridgeProbe
     /// <summary>The main frame of every fake EPLAN, which owns its dialogs.</summary>
     public static EplanWindow MainFrame { get; } = new(100, "AfxMDIFrame140u", "EPLAN Electric P8", Enabled: true, Owner: 0, []);
 
+    /// <summary>The command lines of EPLAN processes that ran before the command, by process ID; others read as null.</summary>
+    public Dictionary<int, string> CommandLines { get; } = [];
+
     public IReadOnlyList<int> Running() => [.. Others, .. _instances.Where(i => !i.Exited).Select(i => i.Id)];
+
+    public string? CommandLine(int processId) => CommandLines.GetValueOrDefault(processId);
 
     public IStartedEplan Start(string exe, string arguments)
     {
@@ -108,7 +113,10 @@ internal sealed partial class FakeEplan : IEplanProcesses, IBridgeProbe
 
     public IStartedEplan? Attach(int processId) => _instances.FirstOrDefault(i => i.Id == processId && !i.Exited);
 
-    public bool IsUp(int processId) => Up(processId) is not null;
+    /// <summary>EPLAN processes that ran before the command and have a Bridge pipe up.</summary>
+    public HashSet<int> OthersUp { get; } = [];
+
+    public bool IsUp(int processId) => OthersUp.Contains(processId) || Up(processId) is not null;
 
     public Task<HandshakeResult?> HandshakeAsync(int processId, CancellationToken cancellationToken) =>
         Task.FromResult(Up(processId) is { } instance && HandshakeFailures-- <= 0

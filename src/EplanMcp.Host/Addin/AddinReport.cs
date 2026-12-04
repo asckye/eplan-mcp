@@ -39,6 +39,18 @@ internal sealed record AddinResult(string Eplan, string Version, string? Variant
     public IReadOnlyList<AddinNote> Notes { get; init; } = [];
 }
 
+/// <summary>
+/// What <c>addin-variants</c> reports (<see cref="AddinCommand.State"/>). Schema 2 added <see cref="Registered"/> and
+/// <see cref="Running"/> for the Workbench to notice an EPLAN whose variant has no add-in (owner, 2026-12-04).
+/// </summary>
+internal sealed record AddinState(IReadOnlyList<string> Variants, IReadOnlyList<string> Registered, IReadOnlyList<RunningEplan> Running)
+{
+    public const int SchemaVersion = 2;
+}
+
+/// <summary>An EPLAN in this session: its variant when its command line names an installed one, and whether its Bridge pipe is up.</summary>
+internal sealed record RunningEplan(int ProcessId, string? Variant, bool AddinLoaded);
+
 /// <summary>A whole run: the add-in DLL (install only), a problem that stopped everything, and each result.</summary>
 internal sealed record AddinReport(AddinAction Action, string? Dll, AddinIssue? Problem, IReadOnlyList<AddinResult> Results)
 {

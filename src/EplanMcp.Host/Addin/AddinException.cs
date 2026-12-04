@@ -47,6 +47,13 @@ internal enum AddinProblem
 
     /// <summary>The registration was made or undone, but the record could not be updated.</summary>
     RecordFailed,
+
+    /// <summary>
+    /// Not tried: the EPLAN an earlier variant of this run started is still open (<see cref="AddinIssue.Detail"/> its
+    /// process, <see cref="AddinIssue.Earlier"/> that variant), usually behind a licence or sign-in dialog of a variant
+    /// without a licence. Every later variant would only be refused because that EPLAN runs, which hides the cause.
+    /// </summary>
+    LeftOpenBefore,
 }
 
 /// <summary>A remark on a result that is not a failure.</summary>
@@ -71,9 +78,10 @@ internal enum AddinNote
 /// <summary>
 /// A problem and what was found, in English (paths, process IDs, messages); <see cref="Installed"/> lists the installed
 /// variants for <see cref="AddinProblem.VariantNotFound"/>, <see cref="Windows"/> the EPLAN windows left open for
-/// <see cref="AddinProblem.EplanNotClosed"/>.
+/// <see cref="AddinProblem.EplanNotClosed"/>, <see cref="Earlier"/> the variant whose EPLAN stayed open for
+/// <see cref="AddinProblem.LeftOpenBefore"/>.
 /// </summary>
-internal sealed record AddinIssue(AddinProblem Problem, string Detail, string? Installed = null, string? Windows = null);
+internal sealed record AddinIssue(AddinProblem Problem, string Detail, string? Installed = null, string? Windows = null, string? Earlier = null);
 
 internal sealed class AddinException : Exception
 {

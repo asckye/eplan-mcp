@@ -23,6 +23,8 @@ internal sealed class EplanProcesses : IEplanProcesses
         }
     }
 
+    public string? CommandLine(int processId) => EplanCommandLine.Of(processId);
+
     /// <summary>
     /// Through the shell, so EPLAN inherits none of this process's handles: a caller reading eplanmcp's output (the
     /// installer, the Workbench) would otherwise wait until EPLAN exits. The working directory is EPLAN's Bin, so the

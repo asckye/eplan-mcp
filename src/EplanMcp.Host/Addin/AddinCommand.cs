@@ -13,14 +13,15 @@ namespace EplanMcp.Host.Addin;
 /// records the registration and closes that EPLAN as its close button would; it goes no further when the add-in that
 /// loaded lies in another user's profile (Q15). Uninstall does the same with
 /// <c>/unregister</c> for each recorded registration. It never forces EPLAN to close: an EPLAN that shows a sign-in or
-/// licence dialog or a system messages window, or does not close, is left for the engineer. Exit code 1 when anything
-/// failed. Never used in serve mode.
+/// licence dialog or a system messages window, or does not close, is left for the engineer, and the variants after it
+/// are not tried (<see cref="AddinProblem.LeftOpenBefore"/>). Exit code 1 when anything failed. Never used in serve mode.
 /// </summary>
 internal sealed class AddinCommand
 {
     private readonly AddinMachine _machine;
     private readonly AddinRecord _record;
     private readonly IEplanProcesses _processes;
+    private readonly IBridgeProbe _bridge;
     private readonly EplanLauncher _launcher;
     private readonly TimeProvider _time;
     private readonly AddinTimings _timings;
@@ -31,6 +32,7 @@ internal sealed class AddinCommand
         _machine = machine;
         _record = AddinRecord.For(locations);
         _processes = processes;
+        _bridge = bridge;
         _launcher = new EplanLauncher(processes, bridge, time, timings);
         _time = time;
         _timings = timings;
@@ -44,10 +46,37 @@ internal sealed class AddinCommand
     internal IReadOnlyList<string> Variants() => [.. EplanInstallation.Find(_machine.ProgramFiles, _machine.FileVersion)
         .Where(i => EplanVersions.Support(i.Version) != EplanSupport.Unsupported).SelectMany(i => i.Variants).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    public int ListVariants(TextWriter output, bool json)
+    /// <summary>
+    /// <c>addin-variants</c>: the installed variants; those with a registration on record (for an EPLAN.exe still
+    /// installed); and each EPLAN running in this session with its variant from the command line (null when that does
+    /// not say) and whether its Bridge pipe is up. Starts nothing and writes nothing, so the Workbench may ask often.
+    /// </summary>
+    internal AddinState State()
     {
         IReadOnlyList<string> variants = Variants();
-        output.WriteLine(json ? JsonSerializer.Serialize(new { schemaVersion = 1, variants }, HostJson.Options) : string.Join(Environment.NewLine, variants));
+        string[] installed = [.. EplanInstallation.Find(_machine.ProgramFiles, _machine.FileVersion).Select(i => i.Exe)];
+        IReadOnlyList<RecordedAddin> recorded;
+        try
+        {
+            recorded = _record.All();
+        }
+        catch (Exception ex) when (ex is AddinException or IOException or UnauthorizedAccessException)
+        {
+            recorded = []; // install-addin says so; a listing goes on without it
+        }
+
+        string[] registered = [.. variants.Where(v => recorded.Any(r => r.Variant.Equals(v, StringComparison.OrdinalIgnoreCase)
+            && installed.Contains(r.Eplan, StringComparer.OrdinalIgnoreCase)))];
+        RunningEplan[] running = [.. _processes.Running().Select(pid => new RunningEplan(pid, EplanCommandLine.Variant(_processes.CommandLine(pid), variants), _bridge.IsUp(pid)))];
+        return new(variants, registered, running);
+    }
+
+    public int ListVariants(TextWriter output, bool json)
+    {
+        AddinState state = State();
+        output.WriteLine(json
+            ? JsonSerializer.Serialize(new { schemaVersion = AddinState.SchemaVersion, variants = state.Variants, registered = state.Registered, running = state.Running }, HostJson.Options)
+            : string.Join(Environment.NewLine, state.Variants));
         return 0;
     }
 
@@ -114,11 +143,28 @@ internal sealed class AddinCommand
         }
 
         var results = new List<AddinResult>();
+        AddinIssue? leftOpen = null;
         foreach ((EplanInstallation installation, string? variant) in plan)
         {
-            results.Add(variant is null
-                ? new(installation.Exe, installation.Version, null, AddinOutcome.Skipped) { Notes = [AddinNote.UnsupportedVersion] }
-                : await RegisterAsync(installation, variant, addin.Dll, starting).ConfigureAwait(false));
+            if (variant is null)
+            {
+                results.Add(new(installation.Exe, installation.Version, null, AddinOutcome.Skipped) { Notes = [AddinNote.UnsupportedVersion] });
+                continue;
+            }
+
+            // An EPLAN this run started and left open stops the rest: each would only be refused because it runs.
+            if (leftOpen is not null)
+            {
+                results.Add(new(installation.Exe, installation.Version, variant, AddinOutcome.Skipped) { Problem = leftOpen });
+                continue;
+            }
+
+            AddinResult result = await RegisterAsync(installation, variant, addin.Dll, starting).ConfigureAwait(false);
+            results.Add(result);
+            if (result.ProcessId is { } pid && _processes.Running().Contains(pid))
+            {
+                leftOpen = new(AddinProblem.LeftOpenBefore, pid.ToString(CultureInfo.InvariantCulture), Earlier: variant);
+            }
         }
 
         return new(AddinAction.Install, addin.Dll, null, results);

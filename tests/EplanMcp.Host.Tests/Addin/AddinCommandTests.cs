@@ -60,11 +60,56 @@ public sealed class AddinCommandTests : IDisposable
         using var output = new StringWriter();
         Assert.Equal(0, Command.ListVariants(output, json: true));
         using JsonDocument report = JsonDocument.Parse(output.ToString());
-        Assert.Equal(1, report.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(2, report.RootElement.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(Command.Variants(), report.RootElement.GetProperty("variants").EnumerateArray().Select(v => v.GetString()));
+        Assert.Empty(report.RootElement.GetProperty("registered").EnumerateArray());
+        Assert.Empty(report.RootElement.GetProperty("running").EnumerateArray());
         Assert.Empty(_eplan.Log);
         Assert.False(File.Exists(Path.Combine(Locations.Root, "state", "addins.json")));
         Assert.True(File.Exists(Dll + ZoneMark.Stream));
+    }
+
+    [Fact]
+    public async Task State_NamesTheRegisteredVariantsAndEachRunningEplansVariantAndAddin()
+    {
+        await Command.InstallAsync(["pro panel"]);
+        _eplan.Others.AddRange([1234, 5678, 9012]);
+        _eplan.CommandLines[1234] = $"\"{Eplan2026}\" /Variant:\"electric p8\"";
+        _eplan.CommandLines[5678] = $"\"{Eplan2026}\" /Variant:\"Pro Panel\"";
+        _eplan.OthersUp.Add(5678);
+        int before = _eplan.Log.Count;
+
+        AddinState state = Command.State();
+
+        Assert.Equal(["Electric P8", "Pro Panel"], state.Variants);
+        Assert.Equal(["Pro Panel"], state.Registered);
+        Assert.Equal([new RunningEplan(1234, "Electric P8", false), new(5678, "Pro Panel", true), new(9012, null, false)], state.Running);
+        Assert.Equal(before, _eplan.Log.Count); // starts nothing
+        using var output = new StringWriter();
+        Command.ListVariants(output, json: true);
+        Assert.Equal(
+            """{"schemaVersion":2,"variants":["Electric P8","Pro Panel"],"registered":["Pro Panel"],"running":[{"processId":1234,"variant":"Electric P8","addinLoaded":false},{"processId":5678,"variant":"Pro Panel","addinLoaded":true},{"processId":9012,"variant":null,"addinLoaded":false}]}""",
+            output.ToString().Trim());
+    }
+
+    [Fact]
+    public async Task Install_WhenAVariantLeavesEplanOpen_TriesNoMoreVariantsAndSaysWhy()
+    {
+        // A variant without a licence stops at the licence dialog: its EPLAN stays open, and every later variant would
+        // only be refused because it runs (VM, 2026-12-04: CPM first, then four refusals that hid the cause).
+        _eplan.PipeAfterLooks = null;
+
+        AddinReport report = await Command.InstallAsync([]);
+
+        Assert.Equal([$"start {Eplan2026} /Variant:\"Electric P8\" EplApiModuleAction /register:\"{Dll}\""], _eplan.Log);
+        Assert.Equal(
+            [
+                ("Electric P8", AddinOutcome.NotConfirmed, new AddinIssue(AddinProblem.NotLoaded, "4000")),
+                ("Pro Panel", AddinOutcome.Skipped, new AddinIssue(AddinProblem.LeftOpenBefore, "4000", Earlier: "Electric P8")),
+            ],
+            report.Results.Select(r => (r.Variant, r.Outcome, r.Problem)));
+        Assert.True(report.Failed);
+        Assert.Contains("Electric P8", AddinTexts.Problem(report.Results[1].Problem!, AddinAction.Install, zh: true), StringComparison.Ordinal);
     }
 
     [Fact]

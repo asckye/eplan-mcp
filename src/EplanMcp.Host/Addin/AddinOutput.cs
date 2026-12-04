@@ -110,6 +110,7 @@ internal static class AddinOutput
             AddinProblem.EplanNotClosed => "eplan_not_closed",
             AddinProblem.HandshakeFailed => "handshake_failed",
             AddinProblem.RecordFailed => "record_failed",
+            AddinProblem.LeftOpenBefore => "left_open_before",
             _ => throw new UnreachableException($"Problem {issue.Problem} has no JSON name."),
         },
         ["zh"] = AddinTexts.Problem(issue, action, zh: true),

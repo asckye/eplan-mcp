@@ -53,7 +53,7 @@ internal sealed class HostCommands(IHostRunner? runner)
     {
         string[] options = mode switch { ClientConfigMode.Remove => ["--remove"], ClientConfigMode.DryRun => ["--url", url, "--dry-run"], _ => ["--url", url] };
         VmClientConfigReport report = await RunAsync<VmClientConfigReport>(["client-config", .. clients, "--vm", .. options, "--format", "json"],
-            mode == ClientConfigMode.DryRun ? ClientConfigTimeout : ClientConfigWriteTimeout, null, 2, cancellationToken).ConfigureAwait(false);
+            mode == ClientConfigMode.DryRun ? ClientConfigTimeout : ClientConfigWriteTimeout, null, 2, cancellationToken, vm: true).ConfigureAwait(false);
         return new(report.SchemaVersion, report.Mode, new(report.Server.Name, string.Empty, []), report.Problem, report.Clients);
     }
 
@@ -63,8 +63,9 @@ internal sealed class HostCommands(IHostRunner? runner)
     public Task<DoctorReport> DoctorAsync(CancellationToken cancellationToken) =>
         RunAsync<DoctorReport>(["doctor", "--format", "json"], DoctorTimeout, cancellationToken);
 
+    /// <summary>The installed, registered and running variants (schema 2): starts nothing, so the add-in watch may ask it often.</summary>
     public Task<AddinVariants> VariantsAsync(CancellationToken cancellationToken) =>
-        RunAsync<AddinVariants>(["addin-variants", "--format", "json"], ClientConfigTimeout, cancellationToken);
+        RunAsync<AddinVariants>(["addin-variants", "--format", "json"], ClientConfigTimeout, null, AddinVariants.Schema, cancellationToken);
 
     public Task<AddinReport> RegisterAsync(IReadOnlyList<string> variants, bool uninstall, CancellationToken cancellationToken) =>
         RunAsync<AddinReport>([uninstall ? "uninstall-addin" : "install-addin", .. uninstall ? [] : variants.SelectMany(v => new[] { "--variant", v }), "--format", "json"], TimeSpan.FromMinutes(30), cancellationToken);
@@ -119,10 +120,11 @@ internal sealed class HostCommands(IHostRunner? runner)
     private Task<T> RunAsync<T>(string[] arguments, TimeSpan timeout, CancellationToken cancellationToken) where T : class =>
         RunAsync<T>(arguments, timeout, null, 1, cancellationToken);
 
-    private async Task<T> RunAsync<T>(string[] arguments, TimeSpan timeout, string? input, int schemaVersion, CancellationToken cancellationToken)
+    // vm: a VM command, whose output and errors may carry a secret, withheld from the details; any input makes one too.
+    private async Task<T> RunAsync<T>(string[] arguments, TimeSpan timeout, string? input, int schemaVersion, CancellationToken cancellationToken, bool vm = false)
         where T : class
     {
-        bool vm = input is not null || schemaVersion == 2;
+        vm |= input is not null;
         IHostRunner host = runner ?? throw new HostCommandException(HostFailure.Missing, "eplanmcp.exe is in neither layout beside the Workbench.");
         string commandLine = string.Join(' ', new[] { host.Executable }.Concat(arguments).Select(Quoted));
         HostRun run;

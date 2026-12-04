@@ -219,7 +219,7 @@ public sealed class StatusPageTests(WpfContext wpf)
     private static void Until(Func<bool> condition) => WpfContext.DrainUntil(condition, "Not in time.");
 
     private static HostRun Reply(string[] args, int code, string doctor) => args[0] == "addin-variants"
-        ? new(0, """{"schemaVersion":1,"variants":["Electric P8","Pro Panel"]}""") : new(code, doctor);
+        ? new(0, """{"schemaVersion":2,"variants":["Electric P8","Pro Panel"],"registered":[],"running":[]}""") : new(code, doctor);
 
     private static List<T> Descendants<T>(DependencyObject root)
         where T : DependencyObject

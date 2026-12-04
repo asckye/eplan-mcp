@@ -139,5 +139,5 @@ public sealed class StatusViewTests(WpfContext wpf)
     private StatusView View() => new(new HostCommands(_host), () => _accepting);
 
     private static HostRun Reply(string[] args, int code, string doctor) => args[0] == "addin-variants"
-        ? new(0, """{"schemaVersion":1,"variants":[]}""") : new(code, doctor);
+        ? new(0, """{"schemaVersion":2,"variants":[],"registered":[],"running":[]}""") : new(code, doctor);
 }

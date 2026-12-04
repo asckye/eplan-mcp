@@ -66,6 +66,9 @@ internal static class AddinTexts
             AddinProblem.RecordFailed => zh
                 ? $"无法更新注册记录，{(install ? "卸载时不会撤销这一项" : "下次 uninstall-addin 还会再撤销一次")}：{d}"
                 : $"Cannot update the record of registrations, so {(install ? "uninstalling will not undo this one" : "the next uninstall-addin undoes it again")}: {d}",
+            AddinProblem.LeftOpenBefore => zh
+                ? $"没有尝试：前面为 {issue.Earlier} 启动的 EPLAN（进程 {d}）还开着，通常是这个变体没有许可，停在了许可或登录窗口上。请处理并关闭那个 EPLAN，然后只勾选有许可的变体（一般是 Electric P8）重新注册"
+                : $"Not tried: the EPLAN started for {issue.Earlier} earlier (process {d}) is still open, usually because that variant has no licence and stopped at a licence or sign-in dialog. Deal with that EPLAN and close it, then register again choosing only the variants you have a licence for (usually Electric P8)",
             _ => throw new UnreachableException($"Problem {issue.Problem} has no text."),
         };
     }

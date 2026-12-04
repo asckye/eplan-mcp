@@ -7,11 +7,13 @@ namespace EplanMcp.Host.Addin;
 internal interface IEplanProcesses
 {
     /// <summary>
-    /// The process IDs of the EPLAN instances running in this Windows session. Which variant each runs cannot be told
-    /// from outside: the registry entry EPLAN keeps for a running instance names the licence, not the variant
-    /// (api-notes A1), so install-addin does not try.
+    /// The process IDs of the EPLAN instances running in this Windows session. The registry entry EPLAN keeps for a
+    /// running instance names the licence, not the variant (api-notes A1); only <see cref="CommandLine"/> may say it.
     /// </summary>
     public IReadOnlyList<int> Running();
+
+    /// <summary>The command line of a running EPLAN, for its <c>/Variant:</c> switch (<see cref="EplanCommandLine"/>); null when it cannot be read.</summary>
+    public string? CommandLine(int processId);
 
     /// <summary>Starts <paramref name="exe"/> with the raw <paramref name="arguments"/>; throws when it cannot.</summary>
     public IStartedEplan Start(string exe, string arguments);

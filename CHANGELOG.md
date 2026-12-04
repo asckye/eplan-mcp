@@ -9,8 +9,13 @@
 
 - `eplan_placement_edit` 新操作 `set_main_function`：设定或取消功能的主功能，以前只能用每次审批的 `eplan_api_try`。`eplan_report_configure` 新参数 `single_line_cross_references`：多线页是否显示指向单线页的交叉引用。两者都是普通写入。
 
+### 变更
+
+- `addin-variants --format json` 的 schema 升到 2：增加 `registered` 和 `running`（每个运行的 EPLAN 的进程号、变体，以及插件是否已加载）。
+
 ### 修复
 
+- `install-addin` 遇到某个变体启动的 EPLAN 没有加载插件、留着没有关时，不再尝试后面的变体。这些变体标为“已跳过”（`left_open_before`），并写明是前面哪个变体留下了哪个 EPLAN。以前它们都报“EPLAN 正在运行，请先关闭所有 EPLAN”，而这个 EPLAN 是命令自己打开的。2026-12-04 在虚拟机上发现：没有许可的 CPM 停在授权窗口上，后面四个变体全部被拒绝。
 - `eplan_device_update` 给电缆加或替换部件时，同一步里接着传部件数据，导线随即分配到部件的芯线上。以前要再单独调用一次 `update_from_parts`，漏掉时检查报“该设备使用的功能多于部件提供的功能”（通过式烘芯炉 WG3–WG7）。
 
 ## [1.1.0] - 2026-11-21

@@ -16,7 +16,14 @@ internal enum CheckStatus
 /// <summary>A text of the Host's in both languages, with a stable code (problems and notes).</summary>
 internal sealed record HostText(string Code, string Zh, string En);
 
-internal sealed record AddinVariants(int SchemaVersion, IReadOnlyList<string> Variants);
+/// <summary><c>addin-variants</c>: installed variants, those with a registration on record, and each EPLAN running in this session.</summary>
+internal sealed record AddinVariants(int SchemaVersion, IReadOnlyList<string> Variants, IReadOnlyList<string> Registered, IReadOnlyList<RunningEplan> Running)
+{
+    public const int Schema = 2;
+}
+
+/// <summary>A running EPLAN: its variant when its command line names an installed one, and whether the add-in loaded in it.</summary>
+internal sealed record RunningEplan(int ProcessId, string? Variant, bool AddinLoaded);
 
 internal enum AddinAction
 {

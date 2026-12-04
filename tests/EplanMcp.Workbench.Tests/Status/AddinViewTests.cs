@@ -12,7 +12,7 @@ namespace EplanMcp.Workbench.Tests.Status;
 public sealed class AddinViewTests(WpfContext wpf)
 {
     internal const string Doctor = """{"schemaVersion":1,"hostVersion":"0.1.0","status":"ok","checks":[]}""";
-    internal const string Variants = """{"schemaVersion":1,"variants":["Electric P8","Pro Panel"]}""";
+    internal const string Variants = """{"schemaVersion":2,"variants":["Electric P8","Pro Panel"],"registered":[],"running":[]}""";
     private readonly FakeHost _host = new() { Answer = args => new(0, args[0] == "addin-variants" ? Variants : Doctor) };
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
