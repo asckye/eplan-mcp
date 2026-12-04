@@ -37,7 +37,7 @@ public sealed class ClaudeCodePluginGenerationTests : IDisposable
         Assert.Equal(Path.Combine(Program, "eplanmcp.exe"), JsonNode.Parse(File.ReadAllText(McpFile))!["mcpServers"]!["eplan"]!["command"]!.GetValue<string>());
         Assert.Equal("serve", JsonNode.Parse(File.ReadAllText(McpFile))!["mcpServers"]!["eplan"]!["args"]![0]!.GetValue<string>());
         Assert.Equal(Read("marketplace.json"), File.ReadAllText(Path.Combine(Data, "claude-plugin", ".claude-plugin", "marketplace.json")));
-        Assert.Equal(Read("SKILL.md"), File.ReadAllText(Path.Combine(Data, "claude-plugin", "eplan-mcp", "skills", "getting-started", "SKILL.md")));
+        Assert.All(SkillFiles(), skill => Assert.Equal(Read(skill.Resource), File.ReadAllText(Path.Combine(Data, "claude-plugin", "eplan-mcp", "skills", skill.Path))));
         Assert.Contains("__EPLANMCP_EXE__", File.ReadAllText(Path.Combine(Program, "claude-plugin", "eplan-mcp", ".mcp.json")), StringComparison.Ordinal);
         Assert.False(Directory.Exists(Profile));
         Assert.False(Directory.Exists(Path.Combine(Data, "state")));
@@ -107,8 +107,7 @@ public sealed class ClaudeCodePluginGenerationTests : IDisposable
             (".claude-plugin/marketplace.json", "marketplace.json"),
             ("eplan-mcp/.claude-plugin/plugin.json", "plugin.json"),
             ("eplan-mcp/.mcp.json", "mcp.json"),
-            ("eplan-mcp/skills/getting-started/SKILL.md", "SKILL.md"),
-        })
+        }.Concat(SkillFiles().Select(skill => ("eplan-mcp/skills/" + skill.Path, skill.Resource))))
         {
             string file = Path.Combine(program, "claude-plugin", path);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
@@ -116,9 +115,15 @@ public sealed class ClaudeCodePluginGenerationTests : IDisposable
         }
     }
 
+    /// <summary>Every shipped skill file (embedded as PluginSkill. plus its path below skills), so generation must copy them all.</summary>
+    private static IEnumerable<(string Path, string Resource)> SkillFiles() => typeof(ClaudeCodePluginGenerationTests).Assembly.GetManifestResourceNames()
+        .Where(name => name.StartsWith("PluginSkill.", StringComparison.Ordinal))
+        .Select(name => (name["PluginSkill.".Length..].Replace('\\', '/'), name));
+
     private static string Read(string resource)
     {
-        using Stream stream = typeof(ClaudeCodePluginGenerationTests).Assembly.GetManifestResourceStream("ClaudePlugin." + resource)!;
+        string name = resource.StartsWith("PluginSkill.", StringComparison.Ordinal) ? resource : "ClaudePlugin." + resource;
+        using Stream stream = typeof(ClaudeCodePluginGenerationTests).Assembly.GetManifestResourceStream(name)!;
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

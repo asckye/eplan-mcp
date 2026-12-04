@@ -67,7 +67,14 @@ public sealed partial class ClaudeCodePluginPackageTests
 
     private static string Read(string name)
     {
-        using Stream stream = typeof(ClaudeCodePluginPackageTests).Assembly.GetManifestResourceStream("ClaudePlugin." + name)
+        // Skill files are embedded once for all skills, keyed by their path below skills/ (ClaudeCodePluginSkillTests).
+        string resource = name switch
+        {
+            "SKILL.md" or "guide.zh-CN.md" or "guide.en.md" => @"PluginSkill.getting-started\" + name,
+            _ when name.StartsWith("entry.", StringComparison.Ordinal) => @"PluginSkill.getting-started\" + name["entry.".Length..],
+            _ => "ClaudePlugin." + name,
+        };
+        using Stream stream = typeof(ClaudeCodePluginPackageTests).Assembly.GetManifestResourceStream(resource)
             ?? throw new InvalidOperationException("Missing plugin test resource: " + name);
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
