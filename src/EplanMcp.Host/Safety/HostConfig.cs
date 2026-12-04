@@ -17,7 +17,7 @@ internal enum OutsideScratchWrites
     /// <summary>Allowed after the engineer approves each one (ADR-0005); the default since M3a ended (M3 design Q5).</summary>
     Approve,
 
-    /// <summary>Normal writes proceed without manual approval; Destructive writes, master data, unverified writes and suspension releases still require confirmation.</summary>
+    /// <summary>Every write proceeds without manual approval, Destructive, master data and unverified writes included (owner, 2026-12-03); suspension releases still ask, and denials stay.</summary>
     Allow,
 }
 

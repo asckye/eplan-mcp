@@ -112,7 +112,7 @@ public sealed class ToastsTests(WpfContext wpf)
             });
 
             Assert.Equal(
-                [("已关闭普通写入人工审批（破坏性与主数据仍强制确认）", ToastTone.Warning), ("已恢复普通写入人工审批", ToastTone.Success)],
+                [("已关闭写入人工审批（照常备份）", ToastTone.Warning), ("已恢复写入人工审批", ToastTone.Success)],
                 heard.Where(h => h.Text.Contains("人工审批", StringComparison.Ordinal)));
         }
         finally

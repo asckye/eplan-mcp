@@ -373,9 +373,6 @@ public partial class ApprovalsPage : UserControl, IWorkbenchPage
 
     private void OnReject(object sender, RoutedEventArgs e) => Answer(approve: false);
 
-    /// <summary>Asks for the typed confirmation of a Destructive write (ADR-0035); a test replaces it.</summary>
-    internal Func<QuestionItem, bool>? ConfirmDestructive { get; set; }
-
     private void OnApprove(object sender, RoutedEventArgs e)
     {
         if (_view is not { CanAnswer: true, Shown: { } shown })
@@ -383,17 +380,9 @@ public partial class ApprovalsPage : UserControl, IWorkbenchPage
             return;
         }
 
-        // The second step of a Destructive approval. The countdown keeps running behind the dialog, and the answer
-        // below is refused if the question ended meanwhile.
-        if (shown.IsDestructive && !(ConfirmDestructive ?? (item => DestructiveConfirmDialog.Confirm(Window.GetWindow(this)!, item)))(shown))
-        {
-            return;
-        }
-
-        if (ReferenceEquals(_view.Shown, shown))
-        {
-            Answer(approve: true);
-        }
+        // One click approves, a Destructive write too: the typed confirmation was dropped (owner, 2026-12-03). The
+        // safe answer stays the primary button and Enter still rejects (ADR-0035).
+        Answer(approve: true);
     }
 
     /// <summary>

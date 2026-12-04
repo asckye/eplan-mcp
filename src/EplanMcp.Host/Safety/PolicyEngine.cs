@@ -26,8 +26,10 @@ internal sealed record PolicyDecision(PolicyVerdict Verdict, string? Message = n
 /// The decision table of ADR-0005 as a pure function, covered case by case by Small tests. Destructive tools always
 /// need approval, in scratch too; Code tools stay disabled in M3. Writes outside the scratch roots follow
 /// <see cref="HostConfig.WritesOutsideScratch"/> (M3 design Q5). A write that changes system master data (ADR-0019)
-/// follows <see cref="HostConfig.MasterDataWrites"/>, is refused for a database on SQL Server, and otherwise always
-/// needs approval, whatever its project; a project it changes as well follows the project rules on top.
+/// follows <see cref="HostConfig.MasterDataWrites"/>, is refused for a database on SQL Server, and otherwise needs
+/// approval, whatever its project; a project it changes as well follows the project rules on top.
+/// <see cref="OutsideScratchWrites.Allow"/> lifts every approval above, Destructive and master data writes included
+/// (owner, 2026-12-03): only the denials remain, and the backups are made all the same.
 /// </summary>
 internal static class PolicyEngine
 {
@@ -53,7 +55,8 @@ internal static class PolicyEngine
         _ when masterData is not null && config.MasterDataWrites == MasterDataWrites.Deny => new(PolicyVerdict.Deny, MasterDataDenied),
         _ when masterData is { Server: true } => new(PolicyVerdict.Deny, MasterDataServerDenied),
         _ when !inScratch && config.WritesOutsideScratch == OutsideScratchWrites.Deny => new(PolicyVerdict.Deny, OutsideScratchDenied),
-        ToolTier.Write when masterData is null && (inScratch || config.WritesOutsideScratch == OutsideScratchWrites.Allow) => new(PolicyVerdict.Allow),
+        _ when config.WritesOutsideScratch == OutsideScratchWrites.Allow => new(PolicyVerdict.Allow),
+        ToolTier.Write when masterData is null && inScratch => new(PolicyVerdict.Allow),
         _ => new(PolicyVerdict.NeedsApproval),
     };
 }

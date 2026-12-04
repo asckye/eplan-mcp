@@ -41,7 +41,7 @@ EplanMcp.Host/PropertySetRequest.Parse(1)	48
 EplanMcp.Host/RuleTools.CheckAsync(17)	75
 EplanMcp.Host/WorkflowCompilation.CompileAsync(11)	44
 EplanMcp.Host/WorkflowEngineering.CompleteAsync(5)	41
-EplanMcp.Host/WritePipeline.RunCoreAsync(3)	45
+EplanMcp.Host/WritePipeline.RunCoreAsync(3)	43
 EplanMcp.Packs/ModuleInspectionReader.Read(3)	49
 EplanMcp.Packs/PackVerifier.ContentProblemAsync(7)	47
 EplanMcp.Packs/RuleInterpreter.Evaluate(5)	92

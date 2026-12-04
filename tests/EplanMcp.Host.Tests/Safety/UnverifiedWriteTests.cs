@@ -56,6 +56,18 @@ public sealed class UnverifiedWriteTests : IDisposable
     }
 
     [Fact]
+    public async Task ScratchWrite_WithApprovalsOff_RunsWithoutAsking()
+    {
+        var dialog = new FakeApprovalChannel("eplan_dialog", ApprovalDecision.Granted);
+
+        WriteOutcome<JsonObject> outcome = await Run(dialog, outside: OutsideScratchWrites.Allow);
+
+        Assert.Empty(dialog.Questions); // owner, 2026-12-03: the switch lifts every approval, unverified writes included
+        Assert.Equal(ExecutionState.Committed, outcome.Execution);
+        Assert.Single(_harness.Bridge.Writes);
+    }
+
+    [Fact]
     public async Task ScratchWrite_WhenApprovalIsDenied_DoesNotExecute()
     {
         var dialog = new FakeApprovalChannel("eplan_dialog", ApprovalDecision.Denied);
@@ -166,9 +178,9 @@ public sealed class UnverifiedWriteTests : IDisposable
     }
 
     private Task<WriteOutcome<JsonObject>> Run(FakeApprovalChannel? channel, bool dryRun = false,
-        bool unverified = true, MasterDataWrites masterDataWrites = MasterDataWrites.Approve)
+        bool unverified = true, MasterDataWrites masterDataWrites = MasterDataWrites.Approve, OutsideScratchWrites outside = OutsideScratchWrites.Approve)
     {
-        HostConfig config = HostConfig.Defaults(_harness.Locations) with { MasterDataWrites = masterDataWrites };
+        HostConfig config = HostConfig.Defaults(_harness.Locations) with { MasterDataWrites = masterDataWrites, WritesOutsideScratch = outside };
         var pipeline = TestWritePipeline.Create(_harness.Bridge, _harness.Locations, config,
             new ManualTime(DateTimeOffset.UnixEpoch), channel is null ? [] : [channel]);
         var request = new WriteRequest<object, object>(ApiTryTools.Tool, ToolTier.Write, OperationNames.ApiTryPlan,

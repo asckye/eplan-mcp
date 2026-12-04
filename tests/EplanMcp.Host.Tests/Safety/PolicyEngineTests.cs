@@ -36,10 +36,10 @@ public sealed class PolicyEngineTests
     [InlineData("Write", false, "Allow", "Allow")]
     [InlineData("Destructive", true, "Deny", "NeedsApproval")]
     [InlineData("Destructive", true, "Approve", "NeedsApproval")]
-    [InlineData("Destructive", true, "Allow", "NeedsApproval")]
+    [InlineData("Destructive", true, "Allow", "Allow")]
     [InlineData("Destructive", false, "Deny", "Deny")]
     [InlineData("Destructive", false, "Approve", "NeedsApproval")]
-    [InlineData("Destructive", false, "Allow", "NeedsApproval")]
+    [InlineData("Destructive", false, "Allow", "Allow")]
     [InlineData("Code", true, "Deny", "Deny")]
     [InlineData("Code", true, "Approve", "Deny")]
     [InlineData("Code", false, "Approve", "Deny")]
@@ -57,7 +57,8 @@ public sealed class PolicyEngineTests
     }
 
     /// <summary>
-    /// ADR-0019: a write to system master data always needs approval, in scratch too and without a project; it follows
+    /// ADR-0019: a write to system master data needs approval, in scratch too and without a project, unless approvals are
+    /// off (writesOutsideScratch allow, owner 2026-12-03); it follows
     /// masterDataWrites, is refused for SQL Server, and a project it changes as well follows the project rules on top.
     /// </summary>
     [Theory]
@@ -69,6 +70,10 @@ public sealed class PolicyEngineTests
     [InlineData("Destructive", true, "Approve", "Approve", true, "Deny")]
     [InlineData("Destructive", false, "Deny", "Approve", false, "Deny")]
     [InlineData("Read", true, "Approve", "Deny", true, "Allow")]
+    [InlineData("Destructive", false, "Allow", "Approve", false, "Allow")]
+    [InlineData("Write", true, "Allow", "Approve", false, "Allow")]
+    [InlineData("Destructive", true, "Allow", "Deny", false, "Deny")]
+    [InlineData("Destructive", true, "Allow", "Approve", true, "Deny")]
     [InlineData("Code", true, "Approve", "Approve", false, "Deny")]
     public void Decide_MasterData_FollowsADR0019(string tier, bool inScratch, string outside, string masterData, bool server, string expected)
     {

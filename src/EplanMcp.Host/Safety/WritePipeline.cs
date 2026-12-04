@@ -138,9 +138,7 @@ internal sealed partial class WritePipeline(
         }
 
         // Nobody is asked anything about a write the policy forbids anyway.
-        PolicyDecision decision = PolicyEngine.Decide(request.Tier, !project || ScratchPaths.IsInside(plan.ProjectPath, config.ScratchRoots), PolicyNow(), masterData);
-        if (request.Unverified && decision.Verdict != PolicyVerdict.Deny)
-        { decision = new(PolicyVerdict.NeedsApproval); }
+        PolicyDecision decision = Decide(request.Tier, request.Unverified, !project || ScratchPaths.IsInside(plan.ProjectPath, config.ScratchRoots), masterData);
         if (decision.Verdict == PolicyVerdict.Deny)
         {
             throw NotStarted(new BridgeError { Reason = ErrorReason.PolicyDenied, Message = decision.Message! });
@@ -185,8 +183,8 @@ internal sealed partial class WritePipeline(
                 }
             }
 
-            // Destructive and master-data writes were approved above in any case (PolicyEngine); their backup folders
-            // are made only after that.
+            // Destructive and master-data writes were approved above, or approvals are off (PolicyEngine); their backup
+            // folders are made only after that, and in either case.
             backup = destructive ? NewBackup(plan, request.Limit) : null;
             masterDataFolder = masterData is null ? null : NewMasterDataFolder();
         }
@@ -310,6 +308,19 @@ internal sealed partial class WritePipeline(
             await Show(shown, execution, ex.Error.Reason).ConfigureAwait(false);
             throw;
         }
+    }
+
+    /// <summary>
+    /// The policy's verdict as config.json says now; an unverified write is asked about unless the engineer turned
+    /// approvals off altogether (owner, 2026-12-03).
+    /// </summary>
+    private PolicyDecision Decide(ToolTier tier, bool unverified, bool inScratch, MasterDataTarget? masterData)
+    {
+        HostConfig now = PolicyNow();
+        PolicyDecision decision = PolicyEngine.Decide(tier, inScratch, now, masterData);
+        return unverified && decision.Verdict != PolicyVerdict.Deny && now.WritesOutsideScratch != OutsideScratchWrites.Allow
+            ? new(PolicyVerdict.NeedsApproval)
+            : decision;
     }
 
     /// <summary>Shows the write's outcome in the window that granted it, if any (ADR-0014); never fails the write.</summary>

@@ -549,7 +549,7 @@ public sealed class ApprovalsPageTests(WpfContext wpf) : IDisposable
     }
 
     [Fact]
-    public void ADestructiveQuestion_HasRejectAsThePrimaryButton_AndApprovesOnlyAfterTheTypedConfirmation()
+    public void ADestructiveQuestion_HasRejectAsThePrimaryButton_AndOnePressApproves()
     {
         wpf.RunWithLanguage(AppLanguage.Chinese, () => WithPage((window, page) =>
         {
@@ -558,26 +558,13 @@ public sealed class ApprovalsPageTests(WpfContext wpf) : IDisposable
             Button reject = Button(page, "RejectButton");
             Button approve = Button(page, "ApproveButton");
 
-            // ADR-0035: the safe answer is primary; the action names what runs and only opens the confirmation.
+            // ADR-0035: the safe answer is primary; the action names what runs. No typed confirmation (owner, 2026-12-03).
             Assert.Same(page.FindResource("Workbench.AnswerPrimary"), reject.Style);
             Assert.Same(page.FindResource("Workbench.AnswerDanger"), approve.Style);
-            Assert.Equal(("拒绝（默认）", "执行 eplan_page_delete…"), (AutomationProperties.GetName(reject), AutomationProperties.GetName(approve)));
+            Assert.Equal(("拒绝（默认）", "执行 eplan_page_delete"), (AutomationProperties.GetName(reject), AutomationProperties.GetName(approve)));
             Assert.False(approve.IsDefault || approve.IsCancel);
             Assert.True(((TextBlock)page.FindName("AnswerHint")).IsVisible);
 
-            var asked = new List<string>();
-            bool confirmed = false;
-            page.ConfirmDestructive = item =>
-            {
-                asked.Add(item.ConfirmValue);
-                return confirmed;
-            };
-
-            Press(approve);
-            Assert.Equal(["Line1"], asked); // a structured field of the question, not text from the change list
-            Assert.Null(question.End);
-
-            confirmed = true;
             Press(approve);
             Assert.Equal(QuestionEnd.Approved, question.End);
         }));
@@ -622,15 +609,6 @@ public sealed class ApprovalsPageTests(WpfContext wpf) : IDisposable
             Assert.Null(release.End);
         }));
     }
-
-    [Theory]
-    [InlineData("Line1", "Line1", true)]
-    [InlineData("  Line1 ", "Line1", true)]
-    [InlineData("line1", "Line1", false)]
-    [InlineData("Line", "Line1", false)]
-    [InlineData("", "", false)]
-    public void TheTypedConfirmation_MustBeTheExactValue(string typed, string value, bool matches) =>
-        Assert.Equal(matches, DestructiveConfirmDialog.Matches(typed, value));
 
     private static void Enter(UIElement element)
     {
