@@ -81,6 +81,11 @@ function Invoke-ReleasePrep([string]$Root, [string]$Version) {
     $versionField = '"version"\s*:\s*"[^"]*"'
     if ([regex]::Matches($plugin, $versionField).Count -ne 1) { throw 'Expected one plugin template version.' }
     $updates[$pluginPath] = [regex]::Replace($plugin, $versionField, ('"version": "' + $Version + '"'))
+    # The MCP Registry draft carries the product version too; it has no packages yet, so its only version field is the server's.
+    $registryPath = 'packaging/mcp-registry/server.json'
+    $registry = Get-Content -LiteralPath (Join-Path $Root $registryPath) -Raw
+    if ([regex]::Matches($registry, $versionField).Count -ne 1) { throw 'Expected one MCP Registry server version.' }
+    $updates[$registryPath] = [regex]::Replace($registry, $versionField, ('"version": "' + $Version + '"'))
     $date = [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
     $release = Get-ReleaseChangelog (Get-Content -LiteralPath (Join-Path $Root 'CHANGELOG.md') -Raw) $Version $date
     $updates['CHANGELOG.md'] = $release.Changelog
@@ -95,7 +100,7 @@ function Invoke-ReleasePrep([string]$Root, [string]$Version) {
     foreach ($path in $updates.Keys) { Set-Content -LiteralPath (Join-Path $Root $path) -Encoding utf8 -NoNewline -Value $updates[$path] }
     Write-Output @"
 已准备 v$Version；请审阅版本、CHANGELOG、待验范围和 $notes。以下步骤均须维护者手动执行：
-git add -- $($projects -join ' ') $pluginPath CHANGELOG.md
+git add -- $($projects -join ' ') $pluginPath $registryPath CHANGELOG.md
 git commit -m "chore(ci): prepare v$Version $subject"
 pwsh eng/scripts/local-gate.ps1 -Full -Push
 pwsh eng/scripts/smoke.ps1

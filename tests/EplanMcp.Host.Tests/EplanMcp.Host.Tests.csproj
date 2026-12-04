@@ -59,5 +59,7 @@
     <!-- Every shipped skill file, keyed by its path below skills/, and the repository documents the skills cite. -->
     <EmbeddedResource Include="..\..\packaging\claude-plugin\eplan-mcp\skills\**\*.md" LogicalName="PluginSkill.%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Include="..\..\docs\eplan\drawing-rules.md;..\..\docs\eplan\api-notes.md;..\..\docs\eplan\data-relationships.md" LogicalName="CitedDocs.docs/eplan/%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="..\..\packaging\mcp-registry\server.json" LogicalName="Distribution.server.json" />
+    <EmbeddedResource Include="..\..\skills.sh.json" LogicalName="Distribution.skills.sh.json" WithCulture="false" />
   </ItemGroup>
 </Project>

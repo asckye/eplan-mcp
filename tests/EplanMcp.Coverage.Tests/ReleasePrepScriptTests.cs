@@ -116,7 +116,9 @@ public sealed class ReleasePrepScriptTests
             repository.Write($"src/EplanMcp.{project}/EplanMcp.{project}.csproj", "<Project><PropertyGroup><Version>0.4.0</Version></PropertyGroup></Project>\n");
         }
         const string PluginPath = "packaging/claude-plugin/eplan-mcp/.claude-plugin/plugin.json";
-        repository.Write("CHANGELOG.md", Changelog).Write("docs/process/large-pending.md", Ledger).Write(PluginPath, "{\"name\":\"eplan-mcp\",\"version\": \"0.4.0\"}\n");
+        const string RegistryPath = "packaging/mcp-registry/server.json";
+        repository.Write("CHANGELOG.md", Changelog).Write("docs/process/large-pending.md", Ledger).Write(PluginPath, "{\"name\":\"eplan-mcp\",\"version\": \"0.4.0\"}\n")
+            .Write(RegistryPath, "{\"name\":\"io.github.asckye/eplan-mcp\",\"version\": \"0.4.0\"}\n");
         string command = $$"""
             function git {
                 $global:LASTEXITCODE = 0
@@ -135,6 +137,8 @@ public sealed class ReleasePrepScriptTests
         Assert.Equal(prepared, result.RootElement.GetBoolean());
         using JsonDocument plugin = JsonDocument.Parse(repository.Read(PluginPath));
         Assert.Equal(prepared ? "0.4.1" : "0.4.0", plugin.RootElement.GetProperty("version").GetString());
+        using JsonDocument registry = JsonDocument.Parse(repository.Read(RegistryPath));
+        Assert.Equal(prepared ? "0.4.1" : "0.4.0", registry.RootElement.GetProperty("version").GetString());
         foreach (string project in projects)
         {
             Assert.Contains($"<Version>{(prepared ? "0.4.1" : "0.4.0")}</Version>", repository.Read($"src/EplanMcp.{project}/EplanMcp.{project}.csproj"), StringComparison.Ordinal);
