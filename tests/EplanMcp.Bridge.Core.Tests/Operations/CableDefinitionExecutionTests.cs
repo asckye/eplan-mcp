@@ -92,6 +92,8 @@ public sealed class CableDefinitionExecutionTests
             BridgeErrorException error = Assert.Throws<BridgeErrorException>(() => fake.Execute());
             Assert.Equal(ExecutionState.RolledBack, error.Error.Execution);
             Assert.Contains("core " + field + " readback", error.InnerException!.Message, StringComparison.Ordinal);
+            Assert.Contains(final ? "at step 'final readback'" : "at step 'read back the cores'", error.Message, StringComparison.Ordinal);
+            Assert.Contains("core " + field + " readback", error.Message, StringComparison.Ordinal);
             Assert.Contains("actual 'wrong'", error.InnerException.Message, StringComparison.Ordinal);
             Assert.Equal(final ? 6 : 5, fake.Commits);
             Assert.Equal(fake.Commits, fake.Events.Count(e => e == "undo"));
@@ -110,6 +112,7 @@ public sealed class CableDefinitionExecutionTests
         BridgeErrorException error = Assert.Throws<BridgeErrorException>(() => fake.Execute());
         Assert.Equal(ExecutionState.RolledBack, error.Error.Execution);
         Assert.Contains("type_text: expected 'cable'; actual '<empty>'", error.InnerException!.Message, StringComparison.Ordinal);
+        Assert.Contains("at step 'read back the cable definition line' (Cable readback differs: type_text", error.Message, StringComparison.Ordinal);
         Assert.Equal(sameCall ? 3 : 1, fake.Commits);
         Assert.Equal(fake.Commits, fake.Events.Count(e => e == "undo"));
         Assert.Equal(0, fake.Aborts);
