@@ -271,6 +271,10 @@
 | `status` | `session` | `eplan_session_status` | 读；返回连接状态、实例和版本。 |
 | `usage` | `tool` | `eplan_tool_usage` | 读；返回指定工具的用法文本。 |
 
+## Prompts
+
+`full` 档位另外注册 4 个 MCP Prompts：`project_review`、`schematic_drawing`、`bom_readiness`、`plc_io_check`，列表、参数和约定见 [prompts.md](prompts.md)。Prompts 不是工具，不用 TL-05 动作词；`prompts/list` 以 [server-prompts.verified.json](../../tests/Contracts.Snapshots/server-prompts.verified.json) 为准。
+
 ## 共享结果与模型用法
 
 [共享结果契约](error-reference.md)记录现有错误 reason、`execution` 四值和对应阶段；[eplan_tool_usage](eplan_tool_usage.md)记录按 Profile/开关生成的工具枚举与用法资源。项目页名采用 EPLAN 完整名称（如 `=AP+ST1/3`），设备可用短标识（如 `-K1`）或工具接受的完整标识；几何工具的毫米单位、左下原点和 y 向上坐标见各工具参数。实际任务评测入口在 [evals/README.md](../../evals/README.md)。

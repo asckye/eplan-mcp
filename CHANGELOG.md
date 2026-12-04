@@ -7,6 +7,8 @@
 
 ### 新增
 
+- 4 个 MCP Prompts（只在 `full` 档位）：`project_review` 审图、`schematic_drawing` 按标准画图、`bom_readiness` BOM 体检、`plc_io_check` PLC I/O 核对，参数为项目名、范围和规则插件。工具契约不变，见 [docs/tools/prompts.md](docs/tools/prompts.md) 和 ADR-0068（Proposed）。
+- Claude Code 插件新增 5 个工程 Skill：`schematic-drawing`（先给四张全机账本、精做一张代表页并审图到干净再批量展开，附针脚变体速查和"去 AI 味"禁令）、`project-review`、`plc-io-engineering`、`bom-readiness`、`eplan-api-cookbook`（只收 api-notes 和 data-relationships 里有出处的事实）。其他代理可用 `npx skills add asckye/eplan-mcp` 安装同一批 Skill。
 - `eplan_placement_edit` 新操作 `set_main_function`：设定或取消功能的主功能，以前只能用每次审批的 `eplan_api_try`。`eplan_report_configure` 新参数 `single_line_cross_references`：多线页是否显示指向单线页的交叉引用。两者都是普通写入。
 
 ### 变更

@@ -19,6 +19,8 @@ How an agent works with it:
 - [Getting started](https://github.com/asckye/eplan-mcp/blob/main/docs/getting-started/en.md): install, connect a client, verify, upgrade, remove, VM deployment
 - [Tool index](https://github.com/asckye/eplan-mcp/blob/main/docs/tools/README.md): every registered tool with its profile, safety level and specification (Chinese)
 - [Tool contract](https://github.com/asckye/eplan-mcp/blob/main/tests/Contracts.Snapshots/server-contract.verified.json): the exact `tools/list` the server sends, reviewed on every change
+- [Prompts](https://github.com/asckye/eplan-mcp/blob/main/docs/tools/prompts.md): `project_review`, `schematic_drawing`, `bom_readiness` and `plc_io_check`, full profile only; the exact `prompts/list` is [server-prompts.verified.json](https://github.com/asckye/eplan-mcp/blob/main/tests/Contracts.Snapshots/server-prompts.verified.json)
+- [Skills](https://github.com/asckye/eplan-mcp/tree/main/packaging/claude-plugin/eplan-mcp/skills): drawing, project review, PLC I/O, BOM readiness and EPLAN API pitfalls, shipped with the Claude Code plugin; `npx skills add asckye/eplan-mcp` installs them in other agents
 - [CHANGELOG](https://github.com/asckye/eplan-mcp/blob/main/CHANGELOG.md): changes per release, including breaking ones
 
 ## Safety model
