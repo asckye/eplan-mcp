@@ -11,6 +11,7 @@
 - Claude Code 插件新增 5 个工程 Skill：`schematic-drawing`（先给四张全机账本、精做一张代表页并审图到干净再批量展开，附针脚变体速查和"去 AI 味"禁令）、`project-review`、`plc-io-engineering`、`bom-readiness`、`eplan-api-cookbook`（只收 api-notes 和 data-relationships 里有出处的事实）；每个 Skill 带中文触发词和中文摘要。其他代理可用 `npx skills add asckye/eplan-mcp` 安装同一批 Skill。
 - `eplan_page_review` 新增"去 AI 味"检查（项目负责人 2026-12-04）：`filler_text`（"其余详见""省略""TBD"、省略号结尾等代替画图的文字，warning；整段只是"待定"/"TBD"的未选型占位按 drawing-rules 第 3 节允许，只出 info）；`interruption_pairing` 增加 `orphan_interruption`（全项目没有同名对端的中断点，warning，建议补对端或改名，项目外设备才画黑盒）；新检查 `layout_aesthetics` 只出 info：`content_balance`（内容挤在绘图区一侧的窄条里）、`row_alignment`（同类设备错开一个栅格）、`text_crowding`（自由文字贴着符号）。阈值可由规则插件的 `review.layout.content_width_percent`、`centroid_offset_percent`、`text_clearance_mm` 设定。`checks` 枚举只增加两个值；没有新的 error，官方回归集要求不变。
 - `eplan_placement_edit` 新操作 `set_main_function`：设定或取消功能的主功能，以前只能用每次审批的 `eplan_api_try`。`eplan_report_configure` 新参数 `single_line_cross_references`：多线页是否显示指向单线页的交叉引用。两者都是普通写入。
+- 内置规则插件新增三套已签核（2026-11-10）的导线颜色规则：`gb-t-5226-1`（GB/T 5226.1-2019，6 条）、`nfpa-79`（NFPA 79:2024，8 条）、`nom-001-sede`（NOM-001-SEDE-2012，4 条，墨西哥项目与 `nfpa-79` 一起用）。以前放在单独的插件库里，要另外添加；签核记录见 `docs/process/rule-pack-signoff-gb-nfpa.md`。另加公司作图配置的空白模板 `docs/templates/company-drawing-profile.example.md` 和 EES 官方约定的整理（`docs/eplan/ees-conventions.md`、`official-projects-survey.md`）。
 
 ### 变更
 
@@ -22,8 +23,9 @@
 
 ### 修复
 
+- 内置规则插件的工程师签核在构建时被丢掉：`iec-60204-1`、`iec-81346` 装上后显示为草稿，审 scratch 以外的项目会被拒绝。现在构建保留 `pack.json` 的 `signoff`。
 - `install-addin` 遇到某个变体启动的 EPLAN 没有加载插件、留着没有关时，不再尝试后面的变体。这些变体标为“已跳过”（`left_open_before`），并写明是前面哪个变体留下了哪个 EPLAN。以前它们都报“EPLAN 正在运行，请先关闭所有 EPLAN”，而这个 EPLAN 是命令自己打开的。2026-12-04 在虚拟机上发现：没有许可的 CPM 停在授权窗口上，后面四个变体全部被拒绝。
-- `eplan_device_update` 给电缆加或替换部件时，同一步里接着传部件数据，导线随即分配到部件的芯线上。以前要再单独调用一次 `update_from_parts`，漏掉时检查报“该设备使用的功能多于部件提供的功能”（通过式烘芯炉 WG3–WG7）。
+- `eplan_device_update` 给电缆加或替换部件时，同一步里接着传部件数据，导线随即分配到部件的芯线上。以前要再单独调用一次 `update_from_parts`，漏掉时检查报“该设备使用的功能多于部件提供的功能”（实测项目 B WG3–WG7）。
 
 ## [1.1.0] - 2026-11-21
 
@@ -224,7 +226,7 @@
 
 - `eplan_action_try` 拒绝 4 个在 action 普查中让 EPLAN 退出的命令（2026-11-12 在 Electric P8 上把注册的全部 action 跑了一遍）。
 - 审批窗口：一次审批结束后 EPLAN 主窗口可能一直处于禁用状态，后续调用都报 `EPLAN_BUSY`，只能重启 EPLAN。现在每次审批结束后重新启用打开前可用的窗口，关闭后模态循环仍未结束的也会被结束，插件日志记录每次审批的结束方式。审批窗口的所有者改为 EPLAN 的主框架窗口：原来取的进程主窗口可能是临时窗口，EPLAN 启动不久时它被销毁，审批窗口跟着消失，报成“工程师关闭了审批”。
-- 写入后的布局检查：宏图片多的页面上插入大宏时检查很慢，喂丝机项目插入交换机宏时超过 40 秒，写入结果变成 `OUTCOME_UNKNOWN`。现在查找文字所属对象改为整页只建一次索引，同样的发现，7181 个对象的机架页从 14.5 秒降到 2.2 秒。
+- 写入后的布局检查：宏图片多的页面上插入大宏时检查很慢，实测项目 C插入交换机宏时超过 40 秒，写入结果变成 `OUTCOME_UNKNOWN`。现在查找文字所属对象改为整页只建一次索引，同样的发现，7181 个对象的机架页从 14.5 秒降到 2.2 秒。
 - `eplan_page_review`：按部件放置的 GV2P 等黑盒，双端设备连接点内侧引脚连出的线被误报为“端点悬空”（EPLAN 对同一引脚报两个位置）。现在连接场景也收图形连接两端的引脚，导线端点按引脚序号取位置。原来看不到的总线端子网口引脚，没画线时会报“未连接”警告。
 - `eplan_device_update`：变频器控制端子这类宏部分（非主 PLC 盒、PLC 点和屏蔽等设备连接点，没有主功能）现在能按标识找到，并能改名并入已有的 PLC 盒设备。原来只认全部是 PLC 点或 PLC 盒的设备，G120C 控制端子宏里多一个屏蔽端，就报“找不到设备”。
 - `eplan_property_set`：因运行时属性定义与登记不一致而拒绝时，消息里列出 EPLAN 报告的类型和索引、内部、只读、名称组成、计算各标志，不用再单独探测。

@@ -140,6 +140,73 @@ public sealed class StandardRulePackTests
         Assert.Equal(RuleStatus.NotApplicable, await Status(wrong, category, main: false));
     }
 
+    // The signed national packs, built in since 2026-12-04: one passing and one failing wire per rule.
+    private static readonly (string Pack, string Rule, string Potential, string Colour, RuleStatus Expected)[] _national =
+    [
+        ("gb-t-5226-1", "pe-green-yellow", "PE", "GNYE", RuleStatus.Pass),
+        ("gb-t-5226-1", "pe-green-yellow", "PE", "RD", RuleStatus.Fail),
+        ("gb-t-5226-1", "green-yellow-only-protective", "PE", "GNYE", RuleStatus.Pass),
+        ("gb-t-5226-1", "green-yellow-only-protective", "L1", "GNYE", RuleStatus.Fail),
+        ("gb-t-5226-1", "neutral-light-blue", "N", "BU", RuleStatus.Pass),
+        ("gb-t-5226-1", "neutral-light-blue", "N", "OG", RuleStatus.Fail),
+        ("gb-t-5226-1", "power-black", "L1", "BK", RuleStatus.Pass),
+        ("gb-t-5226-1", "power-black", "L1", "RD", RuleStatus.Fail),
+        ("gb-t-5226-1", "ac-control-red", "230V AC", "OG", RuleStatus.Pass),
+        ("gb-t-5226-1", "ac-control-red", "230V AC", "BU", RuleStatus.Fail),
+        ("gb-t-5226-1", "dc-control-blue", "24V", "DBU", RuleStatus.Pass),
+        ("gb-t-5226-1", "dc-control-blue", "24V", "RD", RuleStatus.Fail),
+        ("nfpa-79", "egc-green", "PE", "GN", RuleStatus.Pass),
+        ("nfpa-79", "egc-green", "PE", "BK", RuleStatus.Fail),
+        ("nfpa-79", "green-only-grounding", "GND", "GN", RuleStatus.Pass),
+        ("nfpa-79", "green-only-grounding", "L1", "GN", RuleStatus.Fail),
+        ("nfpa-79", "grounded-white-grey", "N", "WH", RuleStatus.Pass),
+        ("nfpa-79", "grounded-white-grey", "N", "BU", RuleStatus.Fail),
+        ("nfpa-79", "white-grey-only-grounded", "N", "GY", RuleStatus.Pass),
+        ("nfpa-79", "white-grey-only-grounded", "L1", "WH", RuleStatus.Fail),
+        ("nfpa-79", "power-black", "L2", "BK", RuleStatus.Pass),
+        ("nfpa-79", "power-black", "L2", "OG", RuleStatus.Fail),
+        ("nfpa-79", "ac-control-red", "120V AC", "RD", RuleStatus.Pass),
+        ("nfpa-79", "ac-control-red", "120V AC", "OG", RuleStatus.Fail),
+        ("nfpa-79", "dc-control-blue", "24V", "BU", RuleStatus.Pass),
+        ("nfpa-79", "dc-control-blue", "24V", "WHBU", RuleStatus.Fail),
+        ("nfpa-79", "dc-zero-white-blue", "0V", "WHBU", RuleStatus.Pass),
+        ("nfpa-79", "dc-zero-white-blue", "0V", "RD", RuleStatus.Fail),
+        ("nom-001-sede", "egc-green", "GND", "GNYE", RuleStatus.Pass),
+        ("nom-001-sede", "egc-green", "GND", "WH", RuleStatus.Fail),
+        ("nom-001-sede", "green-only-grounding", "PE", "GNYE", RuleStatus.Pass),
+        ("nom-001-sede", "green-only-grounding", "N", "GNYE", RuleStatus.Fail),
+        ("nom-001-sede", "grounded-white-grey", "N", "GY", RuleStatus.Pass),
+        ("nom-001-sede", "grounded-white-grey", "N", "BK", RuleStatus.Fail),
+        ("nom-001-sede", "white-grey-only-grounded", "N", "WH", RuleStatus.Pass),
+        ("nom-001-sede", "white-grey-only-grounded", "L1", "GY", RuleStatus.Fail),
+    ];
+
+    public static TheoryData<string, string, string, string, RuleStatus> NationalWires => new(_national);
+
+    [Theory]
+    [MemberData(nameof(NationalWires))]
+    public async Task NationalWireColourRules_PassAndFail(string pack, string rule, string potential, string colour, RuleStatus expected)
+    {
+        JsonObject wire = Row();
+        wire["potentialName"] = potential;
+        wire["colour"] = colour;
+        Assert.Equal(expected, await EvaluateAsync(pack, rule, new JsonObject { ["connections"] = new JsonArray(wire) }));
+    }
+
+    [Fact]
+    public void EveryNationalRule_HasAPassingAndAFailingCase()
+    {
+        string[] packs = ["gb-t-5226-1", "nfpa-79", "nom-001-sede"];
+        string[] names = [.. packs.SelectMany(pack => Directory.GetFiles(Path.Combine(Builtin(), pack, "knowledge", "rule"), "*.json").Select(file => pack + "/" + Path.GetFileNameWithoutExtension(file)))];
+        Assert.Equal(18, names.Length);
+        Assert.All(names, name =>
+        {
+            RuleStatus[] statuses = [.. _national.Where(c => c.Pack + "/" + c.Rule == name).Select(c => c.Expected)];
+            Assert.Contains(RuleStatus.Pass, statuses);
+            Assert.Contains(RuleStatus.Fail, statuses);
+        });
+    }
+
     [Fact]
     public void EveryRule_IsCoveredAboveOrNamedHere()
     {
@@ -161,7 +228,7 @@ public sealed class StandardRulePackTests
         return Assert.Single(results).Status;
     }
 
-    private static string Builtin()
+    internal static string Builtin()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {

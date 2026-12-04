@@ -1,0 +1,85 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "dc-zero-white-blue"
+  },
+  "spec": {
+    "severity": "recommended",
+    "source": {
+      "standard": "NFPA 79:2024",
+      "clause": "13.2.3",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "all": [
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.potential_name"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.potential_name"
+                  },
+                  {
+                    "literal": "^(0 ?[Vv]|24 ?[Vv]-|L-)$"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.cable"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "in": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": [
+                "WHBU",
+                "BU"
+              ]
+            }
+          ]
+        },
+        {
+          "matches": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": "^[0-9]+$"
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "直流控制的 0 V：接地时用白底蓝条（WHBU），不接地时用蓝色（BU）。",
+      "en": "DC control 0 V: white with blue stripe (WHBU) when grounded, blue (BU) when not."
+    }
+  }
+}

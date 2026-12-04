@@ -1,0 +1,113 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "green-only-grounding"
+  },
+  "spec": {
+    "severity": "mandatory",
+    "source": {
+      "standard": "NFPA 79:2024",
+      "clause": "13.2.2",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "all": [
+          {
+            "exists": [
+              {
+                "property": "connection.colour"
+              }
+            ]
+          },
+          {
+            "in": [
+              {
+                "property": "connection.colour"
+              },
+              {
+                "literal": [
+                  "GN",
+                  "GNYE"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.potential_name"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.potential_name"
+                },
+                {
+                  "literal": "^(PE|PEN|PG|GND)$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.pins"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.pins"
+                },
+                {
+                  "literal": "(^|\\|)(PE)(\\||$)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.ends"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.ends"
+                },
+                {
+                  "literal": "(-(XE|XPE|WE)[A-Z]*[0-9]*(:|$)|:(PE|GND)(:|\\||$))"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "绿色和绿黄只能用于接地导体；这根线没有 PE/PG/GND 电位，也没有接 PE 连接点。",
+      "en": "Green and green-and-yellow are only for grounding conductors; this wire has no PE/PG/GND potential or PE pin."
+    }
+  }
+}

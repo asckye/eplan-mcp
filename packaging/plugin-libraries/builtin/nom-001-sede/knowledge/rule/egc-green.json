@@ -1,0 +1,95 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "egc-green"
+  },
+  "spec": {
+    "severity": "mandatory",
+    "source": {
+      "standard": "NOM-001-SEDE-2012",
+      "clause": "250-119",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "any": [
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.potential_name"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.potential_name"
+                  },
+                  {
+                    "literal": "^(PE|PEN|PG|GND)$"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.pins"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.pins"
+                  },
+                  {
+                    "literal": "(^|\\|)(PE)(\\||$)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "in": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": [
+                "GN",
+                "GNYE"
+              ]
+            }
+          ]
+        },
+        {
+          "matches": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": "^[0-9]+$"
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "设备接地导体用绿色或绿黄色，颜色代码 GN 或 GNYE。",
+      "en": "Equipment grounding conductors are green or green-and-yellow (GN, GNYE)."
+    }
+  }
+}

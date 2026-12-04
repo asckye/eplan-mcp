@@ -37,6 +37,9 @@ public static class PluginLibraryBuilder
                 Kind = template.Kind,
                 Provides = template.Provides,
                 Standards = template.Standards,
+                // The engineer's sign-off travels with the pack; without it a signed rule pack would build as a draft
+                // and be refused outside scratch (M12 section 6).
+                Signoff = template.Signoff,
                 Configuration = template.Configuration,
             };
             string staging = Path.Combine(output, $".build-{Guid.NewGuid():N}");

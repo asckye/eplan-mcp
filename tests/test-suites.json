@@ -1,4 +1,4 @@
-﻿{
+{
   "suites": [
     { "assembly": "EplanMcp.Contracts.Tests", "minPassed": 996 },
     { "assembly": "EplanMcp.Bridge.Core.Tests", "minPassed": 5408 },

@@ -77,6 +77,30 @@ public sealed class PageReviewRulePackTests
         Assert.Equal(notApplicable, pack.GetProperty("notApplicable").GetInt32());
     }
 
+    // The signed national packs, built in since 2026-12-04, reviewed through the tool as the shipped library installs them.
+    [Theory]
+    [InlineData("gb-t-5226-1", "N", "BU", null)]
+    [InlineData("gb-t-5226-1", "N", "BK", "neutral-light-blue")]
+    [InlineData("nfpa-79", "N", "WH", null)]
+    [InlineData("nfpa-79", "N", "BU", "grounded-white-grey")]
+    [InlineData("nom-001-sede", "PE", "GN", null)]
+    [InlineData("nom-001-sede", "PE", "BU", "egc-green")]
+    public async Task BuiltinNationalPacks_ReviewAWireByTheirOwnRules(string id, string potential, string colour, string? failing)
+    {
+        using var fixture = new PageReviewRulePackFixture();
+        await fixture.InstallBuiltinAsync(id);
+        fixture.Evidence = PageReviewRulePackFixture.CreateEvidence(colour: colour);
+        fixture.Evidence["actual"]!["connections"]![0]!["potentialName"] = potential;
+
+        JsonElement result = WriteToolHarness.Structured(await fixture.ReviewAsync([id], ["rules"]));
+
+        string[] failed = [.. result.GetProperty("issues").EnumerateArray().Select(i => i.GetProperty("code").GetString()!).Where(code => code.StartsWith("rule:", StringComparison.Ordinal))];
+        Assert.Equal(failing is null ? [] : ["rule:" + id + "/" + failing], failed);
+        JsonElement pack = Assert.Single(result.GetProperty("rulePacks").EnumerateArray());
+        Assert.Equal("signed", pack.GetProperty("status").GetString());
+        Assert.Equal(id + "@1.0.0", Assert.Single(result.GetProperty("metadata").GetProperty("plugins").EnumerateArray()).GetString());
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("", "")]

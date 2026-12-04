@@ -1,0 +1,84 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "dc-control-blue"
+  },
+  "spec": {
+    "severity": "recommended",
+    "source": {
+      "standard": "NFPA 79:2024",
+      "clause": "13.2.4",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "all": [
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.potential_name"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.potential_name"
+                  },
+                  {
+                    "literal": "^(\\+?24 ?[Vv]\\+?|L\\+)$"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.cable"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "in": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": [
+                "BU"
+              ]
+            }
+          ]
+        },
+        {
+          "matches": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": "^[0-9]+$"
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "不接地的直流控制导体用蓝色，颜色代码 BU。",
+      "en": "Ungrounded DC control conductors are blue (BU)."
+    }
+  }
+}

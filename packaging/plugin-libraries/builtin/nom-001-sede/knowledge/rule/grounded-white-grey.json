@@ -1,0 +1,95 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "grounded-white-grey"
+  },
+  "spec": {
+    "severity": "mandatory",
+    "source": {
+      "standard": "NOM-001-SEDE-2012",
+      "clause": "200-6",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "any": [
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.potential_name"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.potential_name"
+                  },
+                  {
+                    "literal": "^N$"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "exists": [
+                  {
+                    "property": "connection.pins"
+                  }
+                ]
+              },
+              {
+                "matches": [
+                  {
+                    "property": "connection.pins"
+                  },
+                  {
+                    "literal": "(^|\\|)(N)(\\||$)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "in": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": [
+                "WH",
+                "GY"
+              ]
+            }
+          ]
+        },
+        {
+          "matches": [
+            {
+              "property": "connection.colour"
+            },
+            {
+              "literal": "^[0-9]+$"
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "接地的电流导体（中性线）用白色或灰色，颜色代码 WH 或 GY。",
+      "en": "Grounded current-carrying conductors (neutral) are white or grey (WH, GY)."
+    }
+  }
+}

@@ -6,6 +6,7 @@ using EplanMcp.Host.Packs;
 using EplanMcp.Host.Safety;
 using EplanMcp.Host.Tools;
 using EplanMcp.Packs;
+using EplanMcp.Packs.Scanning;
 using ModelContextProtocol.Protocol;
 
 namespace EplanMcp.Host.Tests.Tools;
@@ -95,6 +96,19 @@ internal sealed class PageReviewRulePackFixture : IDisposable
             File.WriteAllBytes(target, content);
             resources.Add(new() { Path = path, Kind = ResourceKind.Rule, Storage = ResourceStorage.Bundled, Bytes = content.Length, Files = 1, Sha256 = Convert.ToHexStringLower(SHA256.HashData(content)) });
         }
+    }
+
+    /// <summary>Builds the repository's builtin plugin source and installs one of its packs, as the Host does with the shipped library.</summary>
+    internal async Task InstallBuiltinAsync(string id)
+    {
+        string library = Path.Combine(Locations.Root, "builtin-build");
+        await PluginLibraryBuilder.BuildAsync(StandardRulePackTests.Builtin(), library, Cancel);
+        PluginLibraryEntry entry = PluginLibraryReader.Read(await File.ReadAllBytesAsync(Path.Combine(library, "library.json"), Cancel)).Plugins.Single(plugin => plugin.Id == id);
+        string folder = Path.Combine(Locations.Packs, id, entry.Version);
+        PackCheckResult check = await PackArchive.ExtractAsync(Path.Combine(library, entry.File), folder, PackLimits.Default, Cancel);
+        Assert.True(check.Ok, string.Join("; ", check.Problems));
+        byte[] manifest = await File.ReadAllBytesAsync(Path.Combine(folder, PackManifest.FileName), Cancel);
+        await File.WriteAllBytesAsync(Path.Combine(folder, PackManifest.LockFileName), PackJson.Serialize(PackLock.Create(new() { Id = id, Version = entry.Version, Digest = PackDigest.Compute(manifest) }, [])), Cancel);
     }
 
     internal void MakeRulesLegacy(string id)

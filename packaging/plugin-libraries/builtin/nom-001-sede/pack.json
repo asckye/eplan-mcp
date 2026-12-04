@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 3,
+  "id": "nom-001-sede",
+  "name": "NOM-001-SEDE 导线颜色",
+  "version": "1.0.0",
+  "kind": "standard",
+  "provides": [
+    "rules"
+  ],
+  "standards": [
+    "NOM-001-SEDE-2012"
+  ],
+  "description": "墨西哥电气装置标准的导线颜色审图规则（接地导体和接地的电流导体；条文编号与 NEC 的条号对应），只有参数和条款号；2026-11-10 由项目负责人签核。2026-11-10 按 NFPA 79 验证的经验修正（电缆芯号、接地端子）；墨西哥项目与 NFPA 79 一起用。",
+  "compatibility": {},
+  "resources": [],
+  "signoff": {
+    "status": "signed",
+    "signedBy": "项目负责人 asckye",
+    "signedAt": "2026-11-10"
+  },
+  "provenance": {
+    "createdBy": "EplanMcp builtin library builder",
+    "createdAt": "2026-11-07T00:00:00Z"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 3,
+  "id": "gb-t-5226-1",
+  "name": "GB/T 5226.1 导线颜色",
+  "version": "1.0.0",
+  "kind": "standard",
+  "provides": [
+    "rules"
+  ],
+  "standards": [
+    "GB/T 5226.1-2019"
+  ],
+  "description": "国标机械电气设备导线颜色的审图规则（GB/T 5226.1-2019 等同 IEC 60204-1:2016，条款号相同），只有参数和条款号；2026-11-10 由项目负责人签核。规则数据同 IEC 60204-1 1.0.0（等同采用），2026-11-10 用官方 GB 项目验证。",
+  "compatibility": {},
+  "resources": [],
+  "signoff": {
+    "status": "signed",
+    "signedBy": "项目负责人 asckye",
+    "signedAt": "2026-11-10"
+  },
+  "provenance": {
+    "createdBy": "EplanMcp builtin library builder",
+    "createdAt": "2026-11-07T00:00:00Z"
+  }
+}

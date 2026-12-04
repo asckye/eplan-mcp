@@ -1,0 +1,92 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "white-grey-only-grounded"
+  },
+  "spec": {
+    "severity": "mandatory",
+    "source": {
+      "standard": "NFPA 79:2024",
+      "clause": "13.2.3",
+      "verification": "Values from secondary sources; confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "all": [
+          {
+            "exists": [
+              {
+                "property": "connection.colour"
+              }
+            ]
+          },
+          {
+            "in": [
+              {
+                "property": "connection.colour"
+              },
+              {
+                "literal": [
+                  "WH",
+                  "GY"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.potential_name"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.potential_name"
+                },
+                {
+                  "literal": "^N$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.pins"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.pins"
+                },
+                {
+                  "literal": "(^|\\|)(N)(\\||$)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "白色和灰色只能用于接地的电流导体；这根线没有 N 电位，也没有接 N 连接点。",
+      "en": "White and grey are only for grounded conductors; this wire has no N potential or N pin."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 3,
+  "id": "nfpa-79",
+  "name": "NFPA 79 导线颜色",
+  "version": "1.0.0",
+  "kind": "standard",
+  "provides": [
+    "rules"
+  ],
+  "standards": [
+    "NFPA 79:2024"
+  ],
+  "description": "美标工业机械导线颜色的审图规则（接地、接地导体、动力、交直流控制），只有参数和条款号；2026-11-10 由项目负责人签核。2026-11-10 按 IEC 验证的经验修正（电缆芯号、电缆芯线、接地端子、继电器测试输出）。",
+  "compatibility": {},
+  "resources": [],
+  "signoff": {
+    "status": "signed",
+    "signedBy": "项目负责人 asckye",
+    "signedAt": "2026-11-10"
+  },
+  "provenance": {
+    "createdBy": "EplanMcp builtin library builder",
+    "createdAt": "2026-11-07T00:00:00Z"
+  }
+}

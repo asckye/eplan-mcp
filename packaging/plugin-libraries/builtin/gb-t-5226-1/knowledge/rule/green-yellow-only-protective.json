@@ -1,0 +1,110 @@
+{
+  "apiVersion": "eplanmcp.pack/v2",
+  "kind": "rule",
+  "metadata": {
+    "name": "green-yellow-only-protective"
+  },
+  "spec": {
+    "severity": "recommended",
+    "source": {
+      "standard": "GB/T 5226.1-2019",
+      "clause": "13.2.2",
+      "verification": "GB/T 5226.1-2019 is identical to IEC 60204-1:2016; rule data follows the signed IEC 1.0.0 plugin. Confirm against the published standard at sign-off."
+    },
+    "scope": {
+      "kind": "connection",
+      "where": {
+        "all": [
+          {
+            "exists": [
+              {
+                "property": "connection.colour"
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "property": "connection.colour"
+              },
+              {
+                "literal": "GNYE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "check": {
+      "any": [
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.potential_name"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.potential_name"
+                },
+                {
+                  "literal": "^PEN?$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.pins"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.pins"
+                },
+                {
+                  "literal": "(^|\\|)(PE)(\\||$)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "exists": [
+                {
+                  "property": "connection.ends"
+                }
+              ]
+            },
+            {
+              "matches": [
+                {
+                  "property": "connection.ends"
+                },
+                {
+                  "literal": "(-(XE|XPE|WE)[A-Z]*[0-9]*(:|$)|:PE(:|\\||$))"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "message": {
+      "zh": "绿黄只能用于保护导体；这根线没有 PE 电位，没有接 PE 连接点，也没有接 PE 端子或接地端子排。如果它就是保护导体，请给它定义 PE 电位。",
+      "en": "Green-and-yellow is for protective conductors only; this wire has no PE potential and no PE pin, PE terminal or earthing strip at either end. If it is a protective conductor, give it the PE potential."
+    }
+  }
+}
