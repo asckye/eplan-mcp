@@ -97,7 +97,7 @@ internal sealed class EngineeringPrompts
             3. Every used channel has an address and a function text, and no two points share the same text; symbolic addresses name the final device, not a terminal.
             4. eplan_page_review on the rack and function pages.
 
-            Report one row per channel: card, channel, address, symbolic address, function text, page, finding. Do not readdress or change anything; eplan_plc_readdress always needs my approval. Rules: {Rules} section 6.
+            Report one row per channel: card, channel, address, symbolic address, function text, page, finding. Do not readdress or change anything; readdressing is my decision. Rules: {Rules} section 6.
 
             {Common}
             """);

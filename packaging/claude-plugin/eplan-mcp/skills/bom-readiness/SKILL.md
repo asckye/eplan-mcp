@@ -20,7 +20,7 @@ What the tools can tell, and what they cannot:
 4. Look for inconsistent types: the same device function (same description or product group, same rating) bought under different part numbers or manufacturers, terminals of one cross-section with different part numbers, and part numbers that differ only in spelling or variant.
 5. Optionally, for the purchasing department: `eplan_export_parts` writes the project's parts list as an XML file into a new folder (no approval needed, it can take a minute on a large project).
 
-Do not call `eplan_part_sync`, `eplan_device_update` or any import to fix findings during the check. Propose the fixes; each needs the engineer's decision, and database writes always need approval.
+Do not call `eplan_part_sync`, `eplan_device_update` or any import to fix findings during the check. Propose the fixes; each needs the engineer's decision; database writes are shared by every project.
 
 ## Report
 

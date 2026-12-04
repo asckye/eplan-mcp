@@ -38,4 +38,4 @@ Read [references/anti-patterns.md](references/anti-patterns.md) before drawing. 
 
 ## Safety
 
-Write tools preview by default: call once without `dry_run`, read the preview, then repeat with `dry_run: false`. Writes inside the scratch folder run directly; real projects need the engineer's approval. Never repeat a call whose `execution` is `unknown`; ask the engineer to check EPLAN. `eplan_plc_readdress` always needs approval, so say so before starting it. Use `eplan_tool_usage` for any tool's parameters before its first call.
+Write tools preview by default: call once without `dry_run`, read the preview, then repeat with `dry_run: false`. Writes inside the scratch folder run directly; real projects need the engineer's approval unless the engineer has switched approvals off. Never repeat a call whose `execution` is `unknown`; ask the engineer to check EPLAN. `eplan_plc_readdress` asks for approval even in scratch, so say so before starting it. Use `eplan_tool_usage` for any tool's parameters before its first call.

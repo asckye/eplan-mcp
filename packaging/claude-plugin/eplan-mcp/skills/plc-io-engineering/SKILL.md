@@ -24,13 +24,13 @@ Check each part with `eplan_part_search` (it must exist and carry a macro); read
 ## 2. Create the hardware: pick one route
 
 - **ET 200SP rack: `eplan_plc_rack`.** One transaction, one preview, one approval, one undo: every card's Overview on its own empty Overview page, renamed with its parts, then its picture beside the others on the empty rack page. Create the empty pages first with `eplan_page_create`. Picture variants: DI/DQ light 5, dark 6, F-DI 6, CPU 1, CM PtP 3/4; light or dark must match the BaseUnit (§6, A122). Read `eplan_tool_usage` for the `cards` fields before the first call.
-- **AML or PBF hardware file: `eplan_import_plc`.** The file goes into the `imports` folder of the data root first. `.aml` uses `PlcDcAMLExchangerGeneral`, `.pbf` uses `PlcDcXMLExchangerUniversal`. Only into a project that does not contain these devices yet: if a new object's full name already exists, the import rolls back. It always needs the engineer's approval and makes a project backup, in scratch too.
+- **AML or PBF hardware file: `eplan_import_plc`.** The file goes into the `imports` folder of the data root first. `.aml` uses `PlcDcAMLExchangerGeneral`, `.pbf` uses `PlcDcXMLExchangerUniversal`. Only into a project that does not contain these devices yet: if a new object's full name already exists, the import rolls back. It asks the engineer for approval even in scratch (unless approvals are switched off) and makes a project backup first.
 - **Imported devices without pages: `eplan_plc_generate`.** Generates new schematic pages for PLC devices already in the project (new pages only). Never use it on cards whose rack pictures are already drawn (§6 item 5).
 - **Other families (for example S7-1200 G2):** insert the Overview macro by macro path with `eplan_macro_insert`, rename with `eplan_device_update`, attach parts one by one; not with `part=` on the macro insert, which attaches the part to every main function (§6, A122, A133).
 
 ## 3. Address right after the overview
 
-`eplan_plc_readdress` lets EPLAN assign the addresses from start addresses. It always needs the engineer's approval and makes a backup, in scratch too: say so before calling it. S7-1200 G2 needs `sorting: "channel"` (§6, A133). Points placed later join the addressed channels.
+`eplan_plc_readdress` lets EPLAN assign the addresses from start addresses. It asks the engineer for approval even in scratch (unless approvals are switched off) and makes a backup first: say so before calling it. S7-1200 G2 needs `sorting: "channel"` (§6, A133). Points placed later join the addressed channels.
 
 ## 4. Place the points on the function pages
 
