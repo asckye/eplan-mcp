@@ -52,7 +52,6 @@ public sealed partial class ClaudeCodePluginPackageTests
         Assert.Contains("eplan_session_status", mentioned);
         Assert.Contains("eplan_tool_usage", mentioned);
         Assert.All(mentioned, tool => Assert.Contains(tool, known));
-        Assert.DoesNotMatch(@"[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}\p{IsHangulSyllables}]", skill);
     }
 
     [Theory]

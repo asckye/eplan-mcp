@@ -36,15 +36,21 @@ public sealed partial class ClaudeCodePluginSkillTests
 
     [Theory]
     [MemberData(nameof(Skills))]
-    public void Skill_HasMatchingNameAndADescriptionAndEnglishInstructions(string skill)
+    public void Skill_IsBilingual_EnglishInstructionsWithChineseTriggersAndSummary(string skill)
     {
         string text = _skillFiles.Value[skill + "/SKILL.md"];
         Match front = FrontMatter().Match(text);
 
         Assert.True(front.Success, skill + ": SKILL.md must start with a front matter block.");
         Assert.Equal(skill, front.Groups["name"].Value.Trim());
-        Assert.StartsWith("Use when", front.Groups["description"].Value.Trim(), StringComparison.Ordinal);
-        Assert.DoesNotMatch(@"[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}\p{IsHangulSyllables}]", text);
+        string description = front.Groups["description"].Value.Trim();
+        Assert.StartsWith("Use when", description, StringComparison.Ordinal);
+        Assert.Matches(@" 触发词：.*\p{IsCJKUnifiedIdeographs}", description);
+        Assert.Matches(@"\n# [^\n]+\n\n> 中文：\p{IsCJKUnifiedIdeographs}", text);
+
+        // Instructions stay English (language policy for text the model follows); Chinese only in the two lines above.
+        string instructions = string.Join('\n', text.Split('\n').Where(line => !line.StartsWith("description:", StringComparison.Ordinal) && !line.StartsWith("> 中文：", StringComparison.Ordinal)));
+        Assert.DoesNotMatch(@"[\p{IsCJKUnifiedIdeographs}\p{IsHiragana}\p{IsKatakana}\p{IsHangulSyllables}]", instructions);
     }
 
     [Theory]

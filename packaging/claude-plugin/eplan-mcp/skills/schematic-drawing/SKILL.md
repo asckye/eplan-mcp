@@ -1,9 +1,11 @@
 ---
 name: schematic-drawing
-description: Use when the engineer asks to draw, redraw or extend EPLAN schematic pages (power, control voltage, motor, sensor, valve, PLC, emergency stop) with EplanMcp, or to draw to a company or country standard.
+description: Use when the engineer asks to draw, redraw or extend EPLAN schematic pages (power, control voltage, motor, sensor, valve, PLC, emergency stop) with EplanMcp, or to draw to a company or country standard. 触发词：画原理图、按标准画图、重画页面、电机回路、电位分配页、急停回路、去 AI 味、四张账本、代表页。
 ---
 
 # Drawing schematics with EplanMcp
+
+> 中文：按作图规则和公司配置画图：动笔前先给四张全机账本，精做一张代表页审到干净再批量展开；不猜针脚和变体，不用空白黑盒、敷衍文字和手画标题。
 
 Answer in the engineer's language. Draw the way an engineer works in EPLAN, never by replaying an object list.
 

@@ -1,9 +1,11 @@
 ---
 name: project-review
-description: Use when the engineer asks to review, check or audit a whole EPLAN project or a range of pages with EplanMcp, before release, hand-over or manufacturing.
+description: Use when the engineer asks to review, check or audit a whole EPLAN project or a range of pages with EplanMcp, before release, hand-over or manufacturing. 触发词：审图、全项目体检、出图前检查、交付前检查、中断点配对、端子电缆编号重复、电位短路。
 ---
 
 # Reviewing an EPLAN project
+
+> 中文：全项目审图：规则插件、EPLAN 检查、四张账本对照、部件和 PLC 一致性、去 AI 味人工核查，按严重度输出一张表。只读，不修。
 
 Answer in the engineer's language. A review reads; it does not fix. Propose fixes and let the engineer decide which to apply.
 

@@ -1,9 +1,11 @@
 ---
 name: eplan-api-cookbook
-description: Use when an EplanMcp call behaves unexpectedly, before relying on an EPLAN 2026 API behaviour, or when the engineer asks why EPLAN did something (interruption points, T nodes, autoconnect, PLC, parts, cables, deletes).
+description: Use when an EplanMcp call behaves unexpectedly, before relying on an EPLAN 2026 API behaviour, or when the engineer asks why EPLAN did something (interruption points, T nodes, autoconnect, PLC, parts, cables, deletes). 触发词：EPLAN API 避坑、为什么 EPLAN 这样、中断点配错、T 节点、自动连线短路、删页重画、调用没效果。
 ---
 
 # EPLAN 2026 pitfalls, verified
+
+> 中文：只收仓库里实测过的 EPLAN 2026 行为，每条带 A/R 编号；查不到的就说不知道，不猜。
 
 Answer in the engineer's language. Every item below is a measured fact from the repository's
 [API notes](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/api-notes.md) (A-numbers, EPLAN 2026.0.3) or

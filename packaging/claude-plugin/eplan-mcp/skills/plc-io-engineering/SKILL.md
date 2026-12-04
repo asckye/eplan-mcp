@@ -1,9 +1,11 @@
 ---
 name: plc-io-engineering
-description: Use when the engineer wants PLC hardware and I/O drawn or checked in EPLAN from an I/O list, a spreadsheet or an AML/PBF hardware export, with EplanMcp (racks, overview pages, addressing, I/O points on function pages).
+description: Use when the engineer wants PLC hardware and I/O drawn or checked in EPLAN from an I/O list, a spreadsheet or an AML/PBF hardware export, with EplanMcp (racks, overview pages, addressing, I/O points on function pages). 触发词：PLC 画图、I/O 表、IO 清单、AML 导入、ET 200SP 机架、总览页、PLC 编址、PLC 点注释。
 ---
 
 # PLC I/O engineering with EplanMcp
+
+> 中文：从 I/O 表或 AML/PBF 文件画 PLC：先总览、再机架图片、再功能页的点；编址要审批；最后逐通道核对。
 
 Answer in the engineer's language. Sources: [drawing rules](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/drawing-rules.md) §6 (cited as §n), [API notes](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/api-notes.md) A122, A123, A133, and [data relationships](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/data-relationships.md) R4.
 

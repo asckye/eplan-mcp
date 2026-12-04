@@ -1,9 +1,11 @@
 ---
 name: bom-readiness
-description: Use when the engineer wants to know whether an EPLAN project's parts list (BOM) is ready for purchasing or panel building, or asks to check missing order numbers, manufacturers, macros or inconsistent part types, with EplanMcp.
+description: Use when the engineer wants to know whether an EPLAN project's parts list (BOM) is ready for purchasing or panel building, or asks to check missing order numbers, manufacturers, macros or inconsistent part types, with EplanMcp. 触发词：BOM 体检、物料清单、缺订货号、缺制造商、型号不统一、能不能下单、盘厂采购。
 ---
 
 # BOM readiness check
+
+> 中文：检查 EPLAN 项目的物料清单能否直接下单：缺订货号、缺制造商、不在部件库、缺宏、型号不统一、没有部件的设备。只读。
 
 Answer in the engineer's language. The check only reads: it changes neither the project nor the parts database. Sources: [data relationships](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/data-relationships.md) R2 (parts and projects) and the [drawing rules](https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/drawing-rules.md) §5 and §9 item 3.
 
