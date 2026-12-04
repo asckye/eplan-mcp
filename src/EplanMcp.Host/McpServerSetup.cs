@@ -97,19 +97,7 @@ internal static class McpServerSetup
         services.TryAddSingleton<ToolRegistry>();
         // HTTP mode registers HttpCaller first: that Host serves one EPLAN process and must not start another (ADR-0018).
         services.TryAddSingleton(Lifecycle);
-        services.AddOptions<McpServerOptions>().PostConfigure<ToolProfileChoice, ToolRegistry>((options, choice, registry) =>
-        {
-            registry.Apply(options.ToolCollection ?? [], choice.Profile);
-            options.ServerInstructions = ServerInstructions.Text + (options.ToolCollection?.Any(t => t.ProtocolTool.Name == ContextTools.GetTool) == true ? ServerInstructions.Plugins : string.Empty);
-
-            // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022); the
-            // engineering prompts name full-profile tools, so they follow the same rule (ADR-0068).
-            if (choice.Profile != ToolProfile.Full)
-            {
-                options.ResourceCollection?.Clear();
-                options.PromptCollection?.Clear();
-            }
-        });
+        services.AddOptions<McpServerOptions>().PostConfigure<ToolProfileChoice, ToolRegistry>(ApplyProfile);
 
         services.AddOptions<McpServerOptions>().PostConfigure<ToolRegistry>((options, registry) => UsageTools.Configure(options, registry.Explained));
         services.AddOptions<McpServerOptions>().PostConfigure<ToolRegistry>(DiscoveryTools.Configure);
@@ -225,6 +213,21 @@ internal static class McpServerSetup
             .WithPrompts<EngineeringPrompts>(HostJson.Options)
             .WithMessageFilters(filters => filters.AddIncomingFilter(PlanApplyTools.CancelApply))
             .WithRequestFilters(filters => filters.AddCallToolFilter(UnknownArgumentFilter.Apply));
+    }
+
+    /// <summary>Applies the profile's tools and the matching server instructions, resources and prompts.</summary>
+    private static void ApplyProfile(McpServerOptions options, ToolProfileChoice choice, ToolRegistry registry)
+    {
+        registry.Apply(options.ToolCollection ?? [], choice.Profile);
+        options.ServerInstructions = ServerInstructions.Text + (options.ToolCollection?.Any(t => t.ProtocolTool.Name == ContextTools.GetTool) == true ? ServerInstructions.Plugins : string.Empty);
+
+        // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022); the
+        // engineering prompts name full-profile tools, so they follow the same rule (ADR-0068).
+        if (choice.Profile != ToolProfile.Full)
+        {
+            options.ResourceCollection?.Clear();
+            options.PromptCollection?.Clear();
+        }
     }
 
     /// <summary>ADR-0063: every Bridge call passes the EPLAN window watch, which looks once when EPLAN is busy behind a window.</summary>
