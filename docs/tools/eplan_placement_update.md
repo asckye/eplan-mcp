@@ -19,7 +19,7 @@ ADR-0049（0.5.0）：省略 `dry_run` 或传 `true` 只预览，不请求审批
 | `response_format` | string（concise / detailed） | 否 | concise | 选择返回预算，`detailed` 可容纳较大的变更清单。 |
 
 显式 `project,page,moves[1..50]`；每项给 `eplan_page_get include_drawings` 的完整 locator（含 digest），以及绝对 `x_mm,y_mm` 或 `delta_mm:[dx,dy]`，两者互斥。请求≤256 KiB，严格成员/重复键/有限数；坐标 0–10,000 mm，增量允许负值。默认 `dry_run=true,snap_to_grid=true,response_format=concise`。
-增量先换算绝对目标，再按页栅格吸附（中点远离零）；结果固化绝对位置，重复使用增量不具有幂等性，后续执行必须消费固化计划。无组 Function、SymbolReference、PotentialDefinition、InterruptionPoint、Cable、ConnectionDefinitionPoint、Text、Line、Rectangle 及父符号的全部属性文字构成闭包。属性文字不可独立指定；重复 locator、父子同时指定、组/宏组/未知类型拒绝。A57 属性文字共享父对象号，以父归属和各自 digest 区分，不能按 oid 去重。Cable 定义线与 ConnectionDefinitionPoint 不参与自动连接，移动时允许穿过导线；其他对象的导线冲突检查、引脚与页界检查保留。电缆成员归属由 EPLAN 在生成连接后处理，再由 `eplan_page_review` 检查（A64/A75）。
+增量先换算绝对目标，再按页栅格吸附（中点远离零）；结果固化绝对位置，重复使用增量不具有幂等性，后续执行必须消费固化计划。无组 Function、Terminal、TerminalStrip（端子排定义，2026-12-04 起）、SymbolReference（SPECIAL 拐角、T 节点）、PotentialDefinition、InterruptionPoint、Cable、ConnectionDefinitionPoint、Text、Line、Rectangle 及父符号的全部属性文字构成闭包。属性文字不可独立指定；重复 locator、父子同时指定、组/宏组/未知类型拒绝。A57 属性文字共享父对象号，以父归属和各自 digest 区分，不能按 oid 去重。Cable 定义线与 ConnectionDefinitionPoint 不参与自动连接，移动时允许穿过导线；其他对象的导线冲突检查、引脚与页界检查保留。电缆成员归属由 EPLAN 在生成连接后处理，再由 `eplan_page_review` 检查（A64/A75）。
 
 D4 增加与 `moves` 互斥的 `property_moves[1..50]`：每项 `{parent,property_id,property_index,x_mm,y_mm,angle_deg}`。`angle_deg` 取 0、90、180、270，或 -16002（取图层的旋转）。parent 为最新绘图父定位器，ID 和零基序号取子项 properties 的同名字段；不能用共享父号的子定位器代替。角度为绝对 0/90/180/270 度，坐标为页面绝对毫米；仅改变选定文字，脱离停靠，父线和其他文字不变。绘图 properties 增加 angle_deg、docked；继承图层或非直角的原始旋转暂拒绝。规划绕文字插入点旋转外框并平移，页界不明或越界拒绝。输出 moves 增加 propertyId/propertyIndex/beforeAngle/angle；沿相同审批、完整页指纹、事务、提交前后读回和一步撤销流程，no-op 无撤销步。Small/Medium 覆盖同父同属性多项、角度/位置/旁项错误及 stale；Large 新页电缆竖排和 PNG 仅编写，未运行。
 默认符号文字属于只读库（A57，D4 失败日志），执行时在同一事务内先复制为父符号的本地属性放置，再按属性/序号重新取得选定文字。绘图文字以父对象号及属性/序号、内容几何摘要定位，复制本身不改变其绘图身份；完整页读回、旁项不变和回滚核验照常执行。此修复已补离线回归，实机组合仍待复验。
@@ -44,3 +44,9 @@ Small 覆盖同号属性闭包、逐项读回、范围外变化、提交后连�
 `property_moves` 另可设 `alignment`（原生枚举名）、`height_mm`（0.5–100 或默认 -16002）、`visible`、整数 `layer`、`pen:{color,width_mm,style,pattern_length,line_end}`。x_mm/y_mm 仍为页面绝对坐标，内部属性位置加父位置转换，外框由显式 GetBoundingBox(false) 读为绝对坐标；修改样式可单独产生撤销步。除 visible:false 外均读回核对；隐藏写入后 EPLAN 显示不可见元素时可能仍读到 IsVisible=true，结果 warning 明示跳过该比较。字高和对齐改变后的外框使用 EPLAN 实测。
 
 属性字高读回同时保留 `height_raw_mm` 原始数值供写入校验；`height_mm` 沿用布局读取语义，默认字高为 `from_layer`。
+
+### 跨页连接与重合连接点（2026-12-04）
+- 逻辑连接一端经中断点出页（端点 `<interruption:[页,名]>`），或落在别页的功能上，不再使整页拒绝移动；只有本页某个放置的连接点没读到时才拒绝（`CAPABILITY_MISSING`）。
+- 不同放置的连接点在同一点上直接相接（例如中断点直接放在端子的连接点上，A72 的零长度连接）时，这对放置必须按同一偏移一起移动或都不动；只移其中一个返回 `INVALID_ARGUMENT`，消息列出相接的连接点和要一起移动的放置（type/oid）。一起移动时，零长度连接段随它们平移，列在 `graphicalChanges`。方向相对的一对连接点视为直接相接，不再参与自动连线预测；预测与页上读到的线段不一致时仍整页拒绝（`CAPABILITY_MISSING`）。
+- 移动后出现新的重合连接点仍拒绝。
+- 实机待验：端子、端子排定义、拐角、直接相接的中断点+端子一起移动后的读回（见 docs/process/large-pending.md）。

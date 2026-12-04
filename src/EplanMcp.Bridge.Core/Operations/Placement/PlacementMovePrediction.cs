@@ -30,6 +30,7 @@ public static partial class PlacementMovePlanner
         private Dictionary<string, double[][]> _before = new(StringComparer.Ordinal);
         private Dictionary<string, double[][]> _after = new(StringComparer.Ordinal);
         private string[] _changed = [];
+        private Dictionary<string, (string A, string B)> _contacts = new(StringComparer.Ordinal);
 
         public JObject Run(string? expectedFingerprint)
         {
@@ -112,7 +113,7 @@ public static partial class PlacementMovePlanner
                 DrawingPlacement[] closure = [target.Row, .. _page.Placements.Where(p => p.Parent is not null && Same(p.Parent, target.Row.Locator))];
                 foreach (DrawingPlacement child in closure.Where(p => !_cables.Any(c => IsCablePoint(p, c))))
                 {
-                    if (!child.Properties.TryGetValue("grouped", out string? grouped) || grouped != "false" || child.Kind is not ("Function" or "SymbolReference" or "PotentialDefinition" or "InterruptionPoint" or "Cable" or "ConnectionDefinitionPoint" or "Text" or "Line" or "Rectangle" or "PropertyPlacement"))
+                    if (!child.Properties.TryGetValue("grouped", out string? grouped) || grouped != "false" || child.Kind is not ("Function" or "Terminal" or "TerminalStrip" or "SymbolReference" or "PotentialDefinition" or "InterruptionPoint" or "Cable" or "ConnectionDefinitionPoint" or "Text" or "Line" or "Rectangle" or "PropertyPlacement"))
                     { throw Missing("Grouped objects, macro groups and unverified placement kinds cannot be moved."); }
                     _offsets.Add(child, offset);
                     // A54: all-zero outlines have no visible ink; unknown positions do not constrain the move.
@@ -160,13 +161,27 @@ public static partial class PlacementMovePlanner
 
         private void MovePins()
         {
+            // Owner 2026-12-04: a connection that leaves the page through an interruption point, or ends on a function drawn
+            // on another page, does not make this page's pins unpredictable; only an unread pin of a placement on this page does.
             if (_pins.Values.Any(p => p.Location.Length != 2 || p.Location.Any(n => double.IsNaN(n) || double.IsInfinity(n)) || Opposite(p.Direction) == "")
-                || scene.Logical.Any(c => new[] { c.StartDevice, c.EndDevice }.Any(k => k is not null && !_pins.ContainsKey(k)))
+                || scene.Logical.Any(c => new[] { c.StartDevice, c.EndDevice }.Any(k => k is not null && !_pins.ContainsKey(k) && _page.Placements.Any(r => r.Parent is null && Id(r.Locator) == Owner(k))))
                 || _pins.Any(p => !_page.Placements.Any(r => r.Parent is null && Id(r.Locator) == Owner(p.Key))))
             {
                 throw Missing("Read finite cardinal pin geometry with known owners.");
             }
-            _before = Autoconnect(_pins);
+            // Pins of different placements that already touch stay predictable while their placements keep their relative
+            // position; only a move that would pull them apart is refused, naming the placements to move together.
+            Dictionary<string, string[]> touching = Touching(_pins);
+            foreach (string[] group in touching.Values)
+            {
+                string[] owners = [.. group.Select(Owner).Distinct(StringComparer.Ordinal)];
+                Require(owners.Select(o => string.Join(",", OffsetOf(o).Select(n => n.ToString("R", CultureInfo.InvariantCulture)))).Distinct(StringComparer.Ordinal).Count() == 1, "/moves",
+                    "Pins " + string.Join(", ", group) + " touch without a wire; move the placements " + string.Join(", ", owners) + " (type/oid) together by the same offset, or none of them.");
+            }
+            _contacts = Contacts(touching);
+            var contactPins = new HashSet<string>(_contacts.Values.SelectMany(c => new[] { c.A, c.B }), StringComparer.Ordinal);
+            double[][][] points = [.. scene.Graphical.Where(IsPoint)];
+            _before = Wired(_pins, contactPins, points);
             if (!_before.Values.Select(Segment).OrderBy(s => s, StringComparer.Ordinal).SequenceEqual(scene.Graphical.Select(Segment).Distinct(StringComparer.Ordinal).OrderBy(s => s, StringComparer.Ordinal)))
             {
                 throw Missing("Autoconnect geometry is not fully predictable from this page's pins.");
@@ -179,11 +194,41 @@ public static partial class PlacementMovePlanner
                     pin.Value.Location = pin.Value.Location.Zip(offset, (a, b) => a + b).ToArray();
                 }
             }
-            _after = Autoconnect(_pins);
+            // A contact drawn before moves with its pins (they share one offset), so its zero-length segment follows them.
+            _after = Wired(_pins, contactPins, [.. _contacts.Where(c => _before.ContainsKey(c.Key)).Select(c => new[] { _pins[c.Value.A].Location, _pins[c.Value.A].Location })]);
             _layout.Pins = _pins;
-            _layout.Lines = _after.Select((p, i) => new LayoutGuard.Segment { Points = p.Value, Changed = !_before.TryGetValue(p.Key, out double[][]? old) || Segment(old) != Segment(p.Value), Net = p.Key, Locator = new() { Oid = -i - 1000 } }).ToList();
+            _layout.Lines = _after.Where(p => !_contacts.ContainsKey(p.Key)).Select((p, i) => new LayoutGuard.Segment { Points = p.Value, Changed = !_before.TryGetValue(p.Key, out double[][]? old) || Segment(old) != Segment(p.Value), Net = p.Key, Locator = new() { Oid = -i - 1000 } }).ToList();
             _layoutWarnings.AddRange(LayoutGuard.Enforce(_layout, _proposed, "/moves: ", mode: _guard));
-            Require(!_pins.GroupBy(p => string.Join(",", p.Value.Location.Select(n => n.ToString("R", CultureInfo.InvariantCulture))), StringComparer.Ordinal).Any(g => g.Select(p => Owner(p.Key)).Distinct(StringComparer.Ordinal).Count() > 1), "/moves", "Pins from different placements must not coincide.");
+            var touched = new HashSet<string>(touching.Values.Select(g => string.Join("|", g)), StringComparer.Ordinal);
+            Require(Touching(_pins).Values.All(g => touched.Contains(string.Join("|", g))), "/moves", "Pins from different placements must not coincide.");
+        }
+
+        private double[] OffsetOf(string owner) => _targets.Where(t => Id(t.Row.Locator) == owner).Select(t => _offsets[t.Row]).SingleOrDefault() ?? [0, 0];
+
+        /// <summary>Pins of different placements at one point, keyed by the point; each group sorted.</summary>
+        private static Dictionary<string, string[]> Touching(Dictionary<string, SymbolConnectionPoint> pins) => pins
+            .GroupBy(p => string.Join(",", p.Value.Location.Select(n => n.ToString("R", CultureInfo.InvariantCulture))), StringComparer.Ordinal)
+            .Where(g => g.Select(p => Owner(p.Key)).Distinct(StringComparer.Ordinal).Count() > 1)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
+
+        /// <summary>
+        /// A72: two pins of different placements facing each other at one point (an interruption point set straight onto a
+        /// terminal) are joined without a wire. EPLAN keeps that zero-length connection; neither pin autoconnects further.
+        /// The before-check against the page's drawn segments refuses the move when this model does not match the page.
+        /// </summary>
+        private Dictionary<string, (string A, string B)> Contacts(Dictionary<string, string[]> touching) => touching.Values
+            .SelectMany(g => g.SelectMany(a => g.Where(b => string.CompareOrdinal(a, b) < 0 && Owner(a) != Owner(b) && _pins[a].Direction == Opposite(_pins[b].Direction)).Select(b => (A: a, B: b))))
+            .ToDictionary(c => c.A + "|" + c.B, c => c, StringComparer.Ordinal);
+
+        private static bool IsPoint(double[][] segment) => segment.Length == 2 && segment[0].SequenceEqual(segment[1]);
+
+        /// <summary>The autoconnect lines of the pins outside contacts, plus the contacts the page draws as zero-length segments.</summary>
+        private Dictionary<string, double[][]> Wired(Dictionary<string, SymbolConnectionPoint> pins, HashSet<string> contactPins, double[][][] points)
+        {
+            Dictionary<string, double[][]> lines = Autoconnect(pins.Where(p => !contactPins.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
+            foreach (var contact in _contacts.Where(c => points.Any(z => z[0].SequenceEqual(pins[c.Value.A].Location))))
+            { lines[contact.Key] = [[.. pins[contact.Value.A].Location], [.. pins[contact.Value.B].Location]]; }
+            return lines;
         }
 
         private void CheckChangedLines()
@@ -195,7 +240,7 @@ public static partial class PlacementMovePlanner
                 Require(_guard == "warn" || !_after.Any(l => !l.Key.Split('|').Any(k => Owner(k) == Id(moved.Parent ?? moved.Locator)) && Math.Min(l.Value[0][0], l.Value[1][0]) <= b[2] && Math.Max(l.Value[0][0], l.Value[1][0]) >= b[0] && Math.Min(l.Value[0][1], l.Value[1][1]) <= b[3] && Math.Max(l.Value[0][1], l.Value[1][1]) >= b[1]), "/moves", "A moved outline conflicts with an autoconnect line.");
             }
             _changed = _before.Keys.Union(_after.Keys, StringComparer.Ordinal).Where(k => !_before.ContainsKey(k) || !_after.ContainsKey(k) || Segment(_before[k]) != Segment(_after[k])).ToArray();
-            foreach (string key in _changed.Where(_after.ContainsKey))
+            foreach (string key in _changed.Where(k => _after.ContainsKey(k) && !_contacts.ContainsKey(k)))
             {
                 double[][] line = _after[key];
                 Require(!_after.Any(l => l.Key != key && ConnectionCreatePlanner.Intersects(line, l.Value) && !l.Value.Any(a => line.Any(b => a.SequenceEqual(b)))), "/moves", "Changed autoconnect lines have an ambiguous crossing.");
