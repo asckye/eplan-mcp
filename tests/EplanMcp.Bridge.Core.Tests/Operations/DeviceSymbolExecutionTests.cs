@@ -208,7 +208,7 @@ public sealed partial class DeviceSymbolExecutionTests
     [InlineData("I1.0", "I1.0")]
     public void PlcPoint_WithoutAnAddress_TakesTheAddressOfItsOverviewChannel(string? requested, string planned)
     {
-        // MX_Dryer11 2026-11-08: points placed after the overview was addressed showed an empty address row.
+        // test project B copy 11 2026-11-08: points placed after the overview was addressed showed an empty address row.
         var args = new DevicePlaceArgs
         {
             Project = "Line1",

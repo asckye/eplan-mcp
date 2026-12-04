@@ -147,16 +147,16 @@
 | A125 | 自动连线穿过中断点、`ACBP` 断开，以及审批窗口被销毁后 EPLAN 一直被挡住 | 2026-11-08 | [connections-and-potentials](api-notes/connections-and-potentials.md#a125-自动连线穿过中断点acbp-断开以及审批窗口被销毁后-eplan-一直被挡住2026-11-08eplan-20260325421electric-p8从-ees_machine_schematic_2026zw9-建的-scratch-项目-mx_dryer23) |
 | A126 | PROFINET 单线页、带连字符的中断点名称和挂错结构的 PLC 点 | 2026-11-08 | [plc-and-terminals](api-notes/plc-and-terminals.md#a126-profinet-单线页带连字符的中断点名称和挂错结构的-plc-点2026-11-08eplan-20260325421electric-p8从-ees_machine_schematic_2026zw9-建的-scratch-项目-mx_dryer25mx_dryer27) |
 | A127 | 项目改名：`CopyProject` + `RemoveProject` | 2026-11-09 | [reads-and-snapshots](api-notes/reads-and-snapshots.md#a127-项目改名copyproject--removeproject2026-11-09eplan-20260325421electric-p8scratch-项目-mx_dryer26mx_dryer27) |
-| A128 | 以普通方式打开项目 | 2026-11-09 | [reads-and-snapshots](api-notes/reads-and-snapshots.md#a128-以普通方式打开项目2026-11-09eplan-20260325421electric-p8scratch-项目-通过式烘芯炉) |
+| A128 | 以普通方式打开项目 | 2026-11-09 | [reads-and-snapshots](api-notes/reads-and-snapshots.md#a128-以普通方式打开项目2026-11-09eplan-20260325421electric-p8scratch-项目-实测项目 B) |
 | A129 | 电位连接点也是 `PotentialDefinition` | 2026-11-10 | [connections-and-potentials](api-notes/connections-and-potentials.md#a129-电位连接点也是-potentialdefinition2026-11-10eplan-20260325421electric-p8绘图评测副本) |
-| A130 | 修改已放置的电位定义 | 2026-11-10 | [connections-and-potentials](api-notes/connections-and-potentials.md#a130-修改已放置的电位定义2026-11-10eplan-20260325421electric-p8scratch-副本-通过式烘芯炉) |
+| A130 | 修改已放置的电位定义 | 2026-11-10 | [connections-and-potentials](api-notes/connections-and-potentials.md#a130-修改已放置的电位定义2026-11-10eplan-20260325421electric-p8scratch-副本-实测项目 B) |
 | A131 | “不在部件清单中输出”是带索引的属性 | 2026-11-10 | [writes-and-placement](api-notes/writes-and-placement.md#a131-不在部件清单中输出是带索引的属性2026-11-10eplan-20260325421pro-panellargewrite) |
 | A132 | 先放触点、后加部件不会生成模板功能 | 2026-11-10 | [writes-and-placement](api-notes/writes-and-placement.md#a132-先放触点后加部件不会生成模板功能2026-11-10eplan-20260325421pro-panellargewrite) |
-| A133 | S7-1200 G2、G120C 和喂丝机项目的实测 | 2026-11-11 | [plc-and-terminals](api-notes/plc-and-terminals.md#a133-s7-1200-g2g120c-和喂丝机项目的实测2026-11-11eplan-20260325421electric-p8scratch-项目-喂丝机49) |
-| A134 | 双端设备连接点的内侧引脚 | 2026-11-11 | [connections-and-potentials](api-notes/connections-and-potentials.md#a134-双端设备连接点的内侧引脚2026-11-11eplan-20260325421electric-p8scratch-项目-喂丝机9-第-8-页) |
-| A135 | 删除和替换位置框 | 2026-11-11 | [symbols-and-layout](api-notes/symbols-and-layout.md#a135-删除和替换位置框2026-11-11eplan-20260325421electric-p8scratch-项目-喂丝机9-框测试喂丝机9-第-1315-页) |
+| A133 | S7-1200 G2、G120C 和实测项目 C的实测 | 2026-11-11 | [plc-and-terminals](api-notes/plc-and-terminals.md#a133-s7-1200-g2g120c-和实测项目 C的实测2026-11-11eplan-20260325421electric-p8scratch-项目-实测项目 C49) |
+| A134 | 双端设备连接点的内侧引脚 | 2026-11-11 | [connections-and-potentials](api-notes/connections-and-potentials.md#a134-双端设备连接点的内侧引脚2026-11-11eplan-20260325421electric-p8scratch-项目-实测项目 C9-第-8-页) |
+| A135 | 删除和替换位置框 | 2026-11-11 | [symbols-and-layout](api-notes/symbols-and-layout.md#a135-删除和替换位置框2026-11-11eplan-20260325421electric-p8scratch-项目-实测项目 C9-框测试实测项目 C9-第-1315-页) |
 | A136 | Pro Panel 3D：柜体、导轨、线槽、器件和布置图 | 2026-11-11 | [symbols-and-layout](api-notes/symbols-and-layout.md#a136-pro-panel-3d柜体导轨线槽器件和布置图2026-11-11eplan-20260325421electric-p8scratch-largewritelayout3dspiketests) |
-| A137 | 通用入口读部件库主数据 | 2026-11-12 | [master-data-and-parts](api-notes/master-data-and-parts.md#a137-通用入口读部件库主数据2026-11-12eplan-20260325421electric-p8scratch-项目-自动喂丝机adr-0054) |
+| A137 | 通用入口读部件库主数据 | 2026-11-12 | [master-data-and-parts](api-notes/master-data-and-parts.md#a137-通用入口读部件库主数据2026-11-12eplan-20260325421electric-p8scratch-项目-实测项目 Cadr-0054) |
 | A138 | 属性文字的父对象多数成组，文字自身从不成组 | 2026-11-14 | [graphics-and-page-geometry](api-notes/graphics-and-page-geometry.md#a138-属性文字的父对象多数成组文字自身从不成组2026-11-14eplan-20260325421electric-p8scratch-项目-smallredraw_20261104171405264-只读) |
 | A139 | 31047 说明连接的每个属性取自哪里 | 2026-11-14 | [connections-and-potentials](api-notes/connections-and-potentials.md#a139-31047-说明连接的每个属性取自哪里2026-11-14eplan-20260325421electric-p816-页重画的样本与目标导出离线对比) |
 | A140 | 读对象必须给 project，端子按自身类别读 | 2026-11-14 | [symbols-and-layout](api-notes/symbols-and-layout.md#a140-读对象必须给-project端子按自身类别读2026-11-14eplan-20260325421electric-p8scratch-项目-smallredraw_20261104171405264-只读) |

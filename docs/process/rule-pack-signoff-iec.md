@@ -25,12 +25,12 @@
 用两个插件逐页审查 5 个项目、129 页原理图（只读）：
 
 - 官方 EES 的 4 个 IEC 项目：码垛 `EES_stacking_iec`（27 页）、S7-1500 `EES_s7_1500`（25 页）、充电桩 `EES_wallbox_iec`（7 页）、楼宇 HVAC `EES_hvac_iec_1`（49 页）。官方项目按 IEC 81346 编码，在它们身上报的问题大多是规则写错了（误报）。
-- 我们画的通过式烘芯炉（21 页）。
+- 我们画的实测项目 B（21 页）。
 
 | 轮次 | IEC 81346 报错（对象数） | IEC 60204-1 报错（对象数） |
 |---|---|---|
-| 第 1 轮（0.1.0） | 官方 10，烘芯炉 7 | 官方 63，烘芯炉 103 |
-| 第 2 轮（0.2.0，按下表修改后） | 官方 0，烘芯炉 0 | 官方 9，烘芯炉 25 |
+| 第 1 轮（0.1.0） | 官方 10，实测项目 B 7 | 官方 63，实测项目 B 103 |
+| 第 2 轮（0.2.0，按下表修改后） | 官方 0，实测项目 B 0 | 官方 9，实测项目 B 25 |
 
 ## IEC 60204-1:2016 导线颜色
 
@@ -51,8 +51,8 @@
 |---|---|---|---|
 | EES_s7_1500、EES_hvac_iec_1 | `neutral-light-blue` | 照明 `EAA1` 的 N 线为 `BN`（棕） | 官方项目这样画；是否放行棕色 |
 | EES_s7_1500 | `green-yellow-only-protective` | `XD5:5 → XD1:8` 的绿黄线 | 端子号看不出是 PE 端子，保留警告 |
-| 通过式烘芯炉 | `neutral-light-blue` | N 线为 `WH`、`BK`（10 + 5 处） | 我们图纸的问题，签核后要改图 |
-| 通过式烘芯炉 | `dc-control-blue` | 传感器电缆芯线 `BK`、`BN` | 见待定问题 1 |
+| 实测项目 B | `neutral-light-blue` | N 线为 `WH`、`BK`（10 + 5 处） | 我们图纸的问题，签核后要改图 |
+| 实测项目 B | `dc-control-blue` | 传感器电缆芯线 `BK`、`BN` | 见待定问题 1 |
 
 ## IEC 81346-2:2019 设备标识字母
 
@@ -67,7 +67,7 @@
 | `lamp-letter` | SignalLamp | `P` | — | 同意 |
 | `sensor-letter` | AnalogSensor、LightBarrier | `B` | — | 同意 |
 | `converter-letter` | Converter、Source | `T`（转换器、电源）、`B`（测量变送器） | 增加 `B`（官方 `BGF1`、`BCB01`） | 同意 |
-| `plc-letter` | PLCBox | `K`、`A`、`PH`（HMI）、`TA`（变频器等驱动） | 增加 `PH`、`TA`（官方 `PHA1`；烘芯炉的 HMI `16PH1`、变频器 `11TA1`） | 同意 |
+| `plc-letter` | PLCBox | `K`、`A`、`PH`（HMI）、`TA`（变频器等驱动） | 增加 `PH`、`TA`（官方 `PHA1`；实测项目 B的 HMI `16PH1`、变频器 `11TA1`） | 同意 |
 | `connector-letter` | TerminalDefText、ConnectorDefText、Socket | `X` | — | 同意 |
 | `cable-letter` | Cable、BusBarDefText | `W` | — | 同意 |
 

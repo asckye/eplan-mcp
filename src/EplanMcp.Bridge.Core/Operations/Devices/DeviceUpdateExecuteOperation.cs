@@ -46,7 +46,7 @@ public sealed class DeviceUpdateExecuteOperation(IProjectCatalog catalog, IDevic
         // A93: part transfer and template assignment need fresh transactions inside the same undo step; a further
         // part still needs the SafetyPoint (S063074 otherwise), and the first part already brought the templates.
         bool assignTemplates = request.Part is not null && request.Main!.Parts.Count == 0;
-        // A167/通过式烘芯炉 2026-11-25: a part on a cable leaves its wires off the part's cores (check: more functions than the
+        // A167/test project B 2026-11-25: a part on a cable leaves its wires off the part's cores (check: more functions than the
         // part provides) until the part data is transferred, so the same call transfers it.
         bool cableCores = DeviceUpdateRequest.TransfersCableCores(request);
         ITransactionScopeFactory scope = request.UpdateFromParts || assignTemplates || cableCores ? assigner!.PartTransactions(request.Project.Path) : transactions;

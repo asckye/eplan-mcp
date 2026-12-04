@@ -255,24 +255,24 @@ M6 资源扫描器（`EplanMcp.Packs.Scanning`）不靠 EPLAN 读出的内容以
 - 用 2023 版的 `.zw9`（IEC 原理图块和部件宏项目的 DE/EN 版、HVAC 项目模板）建项目时，EPLAN 报"无法创建项目。必须更新所使用的项目模板或基本项目。"，`eplan_project_create` 回滚并在 `metadata.eplanMessage` 给出这句话。2026 版的 `.zw9` 和各版本的 `.zw1` 备份都能用。工具现在仅在基本项目创建失败后，通过 `XPrjActionUpgradeProjects` 升级副本再重试，imports 原件不变，升级目录路径必须保持短小。
 - 2026-11-07 在 scratch 副本上以 `Folder=<folder>`、`BaseProject=true`、`NoBackup=true`、`PackOriginalProject=false` 执行 action，27 MB 的 2023 `.zw9` 约 17 秒原地升级，随后 `CreateProject` 成功。长目录下 action 解包到 `<Folder>\temp\<内部项目名>.edb\...`，完整路径超过 255 字符时报"完整文件名超出字符的最大长度 255"、"无法转换为新版本"；短路径 `<scratch>\.up\<6 位小写十六进制>` 可用。官方说明基本项目只跨主要版本升级，无需升级时不做更改。— [XPrjActionUpgradeProjects 官方帮助](https://www.eplan.help/en-us/Infoportal/Content/api/2026/XPrjActionUpgradeProjects.html)。
 
-### A121. 没有页结构的项目：NFPA 基本项目的代号和页名（2026-11-07，EPLAN 2026.0.3.25421，Electric P8，从 `NFPA_mm_bas001.zw9` 建的 scratch 项目 TPL_NFPA_mm、MX_NFPA）
+### A121. 没有页结构的项目：NFPA 基本项目的代号和页名（2026-11-07，EPLAN 2026.0.3.25421，Electric P8，从 `NFPA_mm_bas001.zw9` 建的 scratch 项目 TPL_NFPA_mm、实测 NFPA 项目）
 - NFPA 基本项目的页名就是 `1`、`2`、`3`，页结构里没有 `=`、`+`、`&`；`=PWR+CP/5` 建出来是 `5`。`eplan_page_create` 给 `/4` 时 EPLAN 建出 `4`，工具现在视为一致。
 - 工具原来把不带 `/` 的页名整个当成结构，`-CB1` 被拼成 `4-CB1`。`Project.ParseNameAndProps` 把 `4-CB9` 拆成计数器 `4`、标识字母为空，`FUNC_CODE` 写空值时 EPLAN 抛 `EmptyPropertyException`（S063111），所以按部件放置一律失败；符号放置直接写 `Name`，得到 `4-CR1`。现在只有以 `=`、`+`、`&`、`#` 开头的才算结构，纯页号没有结构。
 - 不带结构时 EPLAN 把 `-CB11` 存成 `CB11`，PLC 点存成 `DI2:1` 这样的形式；放置和改名的读回按此比较。`PropertyValue.ToString()` 对空值也抛 S063111，读诊断时先判 `IsEmpty`。
 - 中断点名称：带结构的页上 `=-L1` 显示为 `L1`，在这种项目里 `=` 原样显示。规划器不再加 `=`，但插件写名字时仍按 PDF 重画的规则补 `=`，实际存成 `=-L1C`；读回比较时空的 `=` 被忽略，所以没有报错。现在纯页号的页上按设备的规则写成 `L1C`（去掉 `-`，不加 `=`）。
 - 按名称找已有设备时，规划器对普通符号用严格相等，`-M1` 找不到存成 `M1` 的设备：`join_device` 报 DEVICE_NOT_FOUND，同名放置也查不出重复（EPLAN 会合并）。现在这种项目里 `-M1` 与 `M1` 视为同名。
-- 修复前建的设备叫 `4-CB1`（页号被当作结构），EPLAN 也没有按格式拆出 `DeviceTag`；`eplan_device_update` 现在把 `-` 前的纯数字当页号丢掉，`new_tag: "-CB1"` 改成 `CB1`。MX_NFPA 第 4 页 15 个设备已这样改名。修复前建的中断点叫 `=-L1`，中断点不是设备，现有工具改不了它们的名称；对端要写同样的 `=-L1` 才能配对。
+- 修复前建的设备叫 `4-CB1`（页号被当作结构），EPLAN 也没有按格式拆出 `DeviceTag`；`eplan_device_update` 现在把 `-` 前的纯数字当页号丢掉，`new_tag: "-CB1"` 改成 `CB1`。实测 NFPA 项目 第 4 页 15 个设备已这样改名。修复前建的中断点叫 `=-L1`，中断点不是设备，现有工具改不了它们的名称；对端要写同样的 `=-L1` 才能配对。
 - 实测：GV2P08 按部件放置、代号 `-CB11`，得到 `CB11`（4 个功能），改名为 `CB12` 成功。中断点当时报“建成 `-L9`”，其实存的是 `=-L9`（见上）；第 5 页的 `=-L1C`、`=-NC` 也是这样。
-- 裸名规则只看 `:` 前的设备部分：黑盒连接点 `PS1:+`、`PS1:-` 的连接点名里有 `+`/`-`，原来整名检查结构符，读回判为不同并回滚（MX_NFPA 第 5 页 PS1）。
+- 裸名规则只看 `:` 前的设备部分：黑盒连接点 `PS1:+`、`PS1:-` 的连接点名里有 `+`/`-`，原来整名检查结构符，读回判为不同并回滚（实测 NFPA 项目 第 5 页 PS1）。
 - `eplan_macro_insert` 默认 `numbering: "number"` 在这种项目里按页加行编号（`?K802`），还把 ET 200SP 卡宏里的电源点 `L+`、`M` 改名为 `1`、`2`，与输入端子 1、2 重名（第 7–12 页实测）。插 PLC 卡宏用 `numbering: "keep"`，再用 `eplan_device_update` 改名。
-- 同一张卡的第二个 PLC 点起，EPLAN 把显示名留空，工具用 `card.Substring(card.LastIndexOf('-'))` 补卡名；卡名 `DI1` 没有 `-`，`Substring(-1)` 抛异常，放置报 EPLAN_OPERATION_FAILED（MX_NFPA 第 7–12 页，每张卡只有第一个点放成功）。现在没有 `-` 时整名作显示名。
+- 同一张卡的第二个 PLC 点起，EPLAN 把显示名留空，工具用 `card.Substring(card.LastIndexOf('-'))` 补卡名；卡名 `DI1` 没有 `-`，`Substring(-1)` 抛异常，放置报 EPLAN_OPERATION_FAILED（实测 NFPA 项目 第 7–12 页，每张卡只有第一个点放成功）。现在没有 `-` 时整名作显示名。
 - 自动连线停在 PLC 盒轮廓上，进不到盒内的端子：ET 200SP 卡宏变体 6（模块外观图）的端子在盒内（连接点 x=150/162，盒边 144/168），外部器件经节点接过去时左侧没连上，右侧停在盒边被 EPLAN 当成接到了 `L+`。现场器件改为在梯形图行末放同名 `PLC_CBOX` 点（辅助表示，`main:false`），模块外观图集中放在机架页。
 - 🔴 未解决：PLC 卡（`SIE.6ES7131-6BH01-0BA0`）用 `eplan_device_place` 按部件放置时，提交后读回只找到 1 个功能（应为 3 个），工具判失败并自动撤销，但项目里留下一个未放置、挂着部件的 PLCBox 主功能（`DI2`）。PLC 模块按用法说明用 `eplan_macro_insert` 的 `part` 插组宏。
 
-### A127. 项目改名：`CopyProject` + `RemoveProject`（2026-11-09，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 MX_Dryer26、MX_Dryer27）
+### A127. 项目改名：`CopyProject` + `RemoveProject`（2026-11-09，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 实测项目 B 副本 26、实测项目 B 副本 27）
 - **没有改名 API：** `DataModel.ProjectManager` 只有 `CopyProject`、`RemoveProject` 等，`HEServices.ProjectManagement` 和官方 action 目录里都没有改项目名的方法；官方 `CopyProject`、`RemoveProject` 页面只有签名和异常，没有说明。
-- **实测（`eplan_project_rename`）：** 打开着的项目用 `CopyProject(旧 .elk, 同一文件夹的新 .elk, CopyMode.Snapshot)` 复制，关闭旧项目，`OpenProject(新 .elk, Exclusive)` 打开，再对已关闭的旧项目调 `RemoveProject(旧 .elk)`：旧 `.elk` 和 `.edb` 都被删除，**所在文件夹保留**，同一文件夹里的新项目不受影响。中文项目名（`通过式烘芯炉`）可用。项目描述等属性随复制保留。
+- **实测（`eplan_project_rename`）：** 打开着的项目用 `CopyProject(旧 .elk, 同一文件夹的新 .elk, CopyMode.Snapshot)` 复制，关闭旧项目，`OpenProject(新 .elk, Exclusive)` 打开，再对已关闭的旧项目调 `RemoveProject(旧 .elk)`：旧 `.elk` 和 `.edb` 都被删除，**所在文件夹保留**，同一文件夹里的新项目不受影响。中文项目名（`实测项目 B`）可用。项目描述等属性随复制保留。
 
-### A128. 以普通方式打开项目（2026-11-09，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 通过式烘芯炉）
+### A128. 以普通方式打开项目（2026-11-09，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 实测项目 B）
 - **`OpenMode.Exclusive` 在项目名旁显示“专有”：** 别的 EPLAN 实例或用户在项目打开期间不能再打开它。负责人一人使用、不做多人编辑，要求去掉这个标记，打开工具改用 `OpenMode.Standard`（枚举值 Standard 0、ReadOnly 1、Exclusive 3）。
-- **普通方式下写入正常：** EPLAN 启动时按普通方式重新打开的 MX_Dryer27 上，结构、页面、宏插入、编址、连接和电缆定义都正常写入（mxd5_rtd.py）；改用 `Standard` 后用 `eplan_project_open` 关闭再打开 通过式烘芯炉，页导航器和标题栏都没有“专有”（窗口截图核对）。
+- **普通方式下写入正常：** EPLAN 启动时按普通方式重新打开的 实测项目 B 副本 27 上，结构、页面、宏插入、编址、连接和电缆定义都正常写入（mxd5_rtd.py）；改用 `Standard` 后用 `eplan_project_open` 关闭再打开 实测项目 B，页导航器和标题栏都没有“专有”（窗口截图核对）。

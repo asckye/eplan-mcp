@@ -136,7 +136,7 @@ internal sealed partial class EplanDeviceSymbolPlacement : IDeviceSymbolPlacemen
         Require(_symbol.FunctionCategory is null || function.FunctionCategory.ToString() == _symbol.FunctionCategory, "category " + function.FunctionCategory);
         Require(function.IsPlaced && function.Page.Name == page.Name && (DevicePlaceRequest.SameName(tag, function.Name) || DeviceSymbolPlan.ConnectionPoint(args) && DevicePlaceRequest.SameName(tag, function.Name.Split(':')[0])) && function.ArticleReferences.Length == 0,
             "tag " + function.Name);
-        // MX_NFPA 2026-11-07: a single-line symbol draws one line for all poles; joined to a three-pole breaker it has 6 pins.
+        // the test NFPA project 2026-11-07: a single-line symbol draws one line for all poles; joined to a three-pole breaker it has 6 pins.
         bool singleLine = page.PageType.ToString() == "CircuitSingleLine";
         Require(function.Location.X == args.X && function.Location.Y == args.Y
             && (singleLine ? pins.Length >= _symbol.ConnectionPoints.Count : pins.Length == _symbol.ConnectionPoints.Count)

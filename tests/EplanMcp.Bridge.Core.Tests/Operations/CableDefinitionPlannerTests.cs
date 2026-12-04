@@ -431,7 +431,7 @@ public sealed class CableDefinitionPlannerTests
     [Fact]
     public void VerifyCores_ReadInAnotherOrder_MatchesEachCoreOnItsConnection()
     {
-        // Live 2026-11-08 (MX_Dryer18 =BG/14): BN on terminal 2 was requested before BK on terminal 1; EPLAN read BK first.
+        // Live 2026-11-08 (test project B copy 18 =BG/14): BN on terminal 2 was requested before BK on terminal 1; EPLAN read BK first.
         (JObject plan, JArray actual) = Cores(("BK", "11"), ("BN", "12"));
         EplanMcp.Bridge.Core.Operations.CableDefinitionPlanner.VerifyCores(plan, actual, "+A1/1", new JObject());
     }

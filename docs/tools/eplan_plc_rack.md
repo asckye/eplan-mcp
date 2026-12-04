@@ -9,9 +9,9 @@
 | 状态 | Implemented (v0.7.0) |
 
 ## 1. 问题
-画 PLC 部分时，AI 每次自己决定顺序和细节，结果不稳定：MX_Dryer 第一次先画了机架多线图片、后补总览，补总览时被合并规则拒绝；再用 `eplan_plc_generate` 补，机架页被清空。负责人要求"先画总览，再调用"，并希望把固定的作图顺序做成工具："只要给数据参数，就能直接生成，而不是 AI 一个个自己想"。
+画 PLC 部分时，AI 每次自己决定顺序和细节，结果不稳定：实测项目 B 第一次先画了机架多线图片、后补总览，补总览时被合并规则拒绝；再用 `eplan_plc_generate` 补，机架页被清空。负责人要求"先画总览，再调用"，并希望把固定的作图顺序做成工具："只要给数据参数，就能直接生成，而不是 AI 一个个自己想"。
 
-参考做法已经在 MX_Dryer6 上由脚本走通（会话 scratchpad `mxd2.py` 的 `overview`、`rack` 两步），事实见 [api-notes A122](../eplan/api-notes.md)。
+参考做法已经在 实测项目 B 副本 6 上由脚本走通（会话 scratchpad `mxd2.py` 的 `overview`、`rack` 两步），事实见 [api-notes A122](../eplan/api-notes.md)。
 
 ## 2. 选项
 1. **工作流数据**（`eplan_workflow_plan` 内联步骤）：现有步骤只有建页、改页、插多线宏、改设备名，最多 20 步；中断点、文字、Overview 表示、部件追加都不支持，一个 8 卡机架就超过 20 步。不选。
@@ -76,7 +76,7 @@
 ## 9. 测试计划
 - Small：输入校验（每条 INVALID_ARGUMENT）、位置计算（宽度累加、超出页宽）、中断点存储名与冲突判定、预览 `changes`。
 - Medium：假 Bridge 上的预览/执行/回滚和 `PLAN_STALE`。
-- Large（scratch，从 `EES_Machine_Schematic_2026.zw9` 新建）：8 张卡（CPU、F-DI、2×DI、2×DQ、2×CM PtP）一次画完，与 MX_Dryer6 的机架页和总览页逐项对比：设备与部件、图片变体、交叉引用、中断点名称/变体/配对；一次撤销恢复空页。
+- Large（scratch，从 `EES_Machine_Schematic_2026.zw9` 新建）：8 张卡（CPU、F-DI、2×DI、2×DQ、2×CM PtP）一次画完，与 实测项目 B 副本 6 的机架页和总览页逐项对比：设备与部件、图片变体、交叉引用、中断点名称/变体/配对；一次撤销恢复空页。
 
 ## 10. 待决定事项（请负责人确认）
 1. 工具名 `eplan_plc_rack` 是否合适；是否也要支持 S7-1500 中央机架（不只是 ET 200SP）。

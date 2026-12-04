@@ -98,7 +98,7 @@ internal sealed class DevicePlaceRequest
         { full = card + ":" + DevicePlcPlan.Suffix(args); }
         if (args.PlcConnectionPoint is not null)
         { existing = [.. existing, PlcState(args, plc, project, full)]; }
-        // MX_Dryer 2026-11-08: official pages put each field device in its own +M box, so only an exact repeat conflicts.
+        // test project B 2026-11-08: official pages put each field device in its own +M box, so only an exact repeat conflicts.
         IReadOnlyList<string> functions = terminal || args.PlcConnectionPoint is not null || box ? existing : names.FunctionNames(project.Path);
         string[] taken = TakenNames(args, page, box, terminal, full, functions);
         if (args.JoinDevice == true && taken.FirstOrDefault(n => SameName(full, n, ignoreCase: true)) is { } joinedTag)
@@ -185,7 +185,7 @@ internal sealed class DevicePlaceRequest
         PlcRecord? state = plc?.ReadPlc(project.Path, parent, TextLanguages.Independent, detailed: true);
         if (state?.Plc is null)
         { throw new BridgeErrorException(ErrorReason.DeviceNotFound, "An existing native PLC card is required; create it explicitly first."); }
-        // MX_Dryer11 2026-11-08: a point placed after the overview was addressed is another function of the channel and stays
+        // test project B copy 11 2026-11-08: a point placed after the overview was addressed is another function of the channel and stays
         // without an address unless it takes the overview's; take it when the caller gave none, so the plan lists it.
         if (args.PlcAddress is null && state.Channels.FirstOrDefault(c => SameName(full, c.Name, ignoreCase: true) && !string.IsNullOrEmpty(c.Address)) is { } addressed)
         { args.PlcAddress = addressed.Address; }
@@ -339,7 +339,7 @@ internal sealed class DevicePlaceRequest
     /// <summary>What the page rules out: the page type, and a point outside the page when EPLAN can tell its size.</summary>
     private static IEnumerable<string> PageProblems(MacroTargetPage page, double x, double y)
     {
-        // MX_NFPA 2026-11-07: single-line pages hold the single-line representation of the same devices (EPLAN takes the
+        // the test NFPA project 2026-11-07: single-line pages hold the single-line representation of the same devices (EPLAN takes the
         // representation from the page type).
         if (!string.Equals(page.Type, Circuit, StringComparison.Ordinal) && !string.Equals(page.Type, "CircuitSingleLine", StringComparison.Ordinal))
         {

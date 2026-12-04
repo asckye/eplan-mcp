@@ -22,7 +22,7 @@
 ## 3. 输出
 ```json
 {
-  "project": "自动喂丝机",
+  "project": "实测项目 C",
   "spaces": [
     { "designation": "UC1", "name": "+UC1",
       "enclosures": [ { "id": 69836, "parts": ["RIT.1055500"], "box": [-400, 140.1, -302.9, 800, 307, 600],

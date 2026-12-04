@@ -100,7 +100,7 @@ internal static class PlaceholderTagCheck
 }
 
 /// <summary>
-/// box_crossings. MX_Dryer16 2026-11-08: cable texts ran across the +M location box border; the official pages keep them
+/// box_crossings. test project B copy 16 2026-11-08: cable texts ran across the +M location box border; the official pages keep them
 /// inside the box. The box's own texts (its +M label sits on the corner) do not count.
 /// </summary>
 internal static class BoxCrossingsCheck

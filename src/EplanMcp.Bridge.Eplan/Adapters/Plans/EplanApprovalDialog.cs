@@ -85,7 +85,7 @@ internal sealed class EplanApprovalDialog(IBridgeLog? log = null) : IApprovalDia
         var timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(100) };
         timer.Tick += (_, _) =>
         {
-            // MX_Dryer23 2026-11-08: the window was destroyed without closing (disposed, no Closing event); Close() then
+            // test project B copy 23 2026-11-08: the window was destroyed without closing (disposed, no Closing event); Close() then
             // did nothing and ShowDialog's frame ran on, so EPLAN stayed blocked. A window that is gone, or a close that
             // did not end the dialog within the grace time, ends the modal loop here.
             bool alive = closing || handle == IntPtr.Zero || NativeMethods.IsWindow(handle);

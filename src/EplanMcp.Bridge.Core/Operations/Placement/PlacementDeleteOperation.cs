@@ -131,7 +131,7 @@ public class PlacementDeleteOperation(IProjectCatalog catalog, IPageDrawingReade
         return result;
     }
 
-    // MX_NFPA 2026-11-07: SPECIAL corners and T-nodes read as SymbolReference; removing one changes the connections like a function.
+    // the test NFPA project 2026-11-07: SPECIAL corners and T-nodes read as SymbolReference; removing one changes the connections like a function.
     // A129: potential points and potential or connection definition points change the connections' potential,
     // colour and cross-section, so they are removed and regenerated the same way.
     internal static bool IsFunction(string kind) => kind is "Function" or "Terminal" or "InterruptionPoint" or "BoxedDevice" or "PLC" or "SymbolReference" or "LocationBox"

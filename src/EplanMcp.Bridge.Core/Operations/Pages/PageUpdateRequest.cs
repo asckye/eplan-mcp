@@ -108,7 +108,7 @@ internal sealed class PageUpdateRequest
             foreach (Page page in pages.Where(p => p.PlotFrame is not null))
             {
                 OperationContext.Current.ThrowIfCancellationRequested();
-                // MX_NFPA 2026-11-07: after the last page with a frame is deleted the frame is no longer discoverable, yet EPLAN
+                // the test NFPA project 2026-11-07: after the last page with a frame is deleted the frame is no longer discoverable, yet EPLAN
                 // still resolves it by name. A frame not used on a page is written and must resolve, or the batch rolls back.
                 // A name that differs from a used frame only in case is a typo, refused before writing.
                 if (!request.FrameInUse(page.PlotFrame!) && request.AvailableFrames.Contains(page.PlotFrame!, StringComparer.OrdinalIgnoreCase))

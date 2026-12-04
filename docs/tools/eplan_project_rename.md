@@ -9,7 +9,7 @@
 | 状态 | Implemented (v0.5.1) |
 
 ## 1. 这个工具解决什么任务
-项目名就是项目文件名（`.elk` 和同名 `.edb` 文件夹），图框和报表里显示的"项目名称"取自它。负责人 2026-11-09 要求把 scratch 项目改成正式名称（"加工具，这个项目是叫通过式烘芯炉"）。EPLAN API 没有改名方法：`ProjectManager` 只有 `CopyProject` 和 `RemoveProject`，`HEServices.ProjectManagement` 也没有；官方 action 目录里也没有改项目名的 action。所以改名做成"按新名复制 → 关闭旧项目 → 打开新项目 → 删除旧项目"。
+项目名就是项目文件名（`.elk` 和同名 `.edb` 文件夹），图框和报表里显示的"项目名称"取自它。负责人 2026-11-09 要求把 scratch 项目改成正式名称（"加工具，这个项目是叫实测项目 B"）。EPLAN API 没有改名方法：`ProjectManager` 只有 `CopyProject` 和 `RemoveProject`，`HEServices.ProjectManagement` 也没有；官方 action 目录里也没有改项目名的 action。所以改名做成"按新名复制 → 关闭旧项目 → 打开新项目 → 删除旧项目"。
 
 ## 2. 输入参数
 | 参数 | 类型 | 必填 | 默认值 | 说明（写给模型看的） |
@@ -40,4 +40,4 @@
 
 ## 6. 测试
 - Small：`ProjectSessionAndPlcTests`：预览、执行顺序（复制、关闭、打开、删除）、新名不合规、同名已存在、指纹过期、打开失败时恢复原项目并删除副本、旧文件没删干净时的提示。
-- 实机（2026-11-09）：先在作废的 MX_Dryer26 上改名为 RenameProbe26，核对文件和打开状态，再把 MX_Dryer27 改名为“通过式烘芯炉”（A127）。
+- 实机（2026-11-09）：先在作废的 实测项目 B 副本 26 上改名为 RenameProbe26，核对文件和打开状态，再把 实测项目 B 副本 27 改名为“实测项目 B”（A127）。

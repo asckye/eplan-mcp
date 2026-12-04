@@ -109,7 +109,7 @@
 - 黑盒：`new BoxedDevice()`，先 `Create(page)`，再设 `SymbolVariant = SPECIAL/DC 变体 0`（在 `Create` 之前设符号抛 S063080），建出 `BoxedDevice`（类别 Blackbox，主功能）；
   `SymbolReference.SetLogicalArea(左下, 右上)` 设外框，读回 `GetLogicalArea` 为 60 × 40。框内用 `Function.Create(page, SPECIAL/DCP)` 建的设备连接点
   命名为"黑盒标识:代号"（示例项目的 `-PF1:1` 连接点代号就是 `1`）后，与黑盒同属一个器件（黑盒的框内功能列表包含它）。— 实测
-- 2026-11-07 补充（MX_NFPA，NFPA 基本项目）：上面 `Create(page)` → `SymbolVariant` → `SetLogicalArea` 的顺序只改了逻辑区域，导出图里 DC 外框仍是符号默认的 8 × 4 mm 小矩形，画在区域左上角；`SetLogicalAreaLocal(..., true)` 不起作用，符号内的 `Rectangle.SetArea` 因图形被锁失败（LOCK_FAILED）。改用 `Function.Create(page, variant, 左下, 右上)`（官方说明：同时设定符号和逻辑区域）后外框覆盖整个区域。直接写 `Name` 后黑盒的标识文字（20010）为空，要像其他符号一样调 `NameService.AdjustVisibleName`。— 实测
+- 2026-11-07 补充（实测 NFPA 项目，NFPA 基本项目）：上面 `Create(page)` → `SymbolVariant` → `SetLogicalArea` 的顺序只改了逻辑区域，导出图里 DC 外框仍是符号默认的 8 × 4 mm 小矩形，画在区域左上角；`SetLogicalAreaLocal(..., true)` 不起作用，符号内的 `Rectangle.SetArea` 因图形被锁失败（LOCK_FAILED）。改用 `Function.Create(page, variant, 左下, 右上)`（官方说明：同时设定符号和逻辑区域）后外框覆盖整个区域。直接写 `Name` 后黑盒的标识文字（20010）为空，要像其他符号一样调 `NameService.AdjustVisibleName`。— 实测
 - 母线：`Function.Create(page, SPECIAL/BBDEF)`（符号库类型 TextFunction，对象的 .NET 类型读回为 `Function`，类别 BusBarDefText，主功能）与 `SPECIAL/BCP`（类别 Busbar）给同一标识后属于同一器件；标识只保留位置代号（`-WE9` 读回 `+A1-WE9`，示例项目也是 `+A1-WE1`）。— 实测
 - 端子符号 `GRAPHICS/KA1_PE` 建出的端子读 `FUNC_TERMINALSORTCODE` 抛 `PropertyNotFoundException`（S063109）；`IEC_symbol/X2_2` 没有这个问题。— 实测
 - 对 CDP、CDPNG 的 `SymbolReference.GetLogicalArea()` 抛出 `NotImplementedException`；黑盒上可用。— 实测
@@ -166,29 +166,29 @@
 - 通过 EPLAN 的 `generate` action 执行 `generate /TYPE:CONNECTIONS /REBUILDALLCONNECTIONS:1` 后，L1/L2/L3 变黑，N 变蓝，与示例页相同；加 `/PAGENAME:` 只重建一页也有效。未设置颜色的 24V 电位仍为红色。
 - 原适配器调用 `Generate.Connections(targets, false)`，且连接读回未变化时回滚，显示刷新随之丢失。工具新增 `rebuild`（默认 false），传入 `Generate.Connections(Page[], bool)` 的 `bRebuildAllConnections`；true 时即使连接读回相同也提交，并返回 `rebuilt: true`。action 的结果是 2026-11-07 在 scratch 副本上实测的；同日用工具 `rebuild: true` 复验（CodexEval5b 第 9915 页）：顶部 L1–L3 由红变黑，与同一页用官方 action 重建的结果完全相同。该页底部的线仍为红色，因为它们接到的母线连接点 `-WE2:8` 不在 N 电位上，是数据问题，不是工具问题。
 
-### A125. 自动连线穿过中断点、`ACBP` 断开，以及审批窗口被销毁后 EPLAN 一直被挡住（2026-11-08，EPLAN 2026.0.3.25421，Electric P8，从 `EES_Machine_Schematic_2026.zw9` 建的 scratch 项目 MX_Dryer23）
+### A125. 自动连线穿过中断点、`ACBP` 断开，以及审批窗口被销毁后 EPLAN 一直被挡住（2026-11-08，EPLAN 2026.0.3.25421，Electric P8，从 `EES_Machine_Schematic_2026.zw9` 建的 scratch 项目 实测项目 B 副本 23）
 - **中断点 `BP` 的两个连接点在同一位置**（变体 0：(0,0) 朝右和朝左），自动连线会穿过它继续走。AC 220V 分配页 L 排（`-XD3`，出线朝下）和 N 排（`-XD4`，出线朝上）对齐放置时，上下相对的出线点穿过两排中断点连在一起，L 和 N 短路（连接列表里有 `XD3:1` 到 `XD4:1` 的连接）。
 - **`SPECIAL/ACBP`（`eplan_connection_create` 的 `autoconnect_break`，要 `generate:false`）放在两排中断点之间**，生成连接后这一段不再画线，也没有连接；两边引脚到各自中断点的线照常。官方 EES_stacking_iec =GAB/5 的 24V、0V 箭头在 x=325 上下对齐也没有连线。
-- **审批窗口被销毁却没走关闭流程：** MX_Dryer23 收尾时删除 `+M.M` 的审批窗口不见了，EPLAN 主线程一直停在 `Window.ShowDialog()` 的消息循环里（ClrMD：窗口对象 `_disposed=True`、`_isClosing=False`，`DispatcherFrame._continue=True`），之后所有调用都是 `EPLAN_BUSY`（Reentrant），只能结束 EPLAN。到期后再调 `Close()` 对已销毁的窗口不起作用。现在计时器发现窗口已不存在，或到期 `Close()` 之后对话框仍未结束，就用 `Dispatcher.ExitAllFrames()` 结束这个模态循环，结果按取消处理。谁销毁了窗口没有查到。
+- **审批窗口被销毁却没走关闭流程：** 实测项目 B 副本 23 收尾时删除 `+M.M` 的审批窗口不见了，EPLAN 主线程一直停在 `Window.ShowDialog()` 的消息循环里（ClrMD：窗口对象 `_disposed=True`、`_isClosing=False`，`DispatcherFrame._continue=True`），之后所有调用都是 `EPLAN_BUSY`（Reentrant），只能结束 EPLAN。到期后再调 `Close()` 对已销毁的窗口不起作用。现在计时器发现窗口已不存在，或到期 `Close()` 之后对话框仍未结束，就用 `Dispatcher.ExitAllFrames()` 结束这个模态循环，结果按取消处理。谁销毁了窗口没有查到。
 
 ### A129. 电位连接点也是 `PotentialDefinition`（2026-11-10，EPLAN 2026.0.3.25421，Electric P8，绘图评测副本）
 - **`SPECIAL/PCP` 电位连接点读回的 .NET 类型是 `PotentialDefinition`，和电位定义点相同。** Codex 绘图评测 `draw-review-fix` 用 `potential_point` 在页左侧放 L1、L2、L3、PE，`eplan_placement_delete` 删除它们时报“Cannot delete PotentialDefinition”；审图读引脚时按 A71/A86 排除了 `PotentialDefinition`，四根电源线的起点都报 `dangling_end`。按符号名区分：`SymbolVariant.SymbolName == "PCP"` 的保留连接点，其他（定义点）照旧排除。改后同一道题重跑，`dangling_end` 消失，审图 clean。
 
-### A130. 修改已放置的电位定义（2026-11-10，EPLAN 2026.0.3.25421，Electric P8，scratch 副本 通过式烘芯炉）
+### A130. 修改已放置的电位定义（2026-11-10，EPLAN 2026.0.3.25421，Electric P8，scratch 副本 实测项目 B）
 - **按 `eplan_connection_create` 新建时的写法改属性可行：** `PotentialName`、`SignalName` 走对象属性，31004 颜色、31002 截面、33003 电位值写字符串，31006 电位类型写整数。`eplan_potential_update` 把 N、NC 两个电位定义的颜色从 `WH` 改成 `BU`，读回一致；对全部原理图页 `eplan_connection_generate rebuild:true` 后，IEC 60204-1 复审的 N 线问题从 10 处降到 0。
 - 🔴 **第一次实机运行 EPLAN 在预览中崩溃（0xc0000374）：** 读取函数对每个属性各取一次 `point.Properties` 再释放，正是 A86 之后记下的“同一个包装对象不能取两次 `Properties`”。改成每个对象只取一次、在同一个 `using` 里读写所有属性后不再出现。写原生读写前先查 api-notes。
 - 刚用 `eplan_project_open` 打开项目后，紧接的调用可能返回 `EPLAN_BUSY`（`Reentrant`），可重试；脚本按 `retryable` 等待重试即可。
 
-### A134. 双端设备连接点的内侧引脚（2026-11-11，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 喂丝机9 第 8 页）
+### A134. 双端设备连接点的内侧引脚（2026-11-11，EPLAN 2026.0.3.25421，Electric P8，scratch 项目 实测项目 C9 第 8 页）
 - 施耐德 GV2P16 按部件放置后是黑盒（`SPECIAL/DC`），每个极是一个双端设备连接点 `SPECIAL/D2DCPNG`（例如 `-8FC1:1`，位置 120/248）。`eplan_api_try` 读它的 `GraphicalConnections` 得到两条：一条从连接点 (0,0) 到上方进线，一条从 **(0,−12)**（页面 120/236，盒子内部）到变频器 `-8TA1:L1` 的连接点 (0,3)。
 - **同一个引脚，EPLAN 报两个位置。** 这个内侧引脚（序号 1）在 `GraphicalConnectionPoints` 里没有；从图形连接收进来以后，审图报它在 120/228 未连接，而另一条连接的端点在 120/236（0,−12），两处对不上。所以导线端点不能按坐标找引脚。
-- 做法：连接场景也收图形连接两端的引脚（零长度的连接不收，它不画线，A72）；导线端点按“符号 + 引脚序号”取引脚表里的位置。实测 喂丝机9 第 8 页审图错误从 3 个降到 0 个。G120C 的 3 个网口引脚（总线端子）原来不在引脚表里，现在会报“未连接”警告，它们在这页上确实没有画线。
+- 做法：连接场景也收图形连接两端的引脚（零长度的连接不收，它不画线，A72）；导线端点按“符号 + 引脚序号”取引脚表里的位置。实测 实测项目 C9 第 8 页审图错误从 3 个降到 0 个。G120C 的 3 个网口引脚（总线端子）原来不在引脚表里，现在会报“未连接”警告，它们在这页上确实没有画线。
 — `eplan_api_try` 读 `SymbolReference.GraphicalConnections` 及其起止 `SymbolRef`、`ConnectionPoint.Location`，结果在会话 scratch `direct/gc2.log`。
 
 ### B16. 电位定义点四字段类型（2026-11-04，安装版 2026.0.3 XML 与字典）
 - `PotentialDefinitionPropertyList` 与字典一致：33003 `POTENTIAL_VALUE`、31004 `CONNECTION_WIRENUMBER`（Connection color / number）、31002 `CONNECTION_WIRECROSSSECTION` 返回 `System.String`；31006 `POTENTIAL_TYPE` 返回 `System.Int64`。`PropertyValue` 文档仅提供 Int32 整数隐式写入和 `ToInt()` 读回，故整数输入限制于该原生入口可表示范围，不经字符串写入。文档未给 31006 枚举值映射，本轮不推测数字对应的电位语义；四字段持久化和撤销仍待 Large 实测。
 
-### A149. 电缆芯线按连接匹配读回（2026-11-08，EPLAN 2026.0.3，MX_Dryer18 的 =BG/14 页）
+### A149. 电缆芯线按连接匹配读回（2026-11-08，EPLAN 2026.0.3，实测项目 B 副本 18 的 =BG/14 页）
 - **现象：** EPLAN 返回的芯线顺序与请求顺序不同。该页按端子代号返回芯线。
 - **结论：** 核对芯线时，先按每根芯线所在的连接找到读回项，再比较芯线数据。
 - **证据：** `src/EplanMcp.Bridge.Core/Operations/Devices/CableDefinitionPlanner.cs` 的 `CableDefinitionPlanner.VerifyCores`。Large `CableDefinitionTests.ThreeVerticalWires_DefineW9_ReadNativeCores_UndosRestore`（覆盖芯线读回）。
