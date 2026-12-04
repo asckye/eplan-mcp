@@ -105,9 +105,12 @@ public static partial class PlacementMovePlanner
             _cables = _page.Placements.Where(p => p.Kind == "Cable" && _targets.Any(t => Same(p.Locator, t.Row.Locator)
                 || p.Parent is not null && Same(p.Parent, t.Row.Locator))).ToArray();
             DrawingCoordinates.Snap(0, _page.GridSize);
+            bool snap = (bool?)input["snap_to_grid"] ?? true;
+            Dictionary<string, double[]> shared = SharedOffsets(snap);
             foreach (var target in _targets)
             {
-                double[] actual = target.Requested.SequenceEqual(target.Row.Location) ? target.Requested : target.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize, (bool?)input["snap_to_grid"] ?? true)).ToArray();
+                double[] actual = shared.TryGetValue(Id(target.Row.Locator), out double[]? together) ? target.Row.Location.Zip(together, (a, b) => a + b).ToArray()
+                    : target.Requested.SequenceEqual(target.Row.Location) ? target.Requested : target.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize, snap)).ToArray();
                 double[] offset = actual.Zip(target.Row.Location, (a, b) => a - b).ToArray();
                 // A75: EPLAN reconciles this cable's definition points only when connections are generated.
                 DrawingPlacement[] closure = [target.Row, .. _page.Placements.Where(p => p.Parent is not null && Same(p.Parent, target.Row.Locator))];
@@ -133,6 +136,7 @@ public static partial class PlacementMovePlanner
                 && scene.Pins.Keys.Any(pin => Owner(pin) == Id(move.Key.Locator)));
             _layout = LayoutGuard.From(scene);
             _layout.SetsTextAttribute = LayoutGuard.TextMoveIntent(_targets.Select(t => t.Row).ToArray());
+            _layout.MovedTogether = MovedTogether;
             if (_movesPins)
             {
                 _layout.Lines.Clear();
@@ -140,7 +144,7 @@ public static partial class PlacementMovePlanner
             _proposed = _offsets.Where(p => p.Value.Any(n => n != 0)).Select(p => LayoutGuard.Shift(p.Key, p.Value)).ToArray();
             _layoutWarnings = LayoutGuard.Enforce(_layout, _proposed, "/moves: ", mode: _guard);
             DrawingPlacement[] predicted = _page.Placements.Select(Predicted).ToArray();
-            Require(_guard == "warn" || LayoutGuard.ClearOfOthers(predicted, [.. _offsets.Keys.Where(p => LayoutGuard.Positioned(p) && _offsets[p].Any(n => n != 0)).Select(Predicted)]),
+            Require(_guard == "warn" || LayoutGuard.ClearOfOthers(predicted, [.. _offsets.Keys.Where(p => LayoutGuard.Positioned(p) && _offsets[p].Any(n => n != 0)).Select(Predicted)], MovedTogether),
                 "/moves", "A moved outline conflicts with another placement.");
         }
 
@@ -201,6 +205,54 @@ public static partial class PlacementMovePlanner
             _layoutWarnings.AddRange(LayoutGuard.Enforce(_layout, _proposed, "/moves: ", mode: _guard));
             var touched = new HashSet<string>(touching.Values.Select(g => string.Join("|", g)), StringComparer.Ordinal);
             Require(Touching(_pins).Values.All(g => touched.Contains(string.Join("|", g))), "/moves", "Pins from different placements must not coincide.");
+        }
+
+        /// <summary>
+        /// Live 2026-12-04: an interruption point set straight onto a terminal pin sits off the grid, so snapping each target
+        /// on its own gave the pair different offsets and the move was refused as pulling them apart. Targets joined by
+        /// touching pins that request the same delta are snapped once, on the first of them that lies on the grid (else the
+        /// first), and all take that offset.
+        /// </summary>
+        private Dictionary<string, double[]> SharedOffsets(bool snap)
+        {
+            var result = new Dictionary<string, double[]>(StringComparer.Ordinal);
+            if (!snap)
+            { return result; }
+            var root = new Dictionary<string, string>(StringComparer.Ordinal);
+            string Find(string owner)
+            {
+                while (root[owner] != owner)
+                { owner = root[owner]; }
+                return owner;
+            }
+            foreach (string[] group in Touching(scene.Pins).Values)
+            {
+                string[] owners = [.. group.Select(Owner).Distinct(StringComparer.Ordinal)];
+                foreach (string owner in owners)
+                { if (!root.ContainsKey(owner)) { root[owner] = owner; } }
+                foreach (string owner in owners.Skip(1))
+                { root[Find(owner)] = Find(owners[0]); }
+            }
+            static string Delta((DrawingPlacement Row, double[] Requested) t) => string.Join(",", t.Requested.Zip(t.Row.Location, (a, b) => (a - b).ToString("R", CultureInfo.InvariantCulture)));
+            bool OnGrid(double[] point) => point.All(n => DrawingCoordinates.Snap(n, _page.GridSize) == n);
+            foreach (var group in _targets.Where(t => root.ContainsKey(Id(t.Row.Locator)) && !t.Requested.SequenceEqual(t.Row.Location))
+                .GroupBy(t => Find(Id(t.Row.Locator)) + "#" + Delta(t), StringComparer.Ordinal).Where(g => g.Count() > 1))
+            {
+                var anchor = group.FirstOrDefault(t => OnGrid(t.Row.Location));
+                if (anchor.Row is null)
+                { anchor = group.First(); }
+                double[] offset = anchor.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize)).Zip(anchor.Row.Location, (a, b) => a - b).ToArray();
+                foreach (var target in group)
+                { result[Id(target.Row.Locator)] = offset; }
+            }
+            return result;
+        }
+
+        /// <summary>True for two placements of different owners that move by the same non-zero offset: their relative position is unchanged.</summary>
+        private bool MovedTogether(DrawingPlacement p, DrawingPlacement q)
+        {
+            string a = Id(p.Parent ?? p.Locator), b = Id(q.Parent ?? q.Locator);
+            return a != b && OffsetOf(a) is var x && x.Any(n => n != 0) && x.SequenceEqual(OffsetOf(b));
         }
 
         private double[] OffsetOf(string owner) => _targets.Where(t => Id(t.Row.Locator) == owner).Select(t => _offsets[t.Row]).SingleOrDefault() ?? [0, 0];

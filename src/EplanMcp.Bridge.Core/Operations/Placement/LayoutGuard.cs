@@ -31,6 +31,9 @@ public static partial class LayoutGuard
         // Attribute-level intent survives measurement without treating symbol defaults as requested formatting.
         [Newtonsoft.Json.JsonIgnore]
         public Func<DrawingPlacement, string, bool>? SetsTextAttribute { get; set; }
+        /// <summary>Pairs a move shifts by one offset keep their relative position, so an overlap between them predates the move.</summary>
+        [Newtonsoft.Json.JsonIgnore]
+        public Func<DrawingPlacement, DrawingPlacement, bool>? MovedTogether { get; set; }
         /// <summary>For tests: how long the free-position search has run, in place of the wall clock.</summary>
         internal Func<TimeSpan>? SearchElapsed { get; set; }
     }
@@ -82,14 +85,14 @@ public static partial class LayoutGuard
     /// The move rule of eplan_placement_update: a moved outline may not touch an unrelated outline, edges included. page holds
     /// every placement at its predicted position, moved the ones that move; an unknown outline counts as its insertion point.
     /// </summary>
-    public static bool ClearOfOthers(IReadOnlyList<DrawingPlacement> page, IReadOnlyList<DrawingPlacement> moved)
+    public static bool ClearOfOthers(IReadOnlyList<DrawingPlacement> page, IReadOnlyList<DrawingPlacement> moved, Func<DrawingPlacement, DrawingPlacement, bool>? together = null)
     {
         static double[] Box(DrawingPlacement p) => p.Bounds?.All(n => n == 0) != false ? [p.Location[0], p.Location[1], p.Location[0], p.Location[1]] : p.Bounds!;
         var owners = new Owners(page);
         foreach (DrawingPlacement m in moved)
         {
             double[] a = Box(m);
-            if (page.Any(p => Positioned(p) && !Same(p, m) && !Related(p, m, owners) && Box(p) is var b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]))
+            if (page.Any(p => Positioned(p) && !Same(p, m) && !Related(p, m, owners) && together?.Invoke(p, m) != true && Box(p) is var b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]))
             { return false; }
         }
         return true;
@@ -173,6 +176,7 @@ public static partial class LayoutGuard
     {
         actual ??= before.ReadActual?.Invoke() ?? throw new BridgeErrorException(ErrorReason.CapabilityMissing, "Actual layout reader is unavailable; roll back the write.");
         actual.SetsTextAttribute = before.SetsTextAttribute;
+        actual.MovedTogether = before.MovedTogether;
         actual.AllowUnknownGeometry = before.AllowUnknownGeometry;
         var previous = new HashSet<string>(before.Page.Placements.Select(Newtonsoft.Json.JsonConvert.SerializeObject), StringComparer.Ordinal);
         DrawingPlacement[] changed = actual.Page.Placements.Where(p => !previous.Contains(Newtonsoft.Json.JsonConvert.SerializeObject(p))).ToArray();

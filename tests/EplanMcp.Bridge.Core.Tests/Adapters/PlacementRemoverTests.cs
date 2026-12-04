@@ -81,6 +81,22 @@ public sealed class PlacementRemoverTests
         Assert.Empty(page.AllPlacements);
     }
 
+    /// <summary>Live 2026-12-04: a placed strip definition is taken off the page and kept unplaced, so the strip stays (A161/A162).</summary>
+    [Fact]
+    public void PlacedStripDefinition_LeavesThePageButStaysInTheProject()
+    {
+        var page = new Page();
+        var definition = new TerminalStrip { Page = page };
+        page.AllPlacements = [definition];
+        EplanProjects.Project = new(page);
+
+        new EplanPlacementRemover().Prepare("project", page.Name, [Locator(definition)])();
+
+        Assert.Empty(page.AllPlacements);
+        Assert.Equal(1, definition.RemovedFromPage);
+        Assert.False(definition.IsPlaced);
+    }
+
     [Fact]
     public void BlockMembersAreRefusedNatively()
     {

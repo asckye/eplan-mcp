@@ -91,20 +91,49 @@ public sealed class PlacementMoveScopeTests
     }
 
     /// <summary>
+    /// Live 2026-12-04: an interruption point set onto a terminal pin sits off the grid and its outline overlaps the terminal.
+    /// Moved together by one delta, the pair is snapped once and their overlap, which predates the move, is not a conflict.
+    /// </summary>
+    [Fact]
+    public void OffGridContactOverlappingItsPartner_MovesAsOneWithDefaultSnapAndGuard()
+    {
+        MoveFixture f = Contact(y: 19, bounds: [18, 17, 22, 19.5]);
+        DrawingPlacement point = f.Scene.Page.Placements.Single(p => p.Locator.Oid == 3);
+        f.Request["moves"] = new JArray(MoveFixture.Move(f.Root.Locator, [5, 0]), MoveFixture.Move(point.Locator, [5, 0]));
+
+        JObject plan = f.Plan();
+
+        Assert.Equal([25, 20], plan["moves"]!.Single(m => (long)m["locator"]!["oid"]! == 1 && m["parent"]!.Type == JTokenType.Null)["after"]!.Values<double>());
+        Assert.Equal([25, 19], plan["moves"]!.Single(m => (long)m["locator"]!["oid"]! == 3)["after"]!.Values<double>());
+    }
+
+    [Fact]
+    public void OffGridContact_PulledApartByDifferentDeltas_IsStillRefused()
+    {
+        MoveFixture f = Contact(y: 19, bounds: [18, 17, 22, 19.5]);
+        DrawingPlacement point = f.Scene.Page.Placements.Single(p => p.Locator.Oid == 3);
+        f.Request["moves"] = new JArray(MoveFixture.Move(f.Root.Locator, [5, 0]), MoveFixture.Move(point.Locator, [10, 0]));
+
+        BridgeErrorException error = Assert.Throws<BridgeErrorException>(() => f.Plan());
+
+        Assert.Contains("together", error.Error.Metadata!["violations"], StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The root's pin 17/1/1 touches the interruption point 17/3 at (20,20) without a wire; its pin 17/1/0 is wired to 17/2/0.
     /// </summary>
-    private static MoveFixture Contact()
+    private static MoveFixture Contact(double y = 20, double[]? bounds = null)
     {
         var f = new MoveFixture();
         f.Connect();
-        DrawingPlacement point = MoveFixture.Placement(3, 'e', [20, 20]);
+        DrawingPlacement point = MoveFixture.Placement(3, 'e', [20, y]);
         point.Kind = "InterruptionPoint";
-        point.Bounds = [18, 22, 22, 26];
+        point.Bounds = bounds ?? [18, 22, 22, 26];
         f.Scene.Page.Placements.Add(point);
-        f.Scene.Pins.Add("17/1/1", new() { Location = [20, 20], Direction = "Up" });
-        f.Scene.Pins.Add("17/3/0", new() { Location = [20, 20], Direction = "Down" });
-        f.Scene.Graphical.Add([[20, 20], [20, 20]]);
-        f.Scene.Graphical.Add([[20, 20], [20, 20]]);
+        f.Scene.Pins.Add("17/1/1", new() { Location = [20, y], Direction = "Up" });
+        f.Scene.Pins.Add("17/3/0", new() { Location = [20, y], Direction = "Down" });
+        f.Scene.Graphical.Add([[20, y], [20, y]]);
+        f.Scene.Graphical.Add([[20, y], [20, y]]);
         f.Scene.Logical.Add(new() { StartDevice = "17/1/1", EndDevice = InterruptionPointPlanning.Endpoint("P", "X1:1a") });
         return f;
     }

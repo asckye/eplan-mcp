@@ -104,6 +104,8 @@ public static partial class LayoutGuard
                 { Add("R3", p, q.Locator, "Text overlaps within the same owner; symbol-default positions may need adjustment.", true); }
                 return;
             }
+            if (model.MovedTogether?.Invoke(p, q) == true)
+            { return; }
             if ((Symbol(p) || Graphic(p) || Container(p)) && (Symbol(q) || Graphic(q) || Container(q)) && (Overlaps(b, q.Bounds!, model.Config.SymbolClearanceMm) || p.Bounds is null && p.Location.SequenceEqual(q.Location)))
             { Add("R2", p, q.Locator, "A symbol outline conflicts with another placement. A moved outline conflicts with another placement."); }
             if ((Text(p) && (Text(q) || Symbol(q) || Graphic(q) || Container(q) || q.Kind == "Line") || Text(q) && (Symbol(p) || Graphic(p) || Container(p) || p.Kind == "Line")) && overlap)

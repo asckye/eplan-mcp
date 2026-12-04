@@ -157,6 +157,9 @@ internal partial class Function(long oid = 1) : FunctionBase(oid)
     public bool AwaitingCommit { get; set; }
     private bool _main;
     public bool IsMainFunction { get { CheckNative?.Invoke(); return _main; } set { CheckNative?.Invoke(); _main = value; } }
+    public int RemovedFromPage { get; private set; }
+    /// <summary>Function.RemoveFromPage: the function leaves the page and stays in the project, not placed.</summary>
+    public void RemoveFromPage() { CheckNative?.Invoke(); RemovedFromPage++; Remove(); IsPlaced = false; }
     private readonly FunctionPropertyList _properties = new();
     public FunctionPropertyList Properties { get { CheckNative?.Invoke(); return _properties; } }
     private MasterData.FunctionDefinition _definition = new();

@@ -13,7 +13,7 @@ internal sealed class EplanPlacementRemover : IPlacementRemover
     {
         MainThread.Assert();
         _ = ReadSelection();
-        return () => { foreach (Placement placement in ReadSelection()) { OperationContext.Current.ThrowIfCancellationRequested(); placement.Remove(); } };
+        return () => { foreach (Placement placement in ReadSelection()) { OperationContext.Current.ThrowIfCancellationRequested(); Remove(placement); } };
 
         Placement[] ReadSelection()
         {
@@ -22,6 +22,19 @@ internal sealed class EplanPlacementRemover : IPlacementRemover
                 ?? throw new BridgeErrorException(ErrorReason.PlanStale, "The page disappeared; read it again.");
             return Select(all, items);
         }
+    }
+
+    /// <summary>
+    /// Live 2026-12-04: Remove() on a placed terminal strip definition deleted the definition itself, so the strip (its
+    /// text and parts) vanished from the navigator while its terminals stayed (A162). Function.RemoveFromPage() only takes
+    /// the definition off the page and leaves it unplaced, which is the state a strip drawn without a definition has (A161).
+    /// </summary>
+    private static void Remove(Placement placement)
+    {
+        if (placement is TerminalStrip definition)
+        { definition.RemoveFromPage(); }
+        else
+        { placement.Remove(); }
     }
 
     private static Placement[] Select(Placement[] all, IReadOnlyList<DrawingLocator> items)

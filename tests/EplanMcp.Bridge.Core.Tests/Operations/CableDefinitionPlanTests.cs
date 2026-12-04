@@ -95,6 +95,38 @@ public sealed class CableDefinitionPlanTests : IDisposable
         Assert.Equal(0, creator.Prepares);
     }
 
+    /// <summary>
+    /// Live 2026-12-04: eplan_object_find hashes a connection's identity, not its wire state, so the same wire reached the
+    /// planner with another digest. It is matched by project, page, type and oid and planned on the inventory locator.
+    /// </summary>
+    [Fact]
+    public void ConnectionLocatorWithAnotherDigest_ForTheSameWire_IsMatchedByIdentity()
+    {
+        var wire = _fixture.AddExisting();
+        _fixture.Cable["points"] = JArray.Parse("[[32,16],[48,16]]");
+        JObject reference = CableDefinitionFixture.Reference(wire);
+        reference["locator"]!["digest"] = new string('e', 64);
+        _fixture.Cores[0]!["connection"] = reference;
+
+        JObject plan = _fixture.Plan();
+
+        Assert.Equal(wire.Locator.Digest, (string?)plan["coreImpact"]![0]!["connection"]!["locator"]!["digest"]);
+    }
+
+    [Fact]
+    public void ConnectionLocatorOfAnotherWire_IsStillStale()
+    {
+        var wire = _fixture.AddExisting();
+        _fixture.Cable["points"] = JArray.Parse("[[32,16],[48,16]]");
+        JObject reference = CableDefinitionFixture.Reference(wire);
+        reference["locator"]!["oid"] = 999;
+        _fixture.Cores[0]!["connection"] = reference;
+
+        BridgeErrorException error = Assert.Throws<BridgeErrorException>(() => _fixture.Plan());
+
+        Assert.Equal(ErrorReason.PlanStale, error.Error.Reason);
+    }
+
     [Fact]
     public void Execute_AdapterWithoutCableStages_RefusesBeforeAnyWrite()
     {

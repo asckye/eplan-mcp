@@ -237,6 +237,15 @@ public static class CableDefinitionPlanner
             foreach (JToken row in _impact)
             {
                 var matches = _candidates.Where(c => JToken.DeepEquals(c.Reference, row["connection"])).ToArray();
+                // Live 2026-12-04: eplan_object_find hashes a connection's identity, eplan_connection_list and this inventory hash
+                // its wire state, so the same wire came with two digests and the object_find one was refused as stale. The
+                // wire is found by its identity; the plan fingerprint still binds the state it was planned on.
+                if (matches.Length == 0 && row["connection"]?["locator"] is JObject given)
+                {
+                    matches = _candidates.Where(c => c.Before is { } w && SameWire(w.Locator, given)).ToArray();
+                    if (matches.Length == 1)
+                    { row["connection"] = matches[0].Reference.DeepClone(); }
+                }
                 if (matches.Length != 1)
                 {
                     throw new BridgeErrorException(ErrorReason.PlanStale, FormattableString.Invariant(
@@ -283,6 +292,8 @@ public static class CableDefinitionPlanner
 
     /// <summary>Live T8b: a connection without a cable reads its cable name as the bare separator "+".</summary>
     internal static bool HasCable(string? name) => name is not null && name.Trim('=', '+', '&', ' ').Length > 0;
+    private static bool SameWire(DrawingLocator wire, JObject given) => (string?)given["project"] is { } project && ProjectResolver.SamePath(project, wire.Project)
+        && (string?)given["page"] == wire.Page && (int?)given["type"] == wire.Type && (long?)given["oid"] == wire.Oid;
     private static int Crossings(double[][] line, double[][] points) => points.Zip(points.Skip(1), (a, b) =>
     {
         bool vertical = line[0][0] == line[1][0];
