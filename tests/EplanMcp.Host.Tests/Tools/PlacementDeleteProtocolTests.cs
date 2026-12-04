@@ -10,6 +10,8 @@ namespace EplanMcp.Host.Tests.Tools;
 public sealed class PlacementDeleteProtocolTests
 {
     private static readonly string[] _stripTags = ["-X1"];
+    private static readonly string[] _panelPins = ["X1", "P1"];
+    private static readonly string[] _selectorErrors = ["/unplaced must be omitted with unplaced_functions", "/unplaced_functions/1 duplicates /unplaced_functions/0"];
     private static readonly string[] _overlappingTags = ["-X1", "-X1:1"];
     private static readonly string[] _conflictingPaths = ["/page", "/items", "/unplaced/0", "/unplaced/1"];
 
@@ -45,6 +47,37 @@ public sealed class PlacementDeleteProtocolTests
             Assert.Equal("f1", sent.GetProperty("fingerprint").GetString());
             Assert.Equal("Line1", sent.GetProperty("request").GetProperty("project").GetString());
             Assert.Equal(JsonValueKind.Object, sent.GetProperty("backup").ValueKind);
+        });
+    }
+
+    [Fact]
+    public async Task SingleUnplacedFunctions_RouteToTheUnplacedPlan_AndBadSelectorsStopBeforeBridge()
+    {
+        using var harness = new WriteToolHarness(OutsideScratchWrites.Deny);
+        const string Preview = """{"project":"Line1","unplaced":["-8PH1"],"items":[{"type":4,"oid":3,"name":"-8PH1","category":"BusTerminal"}],"dependents":3,"fingerprint":"f1"}""";
+        harness.Bridge.Handlers[OperationNames.UnplacedDeletePlan] = _ =>
+        {
+            WritePlan plan = harness.Plan([new() { Action = "delete", Kind = "function", Name = "-8PH1 (BusTerminal, unplaced, oid 3, pins [\"X1\", \"P1\"])" }]);
+            plan.Details = new() { ["preview"] = Preview };
+            return plan;
+        };
+        await PreviewProtocolHarness.RunAsync(harness, async client =>
+        {
+            var args = new Dictionary<string, object?> { ["project"] = "Line1", ["unplaced_functions"] = new[] { new Dictionary<string, object?> { ["tag"] = "-8PH1", ["pins"] = _panelPins, ["oid"] = 3 } } };
+            JsonElement preview = WriteToolHarness.Structured(await client.CallToolAsync("eplan_placement_delete", args, cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Equal(ExecutionState.NotStarted, preview.GetProperty("execution").GetString());
+            Assert.Single(harness.Bridge.Calls, c => c.Operation == OperationNames.UnplacedDeletePlan);
+            int calls = harness.Bridge.Calls.Count;
+            args["unplaced"] = _stripTags;
+            var selector = new Dictionary<string, object?> { ["tag"] = "-8PH1", ["oid"] = 3 };
+            args["unplaced_functions"] = new[] { selector, selector };
+            JsonElement error = WriteToolHarness.Error(await client.CallToolAsync("eplan_placement_delete", args, cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Equal(ErrorReason.InvalidArgument, error.GetProperty("reason").GetString());
+            foreach (string path in _selectorErrors)
+            {
+                Assert.Contains(path, error.ToString(), StringComparison.Ordinal);
+            }
+            Assert.Equal(calls, harness.Bridge.Calls.Count);
         });
     }
 

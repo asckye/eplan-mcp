@@ -8,9 +8,13 @@ For unplaced functions, copy full tags from `eplan_device_get` or `eplan_device_
 
     {"project":"Line1","unplaced":["+A1-XD83"]}
 
+To delete one of several unplaced functions of a device that also has placed ones, select it by exact name, pins and, for identical duplicates, the oid from a preview:
+
+    {"project":"Line1","unplaced_functions":[{"tag":"=K3+B2-8PH1","pins":["X1","P1"],"oid":4711}]}
+
 ## Workflow
 
-Use 1–100 distinct locators for Function, Terminal, InterruptionPoint, BoxedDevice, LocationBox, PLC, Cable or SymbolReference (SPECIAL corners and T-nodes), PotentialDefinition (potential points and potential definition points), ConnectionDefinitionPoint, or for Line, Arc, PolyLine, Spline, Rectangle, Text, PathText, Image, MacroBox, HyperLink, QRCode, DimensionItem, DimensionCircle or PlaceHolder. Device connection points (DCP) read as Function. Grouped objects are supported. Connections, property text, blocks and objects with a block parent are refused. Deleting a function also removes its property text. Deleting a device's last placed function deletes the device and its part references. Deleting a cable definition line also removes the connection definition points EPLAN placed on the wires. Removing a macro box keeps its referenced objects. One Ctrl+Z restores a page deletion.
+Use 1–100 distinct locators for Function, Terminal, BusTerminal (network ports on single-line and overview pages), TerminalStrip (terminal strip definitions), InterruptionPoint, BoxedDevice, LocationBox, PLC, Cable or SymbolReference (SPECIAL corners and T-nodes), PotentialDefinition (potential points and potential definition points), ConnectionDefinitionPoint, or for Line, Arc, PolyLine, Spline, Rectangle, Text, PathText, Image, MacroBox, HyperLink, QRCode, DimensionItem, DimensionCircle or PlaceHolder. Device connection points (DCP) read as Function. Grouped objects are supported. Connections, property text, blocks and objects with a block parent are refused. Deleting a function also removes its property text. Deleting a device's last placed function deletes the device and its part references. Deleting a cable definition line also removes the connection definition points EPLAN placed on the wires. Removing a macro box keeps its referenced objects. One Ctrl+Z restores a page deletion.
 
 ## Fields
 
@@ -18,7 +22,7 @@ Use 1–100 distinct locators for Function, Terminal, InterruptionPoint, BoxedDe
 
 Optional `alsoRemoved` lists these points by type, oid, kind and name (nullable). `changed` lists up to 20 other roots with those fields and change ("changed" or "added"). Changes to children count against their root. `warning` gives the count and `changedTotal` gives the total when over 20.
 
-Use `unplaced` for 1–20 distinct full tags and omit `page` and `items`. Exact-name matches must all be unplaced. Submit a tag and a tag beginning with its name plus `:` in separate calls. The result lists the target name, type, oid and category. `dependents` counts functions whose names start with a requested tag plus `:`. Execution checks that these functions are unchanged.
+Use `unplaced` for 1–20 distinct full tags and omit `page` and `items`. Exact-name matches must all be unplaced. Use `unplaced_functions` instead for 1–20 single functions `{tag, pins?, oid?}`: each must match exactly one unplaced function, the device may have placed functions, and every other function read under those names must stay unchanged. Without oid, identical duplicates are refused and the error lists each candidate oid with its category and pins. Submit a tag and a tag beginning with its name plus `:` in separate calls. The result lists the target name, type, oid and category. `dependents` counts functions whose names start with a requested tag plus `:`. Execution checks that these functions are unchanged.
 
 ## Errors
 

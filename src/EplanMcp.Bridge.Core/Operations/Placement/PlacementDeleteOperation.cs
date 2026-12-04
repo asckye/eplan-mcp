@@ -134,7 +134,9 @@ public class PlacementDeleteOperation(IProjectCatalog catalog, IPageDrawingReade
     // the test NFPA project 2026-11-07: SPECIAL corners and T-nodes read as SymbolReference; removing one changes the connections like a function.
     // A129: potential points and potential or connection definition points change the connections' potential,
     // colour and cross-section, so they are removed and regenerated the same way.
-    internal static bool IsFunction(string kind) => kind is "Function" or "Terminal" or "InterruptionPoint" or "BoxedDevice" or "PLC" or "SymbolReference" or "LocationBox"
+    // Owner 2026-12-04: a bus port (BusTerminal, a spare P3 port on a PLC card) and a terminal strip definition (TerminalStrip,
+    // A161: a Function) are functions too; removing them changes connections and the strip's main function like any function.
+    internal static bool IsFunction(string kind) => kind is "Function" or "Terminal" or "BusTerminal" or "TerminalStrip" or "InterruptionPoint" or "BoxedDevice" or "PLC" or "SymbolReference" or "LocationBox"
         or "PotentialDefinition" or "ConnectionDefinitionPoint" or "Cable";
     private PageDrawingGeometry Read(string project, string page) => drawings.Read(project, page) ?? throw new BridgeErrorException(execute ? ErrorReason.PlanStale : ErrorReason.PageNotFound, "Read the target page with eplan_page_get.");
     private static BridgeErrorException Stale() => new(ErrorReason.PlanStale, "A drawing locator or page changed; call eplan_page_get with include_drawings again.");

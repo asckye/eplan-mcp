@@ -40,3 +40,9 @@
 从 `eplan_device_get` 或 `eplan_device_list` 复制完整的 `tag`，例如 `{"project":"Line1","unplaced":["+A1-XD83"]}`。A161 确认只放置端子时，端子排可以有一个未放置的 `TerminalDefText` 主功能。计划逐项列出名称完全匹配的功能；只要其中一个已放置，就返回 `INVALID_ARGUMENT`，提示从所在页的 `eplan_page_get include_drawings` 取定位器。标识与以它加冒号开头的另一标识须分两次提交。
 
 `function.unplaced.delete.plan/execute` 复用破坏性写入的审批和备份。预览列出 `unplaced`、目标的名称、类型、OID、类别以及 `dependents` 数量。执行结果列出删除的功能，提交后核对目标和依赖功能；依赖功能必须与预览时一致。读回不符会报告最多五项差异，并在回滚后核对原始指纹。原生删除对端子的影响和一次撤销能否恢复原状待 Large 测试验证。
+
+### 总线端口、端子排定义和单个未放置功能（2026-12-04）
+- `items` 路线也接受 `BusTerminal`（单线页、总览页上的网口，A126：运行时类 `BusTerminal`，例如 PLC 卡多出的空 P3 端口）和 `TerminalStrip`（已放置的端子排定义，A161：`Function` 的派生类）。两者按功能处理：预览写明类型，执行后提示 `eplan_connection_generate`。删除端子排定义不删除它的端子（A162 只对未放置的定义实测过，已放置定义待实机确认）。
+- 新参数 `unplaced_functions`（与 `unplaced`、`page`、`items` 互斥）：1–20 个 `{tag, pins?, oid?}`。`tag` 是完整功能名，`pins` 是 `eplan_device_get` 列出的连接点代号（原生顺序，完全相同才匹配），`oid` 是预览返回的对象标识。每项必须恰好匹配一个未放置功能；设备有已放置的功能不再阻止删除。匹配多个（完全相同的重复功能）时返回 `INVALID_ARGUMENT`，列出每个候选的 oid、类别和连接点；只匹配到已放置功能时同样拒绝并给出页；一个都不匹配时返回 `DEVICE_NOT_FOUND` 并列出该名称下的未放置功能。两项选中同一功能时拒绝。
+- 执行后核对：选中的功能都已消失；同名下的其余功能（已放置的、其余重复的）和名称以“标识:”开头的功能全部不变，否则回滚。
+- 实机待验：`Function.Remove()` 删除带已放置兄弟功能的未放置功能时，EPLAN 是否改动兄弟功能（主功能标志等），见 docs/process/large-pending.md。

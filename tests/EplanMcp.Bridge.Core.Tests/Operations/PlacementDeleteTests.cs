@@ -52,6 +52,8 @@ public sealed class PlacementDeleteTests
     [Theory]
     [InlineData("Function")]
     [InlineData("Terminal")]
+    [InlineData("BusTerminal")]
+    [InlineData("TerminalStrip")]
     [InlineData("InterruptionPoint")]
     [InlineData("BoxedDevice")]
     [InlineData("PLC")]

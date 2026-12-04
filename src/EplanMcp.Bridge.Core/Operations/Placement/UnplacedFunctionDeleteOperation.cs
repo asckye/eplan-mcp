@@ -5,6 +5,10 @@ using Newtonsoft.Json.Linq;
 
 namespace EplanMcp.Bridge.Core.Operations;
 
+/// <summary>
+/// Deletes unplaced functions, either every function with a full device tag (A162) or, with unplaced_functions, single
+/// unplaced functions picked by name, connection points and object identifier even when the device has placed functions.
+/// </summary>
 public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedFunctionRemover remover,
     ITransactionScopeFactory transactions, bool execute, Action<OpenProject, BackupTarget?> backup) : Operation<JObject, JObject>
 {
@@ -16,13 +20,14 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         NamedFunctionRow[] before;
         NamedFunctionRow[] targets;
         string[] tags;
+        UnplacedFunctionSelector[]? selectors;
         string fingerprint;
         Action remove;
         JObject result;
         try
         {
             JObject input = execute ? args["request"] as JObject ?? throw WriteArguments.Invalid(["Supply request."]) : args;
-            tags = Validate(input);
+            (tags, selectors) = Validate(input);
             project = WriteArguments.Writable(catalog, (string)input["project"]!, (string?)args["projectPath"]);
             before = Read(project.Path, tags);
             fingerprint = Hash(before);
@@ -30,11 +35,11 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
             {
                 throw new BridgeErrorException(ErrorReason.PlanStale, "The named functions changed. Preview the deletion again.");
             }
-            targets = Targets(tags, before);
+            targets = selectors is null ? Targets(tags, before) : UnplacedFunctionSelection.Targets(selectors, before);
             result = new JObject
             {
                 ["project"] = project.Name,
-                ["unplaced"] = new JArray(tags),
+                ["unplaced"] = new JArray(selectors is null ? tags : selectors.Select(s => s.Tag!)),
                 ["items"] = new JArray(targets.Select(row => new JObject
                 {
                     ["name"] = row.Name,
@@ -52,7 +57,7 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
                     Project = project.Name,
                     ProjectPath = project.Path,
                     Fingerprint = fingerprint,
-                    Changes = targets.Select(row => Change(row, before)).ToList(),
+                    Changes = targets.Select(row => Change(row, before, selectors is not null)).ToList(),
                     Details = new() { ["preview"] = result.ToString(Formatting.None) }
                 });
             }
@@ -68,7 +73,7 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         {
             remove();
             return true;
-        }, verifyCommitted: _ => VerifyCommitted(before, targets, tags, Read(project.Path, tags)), verifyRollback: () =>
+        }, verifyCommitted: _ => VerifyCommitted(before, targets, selectors is null ? tags : [], Read(project.Path, tags)), verifyRollback: () =>
         {
             if (Hash(Read(project.Path, tags)) != fingerprint)
             {
@@ -80,7 +85,7 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         return result;
     }
 
-    private static string[] Validate(JObject input)
+    private static (string[] Tags, UnplacedFunctionSelector[]? Selectors) Validate(JObject input)
     {
         var errors = new List<string>();
         if (input["project"]?.Type != JTokenType.String || string.IsNullOrWhiteSpace((string?)input["project"]))
@@ -91,9 +96,21 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         {
             errors.Add("/dry_run must be boolean.");
         }
-        foreach (JProperty property in input.Properties().Where(p => p.Name is not ("project" or "unplaced" or "dry_run")))
+        bool bySelector = input.ContainsKey("unplaced_functions");
+        string mode = bySelector ? "unplaced_functions" : "unplaced";
+        foreach (JProperty property in input.Properties().Where(p => p.Name is not ("project" or "dry_run") && p.Name != mode))
         {
-            errors.Add($"/{property.Name} must be omitted with unplaced.");
+            errors.Add($"/{property.Name} must be omitted with {mode}.");
+        }
+        if (bySelector)
+        {
+            UnplacedFunctionSelector?[]? selectors = (input["unplaced_functions"] as JArray)?.Select(UnplacedFunctionSelection.Parse).ToArray();
+            UnplacedFunctionSelector.Validate(selectors, errors);
+            if (errors.Count > 0)
+            {
+                throw WriteArguments.Invalid(errors);
+            }
+            return ([.. selectors!.Select(s => s!.Tag!).Distinct(StringComparer.Ordinal)], selectors!.Select(s => s!).ToArray());
         }
         string?[]? tags = (input["unplaced"] as JArray)?.Select(t => t.Type == JTokenType.String ? (string?)t : null).ToArray();
         UnplacedDeleteTags.Validate(tags, errors);
@@ -101,7 +118,7 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         {
             throw WriteArguments.Invalid(errors);
         }
-        return tags!;
+        return ([.. tags!.Select(t => t!)], null);
     }
 
     private NamedFunctionRow[] Read(string project, string[] tags) => remover.Find(project, tags)
@@ -124,7 +141,7 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
             foreach (NamedFunctionRow row in exact.Where(row => row.Placed))
             {
                 string location = row.Page is null ? "has no verified unplaced status" : $"is placed on page {row.Page}";
-                placed.Add($"/unplaced/{i} '{row.Name}' {location}. Delete placed functions with items from eplan_page_get include_drawings.");
+                placed.Add($"/unplaced/{i} '{row.Name}' {location}. Delete placed functions with items from eplan_page_get include_drawings, or single unplaced functions with unplaced_functions.");
             }
             targets.AddRange(exact);
         }
@@ -140,26 +157,30 @@ public class UnplacedFunctionDeleteOperation(IProjectCatalog catalog, IUnplacedF
         return targets.ToArray();
     }
 
-    private static PlannedChange Change(NamedFunctionRow row, NamedFunctionRow[] before)
+    private static PlannedChange Change(NamedFunctionRow row, NamedFunctionRow[] before, bool single)
     {
-        int count = before.Count(other => other.Name.StartsWith(row.Name + ":", StringComparison.Ordinal));
+        int count = single ? 0 : before.Count(other => other.Name.StartsWith(row.Name + ":", StringComparison.Ordinal));
         return new PlannedChange
         {
             Action = "delete",
             Kind = "function",
-            Name = $"{row.Name} ({row.Category}, unplaced)",
+            Name = single ? $"{row.Name} ({row.Category}, unplaced, oid {row.Oid}, pins {UnplacedFunctionSelection.Describe(row.Pins)})" : $"{row.Name} ({row.Category}, unplaced)",
             OldValue = count > 0 ? $"{count} functions named {row.Name}:… exist" : null
         };
     }
 
+    /// <summary>
+    /// Targets are gone and every other function read is unchanged. By tag, other functions with a target's exact name are
+    /// targets too; by selector, functions sharing a target's name (its placed functions, its duplicates) must stay as they were.
+    /// </summary>
     private static void VerifyCommitted(NamedFunctionRow[] before, NamedFunctionRow[] targets, string[] tags, NamedFunctionRow[] after)
     {
         var names = new HashSet<string>(tags, StringComparer.Ordinal);
         var deleted = new HashSet<(int, long)>(targets.Select(row => (row.Type, row.Oid)));
         var differences = after.Where(row => deleted.Contains((row.Type, row.Oid)) || names.Contains(row.Name) && !row.Placed)
             .Select(row => "remaining " + JsonConvert.SerializeObject(row));
-        var expected = before.Where(row => !names.Contains(row.Name)).ToDictionary(row => (row.Type, row.Oid));
-        var actual = after.Where(row => !names.Contains(row.Name)).ToDictionary(row => (row.Type, row.Oid));
+        var expected = before.Where(row => !names.Contains(row.Name) && !deleted.Contains((row.Type, row.Oid))).ToDictionary(row => (row.Type, row.Oid));
+        var actual = after.Where(row => !names.Contains(row.Name) && !deleted.Contains((row.Type, row.Oid))).ToDictionary(row => (row.Type, row.Oid));
         string[] details = differences.Concat(DependentDifferences(expected, actual)).Take(5).ToArray();
         if (details.Length > 0)
         {

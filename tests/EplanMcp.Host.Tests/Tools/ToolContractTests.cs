@@ -665,7 +665,8 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
                 PageWriteTools.CreateTool => 1100,
                 PageWriteTools.UpdateTool => 1150,
                 ReportCreateTools.Tool => 1700,
-                PlacementDeleteTools.Tool => 1076,
+                // 2026-12-04: unplaced_functions adds a closed {tag, pins, oid} selector schema.
+                PlacementDeleteTools.Tool => 1560,
                 _ => 1000,
             });
         }

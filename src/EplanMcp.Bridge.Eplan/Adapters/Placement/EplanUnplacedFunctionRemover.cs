@@ -22,7 +22,8 @@ internal sealed class EplanUnplacedFunctionRemover : IUnplacedFunctionRemover
                 Category = function.FunctionCategory.ToString(),
                 Main = function.IsMainFunction,
                 Placed = placed != false,
-                Page = placed == true ? function.Page?.Name : null
+                Page = placed == true ? function.Page?.Name : null,
+                Pins = PinNames(function)
             };
         }).ToArray();
     }
@@ -72,6 +73,20 @@ internal sealed class EplanUnplacedFunctionRemover : IUnplacedFunctionRemover
 
     private static (int, long) Key(Function function) =>
         (SnapshotCanonical.TypeOf(function.ToStringIdentifier()), function.ObjectIdentifier);
+
+    /// <summary>The designations eplan_device_get lists; null when unreadable, so a selector with pins never matches it.</summary>
+    private static string[]? PinNames(Function function)
+    {
+        try
+        {
+            return EplanFunctionAssignment.Pins(function);
+        }
+        catch (Exception ex) when (ex is not (OutOfMemoryException or System.OperationCanceledException or global::Eplan.EplApi.DataModel.OperationCanceledException))
+        {
+            WriteExceptionDiagnostics.Report(ex);
+            return null;
+        }
+    }
 
     private static bool? PlacementStatus(Function function)
     {

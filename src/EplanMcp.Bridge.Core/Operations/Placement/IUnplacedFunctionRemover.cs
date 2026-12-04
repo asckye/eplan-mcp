@@ -18,4 +18,6 @@ public sealed class NamedFunctionRow
     public bool Main { get; set; }
     public bool Placed { get; set; }
     public string? Page { get; set; }
+    /// <summary>Connection point designations in native order; null when they could not be read.</summary>
+    public string[]? Pins { get; set; }
 }
