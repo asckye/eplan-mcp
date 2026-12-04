@@ -12,12 +12,12 @@ public sealed class PageReviewOperation(PageReviewOperation.IReader reader) : Op
         { throw InvalidArgument("/project and /page are required; use eplan_page_list."); }
         var (scene, actual) = reader.Read((string)args["project"]!, (string)args["page"]!, args);
         var result = new JObject { ["project"] = scene.Project.Name, ["page"] = scene.Page.Page, ["actual"] = actual };
-        scene = ApplyLayout(scene, args["layout"] as JObject, result);
-        result["issues"] = PageReviewRules.Check(scene, actual, args);
+        scene = ApplyLayout(scene, args["layout"] as JObject, result, out ReviewAesthetics aesthetics);
+        result["issues"] = PageReviewRules.Check(scene, actual, args, aesthetics);
         return result;
     }
 
-    private static PageScene ApplyLayout(PageScene scene, JObject? request, JObject result)
+    private static PageScene ApplyLayout(PageScene scene, JObject? request, JObject result, out ReviewAesthetics aesthetics)
     {
         var sources = new JObject();
         var warnings = new JObject();
@@ -49,11 +49,22 @@ public sealed class PageReviewOperation(PageReviewOperation.IReader reader) : Op
             SymbolClearanceMm = scene.Layout.SymbolClearanceMm,
             Strict = scene.Layout.Strict,
         };
+        // Capability batch 2: the aesthetics thresholds come from rule packs only; config.json has no such keys.
+        var defaults = new ReviewAesthetics();
+        aesthetics = new ReviewAesthetics
+        {
+            ContentWidthPercent = Read("contentWidthPercent", "content_width_percent") ?? defaults.ContentWidthPercent,
+            CentroidOffsetPercent = Read("centroidOffsetPercent", "centroid_offset_percent") ?? defaults.CentroidOffsetPercent,
+            TextClearanceMm = Read("textClearanceMm", "text_clearance_mm") ?? defaults.TextClearanceMm,
+        };
         result["layout"] = new JObject
         {
             ["parallelSpacingMm"] = layout.ParallelSpacingMm,
             ["minimumTextHeightMm"] = layout.MinimumTextHeightMm,
             ["marginMm"] = layout.MarginMm,
+            ["contentWidthPercent"] = aesthetics.ContentWidthPercent,
+            ["centroidOffsetPercent"] = aesthetics.CentroidOffsetPercent,
+            ["textClearanceMm"] = aesthetics.TextClearanceMm,
             ["sources"] = sources,
         };
         if (warnings.HasValues)

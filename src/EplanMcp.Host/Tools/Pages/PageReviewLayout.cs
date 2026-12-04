@@ -16,6 +16,9 @@ internal sealed class PageReviewLayout
         Add("review.layout.parallel_spacing_mm", "parallelSpacingMm");
         Add("review.layout.minimum_text_height_mm", "minimumTextHeightMm", positive: true);
         Add("review.layout.margin_mm", "marginMm");
+        Add("review.layout.content_width_percent", "contentWidthPercent");
+        Add("review.layout.centroid_offset_percent", "centroidOffsetPercent");
+        Add("review.layout.text_clearance_mm", "textClearanceMm");
         return layout;
 
         void Add(string key, string member, bool positive = false)
@@ -33,7 +36,7 @@ internal sealed class PageReviewLayout
                 || mm is not (>= 0 and <= 100) || positive && mm == 0)
             {
                 string range = positive ? "(0, 100]" : "[0, 100]";
-                layout.Warnings.Add($"{identity}: {key} requires a number in {range} mm. Using the page configuration or default.");
+                layout.Warnings.Add($"{identity}: {key} requires a number in {range}{(key.EndsWith("_mm", StringComparison.Ordinal) ? " mm" : "")}. Using the page configuration or default.");
                 return;
             }
             string id = identity.Split('@')[0];

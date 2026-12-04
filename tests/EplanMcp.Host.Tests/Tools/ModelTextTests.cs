@@ -44,6 +44,7 @@ public sealed partial class ModelTextTests
         ("EplanMcp.Host.Safety.PlanApprovalView", "plan review text goes only to the engineer's Workbench or EPLAN approval dialog, in Chinese or English."),
         ("EplanMcp.Host.ClientConfig.ClientConfigTexts", "client-config reports in Chinese and English for the engineer and the Workbench; the model never sees it."),
         ("EplanMcp.Host.Addin.AddinTexts", "install-addin and uninstall-addin report in Chinese and English for the engineer and the Workbench; the model never sees it."),
+        ("EplanMcp.Bridge.Core.Operations.FillerTextCheck", "the filler pattern matches Chinese texts on the drawing (\"其余详见\"); the review messages to the model stay English."),
     ];
 
     private static readonly JsonSerializerOptions _readableJson = new(McpJsonUtilities.DefaultOptions)

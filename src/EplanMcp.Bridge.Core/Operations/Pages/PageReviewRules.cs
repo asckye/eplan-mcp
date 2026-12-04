@@ -26,13 +26,16 @@ public static class PageReviewRules
         InterruptionPairingCheck.Run,
         CableCoresCheck.Run,
         EplanMessagesCheck.Run,
+        FillerTextCheck.Run,
+        OrphanInterruptionCheck.Run,
+        AestheticChecks.Run,
     ];
 
     internal static List<LayoutGuard.Violation> GuardViolations(PageScene scene) => ReviewGuard.Violations(scene);
 
-    public static JArray Check(PageScene scene, JObject actual, JObject request)
+    public static JArray Check(PageScene scene, JObject actual, JObject request, ReviewAesthetics? aesthetics = null)
     {
-        var context = new ReviewContext(scene, actual, request);
+        var context = new ReviewContext(scene, actual, request, aesthetics);
         foreach (Action<ReviewContext> check in _checks)
         {
             check(context);

@@ -10,8 +10,9 @@ namespace EplanMcp.Bridge.Core.Operations;
 /// </summary>
 internal sealed class ReviewContext
 {
-    public ReviewContext(PageScene scene, JObject actual, JObject request)
+    public ReviewContext(PageScene scene, JObject actual, JObject request, ReviewAesthetics? aesthetics = null)
     {
+        Aesthetics = aesthetics ?? new();
         Scene = scene;
         Actual = actual;
         Request = request;
@@ -24,6 +25,8 @@ internal sealed class ReviewContext
     public PageScene Scene { get; }
     public JObject Actual { get; }
     public JObject Request { get; }
+    /// <summary>Thresholds of the layout aesthetics notes.</summary>
+    public ReviewAesthetics Aesthetics { get; }
     /// <summary>The caller's expected objects by kind; empty when none were given.</summary>
     public JObject Targets { get; }
     public JArray Issues { get; } = new();

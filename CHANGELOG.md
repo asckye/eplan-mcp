@@ -9,6 +9,7 @@
 
 - 4 个 MCP Prompts（只在 `full` 档位）：`project_review` 审图、`schematic_drawing` 按标准画图、`bom_readiness` BOM 体检、`plc_io_check` PLC I/O 核对，参数为项目名、范围和规则插件。工具契约不变，见 [docs/tools/prompts.md](docs/tools/prompts.md) 和 ADR-0068（Proposed）。
 - Claude Code 插件新增 5 个工程 Skill：`schematic-drawing`（先给四张全机账本、精做一张代表页并审图到干净再批量展开，附针脚变体速查和"去 AI 味"禁令）、`project-review`、`plc-io-engineering`、`bom-readiness`、`eplan-api-cookbook`（只收 api-notes 和 data-relationships 里有出处的事实）；每个 Skill 带中文触发词和中文摘要。其他代理可用 `npx skills add asckye/eplan-mcp` 安装同一批 Skill。
+- `eplan_page_review` 新增"去 AI 味"检查（项目负责人 2026-12-04）：`filler_text`（"其余详见""省略""TBD"、省略号结尾等代替画图的文字，warning）；`interruption_pairing` 增加 `orphan_interruption`（全项目没有同名对端的中断点，warning）；新检查 `layout_aesthetics` 只出 info：`content_balance`（内容挤在绘图区一侧的窄条里）、`row_alignment`（同类设备错开一个栅格）、`text_crowding`（自由文字贴着符号）。阈值可由规则插件的 `review.layout.content_width_percent`、`centroid_offset_percent`、`text_clearance_mm` 设定。`checks` 枚举只增加两个值；没有新的 error，官方回归集要求不变。
 - `eplan_placement_edit` 新操作 `set_main_function`：设定或取消功能的主功能，以前只能用每次审批的 `eplan_api_try`。`eplan_report_configure` 新参数 `single_line_cross_references`：多线页是否显示指向单线页的交叉引用。两者都是普通写入。
 
 ### 变更

@@ -17,7 +17,7 @@ public sealed class OfficialCorpusReviewTests(WriteHost host, ITestOutputHelper 
     // Everything except EPLAN's own messages (they need eplan_check_run), the expected-drawing comparison and rule packs.
     private static readonly string[] _checks = ["dangling_ends", "unconnected_pins", "overlaps", "off_grid", "unintended_junctions",
         "interruption_pairing", "cable_cores", "box_crossings", "off_area", "wire_through_symbol", "net_overlap", "text_format",
-        "cross_reference_clash", "path_straddle", "page_setup", "wire_number", "placeholder_tag"];
+        "cross_reference_clash", "path_straddle", "page_setup", "wire_number", "placeholder_tag", "filler_text", "layout_aesthetics"];
 
     private const int PerType = 3;
     private const int Circuit = 12;

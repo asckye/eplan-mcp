@@ -15849,6 +15849,8 @@
                 "page_setup",
                 "wire_number",
                 "placeholder_tag",
+                "filler_text",
+                "layout_aesthetics",
                 "eplan_messages",
                 "expected",
                 "rules"

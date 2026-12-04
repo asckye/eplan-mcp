@@ -299,9 +299,11 @@ public sealed partial class PageReviewRulesTests
     public void A65_SinglePoint_OnlyFailsWhenTargetRequiresCounterpart()
     {
         _actual["interruptions"] = JArray.Parse("""[{"page":"=F+A1/1","name":"I1","pageOrder":0,"position":[8,8],"locator":{"oid":1}}]""");
-        Assert.Empty(Review("interruption_pairing"));
+        // Capability batch 2: a point without a counterpart is always an orphan warning; only a target makes it an error.
+        JToken orphan = Assert.Single(Review("interruption_pairing"));
+        Assert.Equal(("orphan_interruption", "warning"), ((string?)orphan["code"], (string?)orphan["severity"]));
         var target = JObject.Parse("""{"interruptions":[{"name":"I1","position":[8,8],"counterpart":{"page":"=F+A1/2","position":[8,8]}}]}""");
-        Assert.Single(Review("interruption_pairing", target));
+        Assert.Equal(["interruption_pairing/error", "orphan_interruption/warning"], Review("interruption_pairing", target).Select(i => (string?)i["code"] + "/" + (string?)i["severity"]));
     }
     [Theory]
     [InlineData(true)]

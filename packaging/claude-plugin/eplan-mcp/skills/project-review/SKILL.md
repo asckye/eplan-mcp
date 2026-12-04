@@ -22,7 +22,7 @@ Sources: [drawing rules](https://github.com/asckye/eplan-mcp/blob/main/docs/epla
    - potential isolation: no 24 V to 0 V or L to N connection in `eplan_connection_list`, an `autoconnect_break` between facing distribution rows (§3);
    - terminal and cable register: `eplan_terminal_strip_list` and `eplan_device_list` with `category: "Cable"`; the same short name under two structures is a finding (§4, §9 item 11).
 5. **Consistency.** Devices without parts (`eplan_device_list` with `has_part: false`); PLC cards with `eplan_plc_get`: every point addressed, symbolic address on the final device, point names under the card's structure (§6); cables with `eplan_cable_get`: cores assigned, both ends present.
-6. **Machine-made drawing.** Check every page against [anti-patterns.md](../schematic-drawing/references/anti-patterns.md): empty black boxes, filler text, hand-drawn titles, repeated PLC comments. `eplan_page_review` does not detect these yet; mark them "manual check" in the report and look at the pages with `eplan_export_image` (`inline: true`, at most 4 pages per call).
+6. **Machine-made drawing.** Check every page against [anti-patterns.md](../schematic-drawing/references/anti-patterns.md). `eplan_page_review` reports filler text (`filler_text`) and interruption points without a counterpart (`orphan_interruption`), and its `layout_aesthetics` info notes point at lopsided pages, rows one grid step off and squeezed texts. Empty black boxes, hand-drawn titles and repeated PLC comments it does not detect yet: mark them "manual check" in the report and look at the pages with `eplan_export_image` (`inline: true`, at most 4 pages per call).
 
 ## Report
 
