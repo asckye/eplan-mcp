@@ -29915,6 +29915,11 @@
             "name": "UnplacedFunctionDeleteTests",
             "size": "Small",
             "file": "tests/EplanMcp.Bridge.Core.Tests/Operations/UnplacedFunctionDeleteTests.cs"
+          },
+          {
+            "name": "UnplacedFunctionSelectorTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Bridge.Core.Tests/Operations/UnplacedFunctionSelectorTests.cs"
           }
         ]
       },
