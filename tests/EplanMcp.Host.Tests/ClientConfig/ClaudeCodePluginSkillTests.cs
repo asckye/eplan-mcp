@@ -14,7 +14,7 @@ public sealed partial class ClaudeCodePluginSkillTests
     private const string DocPrefix = "CitedDocs.";
     private const string RepoBlob = "https://github.com/asckye/eplan-mcp/blob/main/";
 
-    private static readonly string[] _engineeringSkills = ["bom-readiness", "eplan-api-cookbook", "plc-io-engineering"];
+    private static readonly string[] _engineeringSkills = ["bom-readiness", "eplan-api-cookbook", "plc-io-engineering", "project-review", "schematic-drawing"];
 
     private static readonly Lazy<Dictionary<string, string>> _skillFiles = new(() => typeof(ClaudeCodePluginSkillTests).Assembly
         .GetManifestResourceNames()
@@ -90,6 +90,17 @@ public sealed partial class ClaudeCodePluginSkillTests
         Assert.All(Section().Matches(text).Select(m => m.Groups[1].Value).Distinct(), n => Assert.Contains($"\n## {n}. ", rules, StringComparison.Ordinal));
         Assert.All(NoteId().Matches(text).Select(m => m.Value).Distinct(), id => Assert.Contains($"| {id} |", notes, StringComparison.Ordinal));
         Assert.All(RelationId().Matches(text).Select(m => m.Value).Distinct(), id => Assert.Contains($"\n## {id}. ", relations, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void SymbolPins_EveryRowNamesItsSource()
+    {
+        string[] rows = [.. _skillFiles.Value["schematic-drawing/references/symbol-pins.md"].Split('\n')
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal))
+            .Skip(1)];
+
+        Assert.NotEmpty(rows);
+        Assert.All(rows, row => Assert.Matches(@"\|\s*(§\d+|A\d+)[^|]*\|\s*$", row.TrimEnd('\r')));
     }
 
     private static string[] SkillNames() => [.. _skillFiles.Value.Keys
