@@ -3,7 +3,7 @@
   "name": "io.github.asckye/eplan-mcp",
   "title": "EplanMcp",
   "description": "Read and change EPLAN Electric P8 / Pro Panel projects, with previews, approval and audit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://github.com/asckye/eplan-mcp/blob/main/README.en.md",
   "repository": {
     "url": "https://github.com/asckye/eplan-mcp",

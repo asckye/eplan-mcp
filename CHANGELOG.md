@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### 新增
 
 - 4 个 MCP Prompts（只在 `full` 档位）：`project_review` 审图、`schematic_drawing` 按标准画图、`bom_readiness` BOM 体检、`plc_io_check` PLC I/O 核对，参数为项目名、范围和规则插件。工具契约不变，见 [docs/tools/prompts.md](docs/tools/prompts.md) 和 ADR-0068（2026-12-04 接受）。
