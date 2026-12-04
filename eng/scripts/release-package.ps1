@@ -64,7 +64,7 @@ try {
   }
 } finally { $archive.Dispose() }
 $manifest = Get-Content addin/payload/release-addin.json -Raw | ConvertFrom-Json
-if ($manifest.schemaVersion -ne 1 -or $manifest.tag -cne $env:TAG -or $manifest.commit -cne (git rev-parse HEAD) -or $manifest.eplanVersion -cne '2026' -or $manifest.eplanSign -ne $false -or $manifest.offlineLargePassed -lt 1 -or $manifest.offlineLargePassed -isnot [long]) { throw 'Add-in tag, commit or test evidence is invalid.' }
+if ($manifest.schemaVersion -ne 1 -or $manifest.tag -cne $env:TAG -or $manifest.commit -cne (git rev-parse HEAD) -or $manifest.eplanVersion -cne '2026' -or $manifest.eplanSign -ne $false -or $manifest.offlineLargePassed -isnot [long] -or -not ($manifest.offlineLargePassed -ge 1 -or ($manifest.offlineLargePassed -eq 0 -and $manifest.offlineLargeSkipped -is [string] -and $manifest.offlineLargeSkipped.Trim().Length -ge 10))) { throw 'Add-in tag, commit or test evidence is invalid.' }
 
 # Publish the self-contained programs and collect licences and SBOM inputs.
 $version = $env:TAG.Substring(1)

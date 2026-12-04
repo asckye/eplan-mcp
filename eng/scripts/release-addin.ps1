@@ -4,6 +4,8 @@
     Builds a pushed tag in a new detached worktree, tests on the offline host, and uploads to an existing draft.
 .DESCRIPTION
     ADR-0020: requires local EPLAN references, its sample fixture, dotnet, git and an authenticated gh.
+    Without an installed EPLAN (owner decision 2026-12-04), -SkipOfflineLargeReason builds against copied references
+    only and records the reason instead of a test count; the release notes must name the live evidence that replaces it.
     No registration, global settings or published releases are changed. The worktree is retained for inspection.
     Only the add-in ZIP is uploaded; copy the printed hash line into the draft's release notes.
 .EXAMPLE
@@ -16,7 +18,9 @@ param(
     [string] $Tag,
     [string] $EplanBin = "$env:ProgramFiles\EPLAN\Platform\2026.0.3\Bin",
     [string] $OfflineVariantBin = "$env:ProgramFiles\EPLAN\Electric P8\2026.0.3\Bin",
-    [string] $SampleProject
+    [string] $SampleProject,
+    [ValidateLength(10, 500)]
+    [string] $SkipOfflineLargeReason
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,12 +30,13 @@ $version = $Tag.Substring(1)
 $source = (Resolve-Path "$PSScriptRoot/../..").Path
 $worktree = Join-Path ([IO.Path]::GetTempPath()) "EplanMcp-release-$Tag-$([guid]::NewGuid().ToString('N'))"
 $zipName = "EplanMcp-addin-$Tag.zip"
-if (-not $PSCmdlet.ShouldProcess($repository, "Verify pushed $Tag; create detached worktree $worktree; build Release (EplanSign=false); run Host=Offline Large tests; create $zipName; gh release upload $Tag <zip> --repo $repository (DRAFT ONLY)")) {
+if (-not $PSCmdlet.ShouldProcess($repository, "Verify pushed $Tag; create detached worktree $worktree; build Release (EplanSign=false); $(if ($SkipOfflineLargeReason) { 'SKIP offline Large tests' } else { 'run Host=Offline Large tests' }); create $zipName; gh release upload $Tag <zip> --repo $repository (DRAFT ONLY)")) {
     return
 }
 foreach ($command in 'git', 'dotnet', 'gh') { Get-Command $command -ErrorAction Stop | Out-Null }
 if (-not (Test-Path "$EplanBin/Eplan.EplApi.Baseu.dll")) { throw 'Local EPLAN reference assemblies are required.' }
-if (-not (Test-Path "$OfflineVariantBin/W3u.exe")) { throw 'OfflineVariantBin must contain W3u.exe.' }
+$skipLarge = -not [string]::IsNullOrWhiteSpace($SkipOfflineLargeReason)
+if (-not $skipLarge -and -not (Test-Path "$OfflineVariantBin/W3u.exe")) { throw 'OfflineVariantBin must contain W3u.exe.' }
 
 function Get-Draft {
     $draft = gh release view $Tag --repo $repository --json isDraft,tagName,assets | ConvertFrom-Json
@@ -77,22 +82,24 @@ try {
     $properties = @('-p:EplanSign=false', "-p:EplanBinPath=$EplanBin", '-p:EplanVersion=2026',
         "-p:Version=$version", '-p:ContinuousIntegrationBuild=true', '-p:RestoreLockedMode=true')
     dotnet build src/EplanMcp.Bridge.Eplan -c Release @properties
-    dotnet build src/EplanMcp.Bridge.Offline -c Release @properties
-    dotnet build tests/EplanMcp.Large.Tests -c Release @properties
-    $fixtureArguments = @{}
-    if ($SampleProject) { $fixtureArguments.Source = $SampleProject }
-    & ./eng/scripts/eval-fixture.ps1 @fixtureArguments
-    $results = Join-Path $worktree '.local/large-results'
-    dotnet test --project tests/EplanMcp.Large.Tests -c Release --no-build -- --filter-trait 'Host=Offline' --filter-not-trait 'Fixture=Scale' --timeout 20m --report-xunit-trx --results-directory $results
     $passed = 0
-    foreach ($file in Get-ChildItem $results -Filter *.trx) {
-        [xml]$trx = Get-Content $file.FullName -Raw
-        $passed += [int]$trx.TestRun.ResultSummary.Counters.passed
-        if ([int]$trx.TestRun.ResultSummary.Counters.failed -gt 0 -or [int]$trx.TestRun.ResultSummary.Counters.notExecuted -gt 0) {
-            throw 'Offline Large tests failed or skipped. Nothing will be uploaded.'
+    if (-not $skipLarge) {
+        dotnet build src/EplanMcp.Bridge.Offline -c Release @properties
+        dotnet build tests/EplanMcp.Large.Tests -c Release @properties
+        $fixtureArguments = @{}
+        if ($SampleProject) { $fixtureArguments.Source = $SampleProject }
+        & ./eng/scripts/eval-fixture.ps1 @fixtureArguments
+        $results = Join-Path $worktree '.local/large-results'
+        dotnet test --project tests/EplanMcp.Large.Tests -c Release --no-build -- --filter-trait 'Host=Offline' --filter-not-trait 'Fixture=Scale' --timeout 20m --report-xunit-trx --results-directory $results
+        foreach ($file in Get-ChildItem $results -Filter *.trx) {
+            [xml]$trx = Get-Content $file.FullName -Raw
+            $passed += [int]$trx.TestRun.ResultSummary.Counters.passed
+            if ([int]$trx.TestRun.ResultSummary.Counters.failed -gt 0 -or [int]$trx.TestRun.ResultSummary.Counters.notExecuted -gt 0) {
+                throw 'Offline Large tests failed or skipped. Nothing will be uploaded.'
+            }
         }
+        if ($passed -lt 1) { throw 'No offline Large test passed. Nothing will be uploaded.' }
     }
-    if ($passed -lt 1) { throw 'No offline Large test passed. Nothing will be uploaded.' }
     if (git status --porcelain --untracked-files=all) { throw 'The build or tests changed the release checkout.' }
 
     $package = Join-Path $worktree '.local/package'
@@ -105,10 +112,12 @@ try {
     $tools = Join-Path $worktree '.local/tools'
     dotnet tool install CycloneDX --version 6.0.0 --tool-path $tools
     & "$tools/dotnet-CycloneDX.exe" src/EplanMcp.Bridge.Eplan/EplanMcp.Bridge.Eplan.csproj -rs -dpr -ed -F Json -o $package -fn addin.cdx.json -sv $version
-    @{
+    $manifest = [ordered]@{
         schemaVersion = 1; tag = $Tag; commit = $commit; eplanVersion = '2026'; eplanSign = $false
         offlineLargePassed = $passed; sbomTool = 'CycloneDX 6.0.0'
-    } | ConvertTo-Json | Set-Content "$package/release-addin.json" -Encoding utf8NoBOM
+    }
+    if ($skipLarge) { $manifest.offlineLargeSkipped = $SkipOfflineLargeReason.Trim() }
+    $manifest | ConvertTo-Json | Set-Content "$package/release-addin.json" -Encoding utf8NoBOM
     $output = Join-Path $worktree '.local/release'
     New-Item -ItemType Directory -Path $output | Out-Null
     $zip = Join-Path $output $zipName
@@ -118,7 +127,7 @@ try {
     gh release upload $Tag $zip --repo $repository
     Write-Output "Uploaded to DRAFT only. Add this exact line to its release notes before running release-package.ps1:"
     Write-Output "Add-in SHA-256: $hash  $zipName"
-    Write-Output "Tag: $Tag; commit: $commit; offline Large passed: $passed; EplanSign=false."
+    Write-Output "Tag: $Tag; commit: $commit; offline Large $(if ($skipLarge) { "skipped: $($SkipOfflineLargeReason.Trim())" } else { "passed: $passed" }); EplanSign=false."
     Write-Output "Artifacts retained: $output"
 }
 finally {

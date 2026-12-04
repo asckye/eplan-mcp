@@ -47,6 +47,8 @@ eng/scripts/release-addin.ps1 -Tag v0.5.0 -OfflineVariantBin 'C:\Program Files\E
 
 脚本还从该 worktree 构建离线宿主及 Large 测试，将示例复制到该 worktree 的 scratch，在隔离管道上运行 `--filter-trait 'Host=Offline'`。无通过测试、有失败或跳过时不上传。临时进程环境恢复后退出，不修改 PATH、全局环境、插件注册或工程师的项目。
 
+本机没有安装 EPLAN 时（负责人 2026-12-04 决定，v1.2.0 起），可加 `-SkipOfflineLargeReason '<原因，10–500 字符>'`：只用复制来的 2026 引用程序集（`-EplanBin`）构建插件，不构建离线宿主、不跑离线 Large；manifest 记 `offlineLargePassed: 0` 和 `offlineLargeSkipped` 原因，`release-package.ps1` 只在有原因时接受 0。发布说明必须写明跳过及代替它的实机证据（例如虚拟机实测）。
+
 成功后输出 `EplanMcp-addin-v0.5.0.zip`，并只上传这个文件到**已有草稿**；禁止覆盖已有插件附件。ZIP 仅含三个产品 DLL、插件 SBOM 和标签/提交/测试数量记录，不含 EPLAN 程序集、授权、项目和测试日志。构建、测试输出及包保留在打印出的临时 worktree，供核查；保存需要的内容后，按脚本打印的 `git worktree remove --force -- ...` 命令清理。
 
 将脚本打印的以下整行原样粘贴到 GitHub 草稿发布说明中，用实际哈希替换占位符；不要放进列表、行内代码或代码围栏：
