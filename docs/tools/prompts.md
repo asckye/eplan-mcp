@@ -5,7 +5,7 @@
 | 实现 | [EngineeringPrompts.cs](../../src/EplanMcp.Host/Tools/Prompts/EngineeringPrompts.cs) |
 | Profile | 只在 `full`；`core`、`discovery` 不提供 |
 | 契约快照 | [server-prompts.verified.json](../../tests/Contracts.Snapshots/server-prompts.verified.json) |
-| 决策 | [ADR-0068](../adr/0068-mcp-prompts-and-engineering-skills.md)（Proposed） |
+| 决策 | [ADR-0068](../adr/0068-mcp-prompts-and-engineering-skills.md)（Accepted，2026-12-04） |
 | 状态 | Implemented（Unreleased） |
 
 Prompt 是给工程师在客户端里选用的入口：客户端调用 `prompts/get`，服务器返回一条 user 消息，模型按消息里的步骤调用工具。Prompt 本身不读写项目，也不放宽任何安全规则：写入仍由各工具预览、审批、备份和审计。消息正文用英文（给模型看），并要求模型用工程师的语言回答。

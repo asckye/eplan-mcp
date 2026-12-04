@@ -75,8 +75,8 @@
 | `page_setup` | warning | 本页的图框或栅格与同类型页的多数不同（同类页至少 3 页，超过一半用同一个值；本页的值读不到时不提示；数值按大小比较，`4` 和 `4.0` 相同）；`fix` 用 `eplan_page_update` 改成多数页的 `plot_frame` 或 `grid_size_mm` |
 | `wire_number` | info | 普通导线（不含任何电缆的芯线）没有线号 `CONNECTION_DESIGNATION`（31011）：整页都没有时一条提示，部分没有时一条提示并列出最多 20 根。官方 `=EC1+A3&EFS1/1` 只给部分导线编号，这是编号方案的正常结果，所以不报 warning。`fix` 为 `eplan_connection_number`（`overwrite: none`） |
 | `placeholder_tag` | warning | 设备标识里还有 `?` 占位；`fix` 为 `eplan_device_update` |
-| `filler_text` | warning | 自由文字代替了没画的内容（2026-12-04 负责人"去 AI 味"）：含"详见""其余""省略""同上""以此类推""待定"或 `TBD`、`TODO`、`etc.`、`omitted` 等，或以省略号结尾；`4...20 mA` 这类范围不算。`fix` 为 `eplan_placement_delete`：画出那部分，确实没有缺漏时删掉文字 |
-| `orphan_interruption` | warning | 属于 `interruption_pairing` 检查：本页的中断点在全项目没有同名的另一端，EPLAN 不会经它连接（A65），电缆芯线也分不到连接；项目外的设备按 drawing-rules 第 7 节画成黑盒。不要求目标清单 |
+| `filler_text` | warning | 自由文字代替了没画的内容（2026-12-04 负责人"去 AI 味"）：含"详见""其余""省略""同上""以此类推""待定"或 `TBD`、`TODO`、`etc.`、`omitted` 等，或以省略号结尾；`4...20 mA` 这类范围不算。`fix` 为 `eplan_placement_delete`：画出那部分，确实没有缺漏时删掉文字。例外：整段文字只是未选型占位（"待定"、"待选型"、"TBD"、"TBD / 待定"，前面可带一个短标签如"电缆型号："），是 drawing-rules 第 3 节允许的写法，只出 info，`fix` 为 `eplan_part_search`，选定部件后替换；占位外面还有句子（"其余待定"）仍是 warning |
+| `orphan_interruption` | warning | 属于 `interruption_pairing` 检查：本页的中断点在全项目没有同名的另一端，EPLAN 不会经它连接（A65），电缆芯线也分不到连接；`fix` 为 `eplan_connection_create`：通常补画同名的对端中断点，或把本点改名与应配对的点一致；只有项目外的设备才按 drawing-rules 第 7 节画成黑盒（`eplan_device_place`）。不要求目标清单 |
 | `content_balance` | info | 属于 `layout_aesthetics`：页上命名符号和文字的总宽度不到绘图区宽度的 35%，且中心偏离绘图区中心超过宽度的 30%（全挤在一侧）；至少 3 个对象才判断 |
 | `row_alignment` | info | 属于 `layout_aesthetics`：同一功能类别的设备，插入点 Y 恰好相差一个栅格（本该同一行却错了一格）；每个类别一条，最多列 20 个定位器 |
 | `text_crowding` | info | 属于 `layout_aesthetics`：自由文字与符号外框之间有空隙但小于 1 mm；相碰或重叠归 `overlaps` |

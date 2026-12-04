@@ -15,7 +15,7 @@ Check: `eplan_device_list` with `has_part: false`; every device without a part i
 
 ## 2. No filler text
 
-Banned in the drawing and in path function texts: "see elsewhere", "omitted", "same as above", "etc.", "...", "TBD" outside the allowed sensor case, and the Chinese equivalents such as 其余详见, 省略, 同上, 略, 等. Every circuit is drawn in full; repeated circuits are drawn again, with their own tags, terminals and cable cores.
+Banned in the drawing and in path function texts: "see elsewhere", "omitted", "same as above", "etc.", "...", "TBD" outside the allowed pending-selection case (a text that is only "待定"/"TBD", optionally after a short label; `eplan_page_review` reports it as info), and the Chinese equivalents such as 其余详见, 省略, 同上, 略, 等. Every circuit is drawn in full; repeated circuits are drawn again, with their own tags, terminals and cable cores.
 
 Also banned: copied PLC comments (the same `plc_text` on different points) and placeholder tags such as `-K?` or `-XX1`.
 

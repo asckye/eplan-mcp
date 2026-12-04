@@ -20,6 +20,8 @@ public sealed partial class PageReviewRulesTests
     [InlineData("主电源 400 V AC", false)]
     [InlineData("Todos los motores", false)]  // "TODO" only as a whole word
     [InlineData("Spare", false)]
+    [InlineData("其余待定", true)]             // a sentence around the placeholder is still filler
+    [InlineData("待定，后续补画", true)]
     public void FillerTexts_AreAWarningWithADeleteFix(string text, bool reported)
     {
         _actual["texts"] = new JArray(new JObject { ["text"] = text, ["position"] = new JArray(40, 200), ["locator"] = Locator(7, 6) });
@@ -36,6 +38,21 @@ public sealed partial class PageReviewRulesTests
     }
 
     [Theory]
+    [InlineData("待定")]
+    [InlineData("TBD / 待定")]
+    [InlineData("电缆型号：待定")]
+    [InlineData("Type: TBD")]
+    [InlineData(" 待选型 ")]
+    public void PendingSelectionPlaceholder_IsOnlyANoteTowardsThePartSearch(string text)
+    {
+        // drawing-rules §3: a sensor or cable not selected yet is labelled "待定"; that is allowed, not filler.
+        _actual["texts"] = new JArray(new JObject { ["text"] = text, ["position"] = new JArray(40, 200), ["locator"] = Locator(7, 6) });
+        JToken issue = Assert.Single(Review("filler_text"));
+        Assert.Equal(("filler_text", "info"), ((string?)issue["code"], (string?)issue["severity"]));
+        Assert.Equal("eplan_part_search", (string?)issue["fix"]!["tool"]);
+    }
+
+    [Theory]
     [InlineData(new[] { Page }, true)]                 // one point, on this page
     [InlineData(new[] { Page, "=F+A1/2" }, false)]     // paired across pages
     [InlineData(new[] { "=F+A1/2" }, false)]           // the orphan is on another page
@@ -49,6 +66,9 @@ public sealed partial class PageReviewRulesTests
         {
             Assert.Equal(("orphan_interruption", "warning"), ((string?)issues[0]!["code"], (string?)issues[0]!["severity"]));
             Assert.Contains("24V", (string?)issues[0]!["message"], StringComparison.Ordinal);
+            // The usual fix is the counterpart point or a rename, not a black box.
+            Assert.Equal("eplan_connection_create", (string?)issues[0]!["fix"]!["tool"]);
+            Assert.Equal(Page, (string?)issues[0]!["fix"]!["args"]!["page"]);
         }
     }
 
