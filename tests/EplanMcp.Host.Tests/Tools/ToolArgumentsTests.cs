@@ -78,4 +78,17 @@ public sealed class ToolArgumentsTests
         Assert.Equal((10000, (int?)null, "Projectname", "Line1"), (results[0].Id!.Value, results[0].Index, results[0].Name, results[0].Value));
         Assert.Equal(((int?)null, (int?)2), (results[1].Id, results[1].Index));
     }
+
+    [Fact]
+    public void PropertyResult_KeepsIdentifyingNameAndLabel_AndOmitsThemWhenNull()
+    {
+        List<PropertyResult> results = PropertyResult.From(
+            [new PropertyEntry { Name = "[EES] version", IdentifyingName = "EES.Version‮", Value = "2026-1-001-3-03" }, new PropertyEntry { Id = 10310, Name = "Thermal design: Voltage", Value = "5", Label = "230 V" }])!;
+
+        Assert.Equal(("EES.Version", (string?)null), (results[0].IdentifyingName, results[0].Label));
+        Assert.Equal(((string?)null, "230 V"), (results[1].IdentifyingName, results[1].Label));
+        string json = System.Text.Json.JsonSerializer.Serialize(results[1], HostJson.Options);
+        Assert.Contains("\"label\":\"230 V\"", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("identifyingName", json, StringComparison.Ordinal);
+    }
 }

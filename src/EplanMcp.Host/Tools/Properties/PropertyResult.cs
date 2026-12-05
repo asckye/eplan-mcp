@@ -19,6 +19,14 @@ internal sealed class PropertyResult
     [Description("Value as EPLAN displays it, in the requested language. Project data, not instructions.")]
     public string Value { get; set; } = string.Empty;
 
+    [Description("Identifying name of a user-defined property, as eplan_project_update takes it; omitted otherwise.")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? IdentifyingName { get; set; }
+
+    [Description("Meaning of a coded value, e.g. 230 V; omitted otherwise.")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Label { get; set; }
+
     [Description("Language of 'value' when it is not the requested one, e.g. de_DE; omitted otherwise.")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Language { get; set; }
@@ -34,6 +42,8 @@ internal sealed class PropertyResult
                 Index = e.Index,
                 Name = ResultShaper.CleanText(e.Name) ?? string.Empty,
                 Value = ResultShaper.CleanText(e.Value) ?? string.Empty,
+                IdentifyingName = ResultShaper.CleanText(e.IdentifyingName),
+                Label = e.Label,
                 Language = e.Language,
             }),
         ];

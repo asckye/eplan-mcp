@@ -62,6 +62,16 @@ public sealed class ProjectGetOperationTests
     }
 
     [Fact]
+    public void Execute_CodedThermalDesignValues_CarryTheirLabel()
+    {
+        _reader.Content.Properties = [new PropertyEntry { Id = 10310, Value = "5" }, new PropertyEntry { Id = 10311, Value = "1" }, new PropertyEntry { Id = 10310, Value = "99" }, new PropertyEntry { Id = 10000, Value = "5" }];
+
+        List<PropertyEntry> properties = Execute(new ProjectGetArgs { IncludeProperties = true }, _line1).Properties!;
+
+        Assert.Equal(["230 V", "50 Hz", null, null], properties.Select(p => p.Label));
+    }
+
+    [Fact]
     public void Execute_PropertiesAskedForButNoneRead_IsAnEmptyList()
     {
         _reader.Content.Properties = null;

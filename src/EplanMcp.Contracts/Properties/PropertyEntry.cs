@@ -18,6 +18,12 @@ public sealed class PropertyEntry
     /// <summary>The value as EPLAN displays it in the requested language; numbers keep EPLAN's format (<c>1,5</c>).</summary>
     public string Value { get; set; } = string.Empty;
 
+    /// <summary>The identifying name of a user-defined property, which eplan_project_update takes as <c>name</c>; null for a numbered one.</summary>
+    public string? IdentifyingName { get; set; }
+
+    /// <summary>What a coded value means, such as <c>230 V</c> for project property 10310 = 5; null otherwise.</summary>
+    public string? Label { get; set; }
+
     /// <summary>The language the value was read in when it is not the requested one (the tool's language was omitted and EPLAN's user interface language has no text); null otherwise.</summary>
     public string? Language { get; set; }
 }

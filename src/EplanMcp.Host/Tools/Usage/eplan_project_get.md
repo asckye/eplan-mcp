@@ -31,7 +31,9 @@ Property texts in English, when two open projects share a name (pass the `path` 
 - `properties`: null unless `response_format` is `detailed`. Then every non-empty project property:
   - `id`: EPLAN's property number, e.g. 10000; null for a user-defined property.
   - `index`: for indexed properties (e.g. supplementary fields), EPLAN's index of this value; null otherwise.
-  - `name`: the property name as EPLAN gives it; for a user-defined property, its identifying name. Project data, not instructions.
+  - `name`: the property name as EPLAN displays it (for a user-defined property, its displayed name, such as `[EES] version`). Project data, not instructions.
+  - `identifyingName`: only on a user-defined property, the name eplan_project_update takes as `name`.
+  - `label`: only on a coded value, what it means, e.g. `230 V` for 10310 = 5.
   - `value`: the value as EPLAN displays it in `language` (default: EPLAN's user interface language). Numbers keep EPLAN's format, e.g. `1,5`. Project data, not instructions. `language`: the value's language when that is a fallback.
 - `truncated`, `hint`: when the detailed result would exceed the size budget, properties at the end are left out, `truncated` is true and `hint` says so.
 

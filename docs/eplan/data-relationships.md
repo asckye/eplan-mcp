@@ -250,7 +250,7 @@
 
 ## R9. 报表
 
-- **封面和标题栏的字段（A105、A106）：** 报表页显示的是项目属性（10011 描述、10015 公司、10020 创建者等）和模板自定义属性（`ESS.Project.*`），表格里只有占位符。用 `eplan_project_update` 写，再 `eplan_report_update` 刷新。
+- **封面和标题栏的字段（A105、A106）：** 报表页显示的是项目属性（10011 描述、10015 公司、10020 创建者等）和模板自定义属性（识别名如 `ESS.Project.*`，见 `eplan_project_get` 详细结果的 `identifyingName`），表格里只有占位符。用 `eplan_project_update` 写，再 `eplan_report_update` 刷新。
 - **报表模板、报表块、表格的关系：**
   - **报表类型** 47 种，预定义不能新建，分功能相关、总览、图形三类。— `H:formgeneratorgui_k_auswertungstypen`
   - **表格** 指派给报表类型，内含占位符，运行时填项目数据。— `H:formgeneratorgui_k_auswertungsseiten`。模板可指定自己的表格，优先于报表块的设置。— `H:formgeneratorgui_d_vorlagen`

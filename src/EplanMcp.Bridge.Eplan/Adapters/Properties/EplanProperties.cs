@@ -78,11 +78,13 @@ internal static class EplanProperties
         string key = id.AsString;
         int? number = int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out int parsed) ? parsed : null;
         string name = string.IsNullOrEmpty(definition.Name) ? key : definition.Name;
+        // The display name hides the identifying name a write needs (eplan_project_update name), so both are kept.
+        string? identifying = number is null ? key : null;
         if (!definition.IsIndexed)
         {
             if (EplanText.ReadWithLanguage(value, language) is ({ } text, var textLanguage))
             {
-                entries.Add(new PropertyEntry { Id = number, Name = name, Value = text, Language = textLanguage });
+                entries.Add(new PropertyEntry { Id = number, Name = name, IdentifyingName = identifying, Value = text, Language = textLanguage });
             }
 
             return;
@@ -93,7 +95,7 @@ internal static class EplanProperties
             using PropertyValue item = value[index];
             if (EplanText.ReadWithLanguage(item, language) is ({ } text, var textLanguage))
             {
-                entries.Add(new PropertyEntry { Id = number, Index = index, Name = name, Value = text, Language = textLanguage });
+                entries.Add(new PropertyEntry { Id = number, Index = index, Name = name, IdentifyingName = identifying, Value = text, Language = textLanguage });
             }
         }
     }

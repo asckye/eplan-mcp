@@ -22,8 +22,16 @@ public sealed class ProjectGetOperation(IProjectCatalog catalog, IProjectReader 
             Connections = content.Connections,
             PartReferences = content.PartReferences,
             PagesByType = CountByType(content.PageTypes),
-            Properties = args.IncludeProperties ? content.Properties ?? [] : null,
+            Properties = args.IncludeProperties ? Labelled(content.Properties ?? []) : null,
         };
+    }
+
+    /// <summary>Adds what a coded project property means (10310 = 5 is 230 V), from <see cref="ProjectWritableProperties.Coded"/>.</summary>
+    internal static List<PropertyEntry> Labelled(List<PropertyEntry> properties)
+    {
+        foreach (PropertyEntry entry in properties)
+        { entry.Label ??= ProjectWritableProperties.Label(entry.Id, entry.Value); }
+        return properties;
     }
 
     /// <summary>Most frequent first; equal counts by name, so the order does not depend on the page order.</summary>
