@@ -188,6 +188,7 @@ internal static class McpServerSetup
             .WithTools<ExportTools>(HostJson.Options)
             .WithTools<ImageExportTools>(HostJson.Options)
             .WithTools<ProjectExportTools>(HostJson.Options)
+            .WithTools<PlcExportTools>(HostJson.Options)
             .WithTools<ImportTools>(HostJson.Options)
             .WithTools<PdfCommentsImportTools>(HostJson.Options)
             .WithTools<ProjectCreateTools>(HostJson.Options)

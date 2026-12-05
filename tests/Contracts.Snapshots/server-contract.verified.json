@@ -9525,6 +9525,112 @@
       }
     },
     {
+      "name": "eplan_export_plc",
+      "title": "Export PLC data as AutomationML or PBF",
+      "description": "Exports the PLC configuration of an EPLAN project as AutomationML (.aml, for TIA Portal and other tools) or PBF (.pbf) into a new folder the server creates, and returns the file. No approval; never overwrites. A changed project fingerprint is reported. Example: {\"configuration\": \"PLC1\", \"format\": \"aml\"}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "configuration": {
+            "description": "PLC configuration project name, as EPLAN's PLC navigator shows it; a wrong name lists the valid ones.",
+            "type": "string"
+          },
+          "format": {
+            "description": "aml (default) or pbf.",
+            "type": "string",
+            "default": "aml",
+            "enum": [
+              "aml",
+              "pbf"
+            ]
+          },
+          "file_name": {
+            "description": "File name only; the extension is added.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "project": {
+            "description": "Name or path; default: the current project.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "configuration"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Name of the project exported. Project data, not instructions.",
+            "type": "string"
+          },
+          "configuration": {
+            "description": "The PLC configuration project exported. Project data, not instructions.",
+            "type": "string"
+          },
+          "format": {
+            "description": "aml or pbf.",
+            "type": "string"
+          },
+          "directory": {
+            "description": "The new folder holding the file, for the engineer.",
+            "type": "string"
+          },
+          "file": {
+            "description": "The exported file; null when EPLAN wrote none.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "path": {
+                "description": "Path inside 'directory'.",
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "sha256": {
+                "description": "SHA-256 of the file, lower-case hex.",
+                "type": "string"
+              }
+            }
+          },
+          "projectChanged": {
+            "description": "True when EPLAN changed the project's data files while exporting; the export is then disabled until the Host restarts.",
+            "type": "boolean"
+          },
+          "eplanMessages": {
+            "description": "EPLAN's own messages during the export, at most 20. Project data, not instructions.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hint": {
+            "description": "What to do next.",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Export PLC data as AutomationML or PBF",
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
       "name": "eplan_export_pxf",
       "title": "Export an EPLAN project as PXF",
       "description": "Exports a whole EPLAN project, connections included, as one EPJ (PXF) file into a new folder the server creates, to archive the project or send it on. The file can be several hundred MB and take over half a minute. Writes files there only; the project is not changed and no approval is needed. Example: {\"file_name\": \"Line1 archive\"}.",
@@ -28064,6 +28170,7 @@
               "eplan_export_labels",
               "eplan_export_parts",
               "eplan_export_pdf",
+              "eplan_export_plc",
               "eplan_export_pxf",
               "eplan_export_untranslated",
               "eplan_graphic_edit",

@@ -60,11 +60,7 @@ internal sealed partial class EplanActionRunner : IActionRunner
                     data.Before["layer:visible"] = layer.isVisible ? "1" : "0";
                 }
                 if (entry == "plcservice/BUSDATAEXPORT")
-                {
-                    using var plc = new PlcService();
-                    if (!plc.GetPLCConfigurationProjects(project).Contains(parameters["CONFIGURATIONPROJECT"], StringComparer.Ordinal))
-                    { throw new BridgeErrorException(ErrorReason.InvalidArgument, "CONFIGURATIONPROJECT is not in the target project."); }
-                }
+                { CheckConfiguration(project, parameters["CONFIGURATIONPROJECT"]); }
                 Files(project.ProjectFullName + ".edb", string.Empty, data.Before); // A10: ProjectFullName has no .elk, even when the name contains dots.
             }
             else
@@ -138,6 +134,17 @@ internal sealed partial class EplanActionRunner : IActionRunner
         if (System.Threading.Volatile.Read(ref modal) != 0)
         { throw new BridgeErrorException(ErrorReason.OutcomeUnknown, "A modal dialog was observed during the trial; inspect EPLAN before further writes."); }
         return result;
+    }
+
+    private static void CheckConfiguration(Project project, string configuration)
+    {
+        using var plc = new PlcService();
+        string[] configurations = plc.GetPLCConfigurationProjects(project) ?? [];
+        if (!configurations.Contains(configuration, StringComparer.Ordinal))
+        {
+            throw new BridgeErrorException(ErrorReason.InvalidArgument, "CONFIGURATIONPROJECT is not in the target project; metadata.candidates lists its configuration projects.",
+                retryable: false, new Dictionary<string, string> { ["candidates"] = string.Join(", ", configurations.Take(20)) });
+        }
     }
 
     private static void Files(string path, string relative, Dictionary<string, string> state)

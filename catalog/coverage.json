@@ -1570,6 +1570,24 @@
       ]
     },
     {
+      "name": "eplan_export_plc",
+      "safety": "write",
+      "operations": [
+        "action.plan",
+        "action.run"
+      ],
+      "apiIds": 112,
+      "operationGroups": 60,
+      "dataDictionary": 2,
+      "dependencies": 45,
+      "actions": 0,
+      "spec": "docs/tools/eplan_export_plc.md",
+      "small": 1,
+      "medium": 0,
+      "large": 0,
+      "apiNotes": []
+    },
+    {
       "name": "eplan_export_pxf",
       "safety": "write",
       "operations": [
@@ -4283,6 +4301,7 @@
         "eplan_device_get",
         "eplan_device_place",
         "eplan_device_update",
+        "eplan_export_plc",
         "eplan_language_remove",
         "eplan_macro_store",
         "eplan_object_find",
@@ -4805,6 +4824,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_object_find",
         "eplan_object_get"
       ]
@@ -4968,6 +4988,7 @@
         "eplan_action_try",
         "eplan_cable_generate",
         "eplan_connection_create",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -4992,6 +5013,7 @@
         "eplan_action_try",
         "eplan_cable_generate",
         "eplan_connection_create",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5081,6 +5103,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_cable_generate",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5097,6 +5120,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_cable_generate",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5113,6 +5137,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_cable_generate",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5129,6 +5154,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_cable_generate",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5145,6 +5171,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_cable_generate",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments",
         "eplan_import_plc",
@@ -5550,6 +5577,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_import_dxf",
@@ -5955,6 +5983,7 @@
         "eplan_api_try",
         "eplan_connection_create",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_macro_get",
@@ -6202,7 +6231,8 @@
         "eplan_api_try",
         "eplan_export_dxf",
         "eplan_export_image",
-        "eplan_export_pdf"
+        "eplan_export_pdf",
+        "eplan_export_plc"
       ],
       "route": "dedicated"
     },
@@ -6274,7 +6304,8 @@
         "eplan_action_try",
         "eplan_api_try",
         "eplan_export_dxf",
-        "eplan_export_pdf"
+        "eplan_export_pdf",
+        "eplan_export_plc"
       ],
       "route": "dedicated"
     },
@@ -6360,6 +6391,7 @@
         "eplan_export_image",
         "eplan_export_labels",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_terminal_renumber"
       ],
       "route": "dedicated"
@@ -9419,6 +9451,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_pdf_comments"
       ],
@@ -9438,6 +9471,7 @@
         "eplan_cabinet_list",
         "eplan_connection_create",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_import_plc",
         "eplan_object_find",
@@ -9527,6 +9561,7 @@
         "eplan_connection_number",
         "eplan_context_get",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_macro_insert",
@@ -9587,6 +9622,7 @@
         "eplan_device_renumber",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_list",
@@ -9761,6 +9797,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_import_plc",
         "eplan_object_find",
         "eplan_object_get",
@@ -9813,6 +9850,7 @@
         "eplan_export_dxf",
         "eplan_export_image",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_list",
@@ -10162,6 +10200,7 @@
         "eplan_action_try",
         "eplan_api_try",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_object_find",
         "eplan_object_get",
         "eplan_property_get",
@@ -14289,6 +14328,7 @@
         "eplan_action_try",
         "eplan_api_try",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_object_find",
         "eplan_object_get",
         "eplan_placement_edit",
@@ -15391,6 +15431,7 @@
         "eplan_device_get",
         "eplan_device_place",
         "eplan_device_update",
+        "eplan_export_plc",
         "eplan_language_remove",
         "eplan_macro_store",
         "eplan_object_find",
@@ -16049,6 +16090,7 @@
         "eplan_cable_renumber",
         "eplan_device_list",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_plc_get",
         "eplan_plc_readdress",
         "eplan_workflow_plan"
@@ -17324,9 +17366,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.ParagraphSpacing",
@@ -17416,9 +17459,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.isPrinted",
@@ -17438,9 +17482,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.isVisible",
@@ -17450,9 +17495,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayerTable.AddLayer",
@@ -17505,6 +17551,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_connection_create",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_placement_create",
         "eplan_placement_edit",
@@ -24848,6 +24895,7 @@
         "eplan_api_try",
         "eplan_connection_create",
         "eplan_device_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_macro_insert",
@@ -26383,6 +26431,7 @@
         "eplan_api_try",
         "eplan_cable_renumber",
         "eplan_device_get",
+        "eplan_export_plc",
         "eplan_import_list",
         "eplan_part_list",
         "eplan_part_sync"
@@ -26742,6 +26791,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -26825,6 +26875,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_connection_create",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_placement_create",
         "eplan_placement_edit",
@@ -26999,6 +27050,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -27140,6 +27192,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -27346,9 +27399,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Project.UserDefinedPropertyDefinitions",
@@ -27469,6 +27523,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -27607,6 +27662,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -28229,6 +28285,7 @@
         "eplan_device_get",
         "eplan_device_place",
         "eplan_device_update",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_pdf_comments",
@@ -28498,6 +28555,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_pdf_comments",
@@ -29387,6 +29445,7 @@
         "eplan_export_dxf",
         "eplan_export_image",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_list",
@@ -29469,6 +29528,7 @@
         "eplan_device_renumber",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_graphic_edit",
         "eplan_import_dxf",
         "eplan_import_list",
@@ -30395,6 +30455,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_object_find",
         "eplan_object_get",
         "eplan_placement_edit",
@@ -33494,9 +33555,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.HEServices.PlcService.ImportData",
@@ -34122,6 +34184,7 @@
         "eplan_export_labels",
         "eplan_export_parts",
         "eplan_export_pdf",
+        "eplan_export_plc",
         "eplan_export_pxf",
         "eplan_export_untranslated",
         "eplan_graphic_edit",
@@ -34647,6 +34710,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_part_import",
         "eplan_part_sync",
         "eplan_translation_add",
@@ -34751,6 +34815,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_export_plc",
         "eplan_part_import",
         "eplan_part_sync",
         "eplan_translation_add",
@@ -34811,9 +34876,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDAccessoryList.RemoveAccessoryListPosition",
@@ -34893,9 +34959,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDAccessoryPlacement.RemoveAccessoryPlacementPosition",
@@ -35075,9 +35142,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDAddress.Type",
@@ -35577,9 +35645,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDConnectionPointInfo.RemoveConnectionPointPosition",
@@ -35889,9 +35958,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDConstruction.RemoveDrillingPosition",
@@ -36719,6 +36789,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_layout_place",
         "eplan_macro_insert",
         "eplan_part_build",
@@ -37506,9 +37577,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDPartsDatabase.AccessoryPlacements",
@@ -37518,9 +37590,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDPartsDatabase.AddAccessoryList",
@@ -37595,6 +37668,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_layout_place",
         "eplan_macro_insert",
         "eplan_part_build",
@@ -37618,9 +37692,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDPartsDatabase.Constructions",
@@ -37630,9 +37705,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDPartsDatabase.Currency_1",
@@ -37890,9 +37966,10 @@
       "tools": [
         "eplan_action_run",
         "eplan_action_try",
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_export_plc"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.MasterData.MDPartsDatabase.Name",
@@ -37917,6 +37994,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_layout_place",
         "eplan_macro_insert",
         "eplan_part_build",
@@ -38158,6 +38236,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_layout_place",
         "eplan_macro_insert",
         "eplan_part_build",
@@ -38196,6 +38275,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_enclosure_place",
+        "eplan_export_plc",
         "eplan_layout_place",
         "eplan_part_build",
         "eplan_part_export",
@@ -73018,16 +73098,16 @@
   },
   "routes": {
     "api_try_only": {
-      "count": 2064,
-      "live_verified": 907
+      "count": 2048,
+      "live_verified": 891
     },
     "declined": {
       "count": 738,
       "live_verified": 0
     },
     "dedicated": {
-      "count": 632,
-      "live_verified": 425
+      "count": 648,
+      "live_verified": 441
     },
     "generic_read": {
       "count": 115,
@@ -73074,16 +73154,16 @@
       "denominator": 5983,
       "routes": {
         "api_try_only": {
-          "count": 2326,
-          "live_verified": 914
+          "count": 2310,
+          "live_verified": 898
         },
         "declined": {
           "count": 814,
           "live_verified": 0
         },
         "dedicated": {
-          "count": 844,
-          "live_verified": 505
+          "count": 860,
+          "live_verified": 521
         },
         "generic_read": {
           "count": 287,
@@ -73107,16 +73187,16 @@
       "denominator": 3109,
       "routes": {
         "api_try_only": {
-          "count": 973,
-          "live_verified": 85
+          "count": 972,
+          "live_verified": 84
         },
         "declined": {
           "count": 556,
           "live_verified": 0
         },
         "dedicated": {
-          "count": 408,
-          "live_verified": 175
+          "count": 409,
+          "live_verified": 176
         },
         "generic_read": {
           "count": 32,
@@ -73140,16 +73220,16 @@
       "denominator": 2636,
       "routes": {
         "api_try_only": {
-          "count": 1353,
-          "live_verified": 829
+          "count": 1338,
+          "live_verified": 814
         },
         "declined": {
           "count": 258,
           "live_verified": 0
         },
         "dedicated": {
-          "count": 436,
-          "live_verified": 330
+          "count": 451,
+          "live_verified": 345
         },
         "generic_read": {
           "count": 255,

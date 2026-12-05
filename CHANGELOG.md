@@ -8,6 +8,7 @@
 ### 新增
 
 - 新只读工具 `eplan_circuit_trace`（只在 `full` 档位）：从设备、端子或 PLC 通道出发，沿导线、电缆芯线、端子和同名中断点跨页追踪电路，返回节点树、边、经过的页和开放端点。`signal` 模式另跨辅助触点，`supply` 跨主极，按连接点名推断并标 `inferred`。新动作词 `trace`；语义见 ADR-0069。
+- 新导出工具 `eplan_export_plc`（只在 `full` 档位）：把 PLC 配置项目导出为 AutomationML（`.aml`，给 TIA Portal）或 PBF，写进服务器新建的导出目录，不覆盖文件、不需要审批。用的是 `eplan_action_run` 已验证的 `plcservice/BUSDATAEXPORT`，但不需要打开 `actionRun` 开关；配置项目名写错时错误列出全部候选（`eplan_action_run` 同样受益）。
 
 ## [1.2.0] - 2026-12-04
 

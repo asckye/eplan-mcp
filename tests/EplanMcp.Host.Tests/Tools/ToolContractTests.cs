@@ -422,7 +422,7 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
         "install list number open place plan readdress reassign remove rename renumber replace restart review route " +
         "run search select set start store sync trace translate try update";
     private const string ImportFormats = "dxf list pdf_comments plc pxf";
-    private const string ExportFormats = "dxf image labels parts pdf pxf untranslated";
+    private const string ExportFormats = "dxf image labels parts pdf plc pxf untranslated";
     private const string PublishedNounEndings =
         "eplan_plc_rack eplan_property_schema eplan_session_status eplan_tool_usage eplan_translation_keyword";
 

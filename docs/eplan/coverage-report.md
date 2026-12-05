@@ -2,7 +2,7 @@
 
 > **Bridge 扫描已过期**：`catalog/mapping/bridge-usage.json` 是 2026-11-26 按 Bridge 源码 1acd0bb9a 扫描的，之后 `src/EplanMcp.Bridge.Eplan`、`src/EplanMcp.Bridge.Core` 或 `OperationNames` 有了改动。下面与 Bridge 有关的数字可能已经不准；在装有 EPLAN 的机器上（EPLAN 不必运行）运行 `dotnet run --project eng/coverage -- scan`，再提交更新后的文件。
 
-**操作层 4014 组：专用工具 632，通用读取 115，仅通用入口 2064，仅状态覆盖 7，其他可调用 10，明确不做 738，到不了 448；实机验证 1332**
+**操作层 4014 组：专用工具 648，通用读取 115，仅通用入口 2048，仅状态覆盖 7，其他可调用 10，明确不做 738，到不了 448；实机验证 1332**
 
 > 由 `dotnet run --project eng/coverage -- generate` 从仓库中的文件生成，不要手工修改；CI 用 `check` 核对它与输入一致。机器可读的同一份数据在 `catalog/coverage.json`。说明见 [catalog/README.md](../../catalog/README.md)。
 > 输入：目录 `catalog/eplan-2026.0.3/`（SDK 部分已提交，action 部分已提交）；`catalog/mapping/bridge-usage.json`（2026-11-26 在 EPLAN 2026.0.3.25421 的程序集上扫描，Bridge 源码 1acd0bb9a）；`catalog/mapping/tools.json`；`catalog/mapping/overlay.yaml`；`catalog/mapping/api-totals.json`。
@@ -14,9 +14,9 @@
 
 | 路线 | 组数 | 占 4014 的比例 | 实机验证组数 |
 |---|---:|---:|---:|
-| 专用工具（dedicated） | 632 | 632 / 4014（15.7%） | 425 |
+| 专用工具（dedicated） | 648 | 648 / 4014（16.1%） | 441 |
 | 通用读取（generic_read） | 115 | 115 / 4014（2.9%） | 0 |
-| 仅通用入口（api_try_only） | 2064 | 2064 / 4014（51.4%） | 907 |
+| 仅通用入口（api_try_only） | 2048 | 2048 / 4014（51.0%） | 891 |
 | 仅状态覆盖（state_only） | 7 | 7 / 4014（0.2%） | 0 |
 | 其他可调用（other） | 10 | 10 / 4014（0.2%） | 0 |
 | 明确不做（declined） | 738 | 738 / 4014（18.4%） | 0 |
@@ -89,10 +89,10 @@ action 注册总数 2498；Actions 区段 2213、交互 268、程序集 action 4
 
 | 成员种类 | 全量分母 | 专用工具 | 通用读取 | 仅通用入口 | 仅状态覆盖 | 其他可调用 | 到不了 | 实机验证合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 方法 | 3109 | 408 / 175 | 32 / 0 | 973 / 85 | 7 / 0 | 14 / 0 | 556 / 0 | 1119 / 0 | 260 |
-| 普通属性 | 2636 | 436 / 330 | 255 / 0 | 1353 / 829 | 0 / 0 | 0 / 0 | 258 / 0 | 334 / 0 | 1159 |
+| 方法 | 3109 | 409 / 176 | 32 / 0 | 972 / 84 | 7 / 0 | 14 / 0 | 556 / 0 | 1119 / 0 | 260 |
+| 普通属性 | 2636 | 451 / 345 | 255 / 0 | 1338 / 814 | 0 / 0 | 0 / 0 | 258 / 0 | 334 / 0 | 1159 |
 | 其他成员 | 238 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 238 / 0 | 0 |
-| 合计 | 5983 | 844 / 505 | 287 / 0 | 2326 / 914 | 7 / 0 | 14 / 0 | 814 / 0 | 1691 / 0 | 1419 |
+| 合计 | 5983 | 860 / 521 | 287 / 0 | 2310 / 898 | 7 / 0 | 14 / 0 | 814 / 0 | 1691 / 0 | 1419 |
 
 Bridge 用到、目录中却没有的 ID（1 个）：`A:XEsUndoAction`。
 
@@ -149,7 +149,7 @@ Bridge 用到、目录中却没有的 ID（1 个）：`A:XEsUndoAction`。
 | action | 0 | 1 | 7 | 2 | 0 | 127 |
 
 ### 既有工具记录
-有实机记录（来源写明工具名、结果为 pass 或 pass_with_findings）的工具：30 / 134（22.4%），共 38 条记录。版本和变体按来源原样填写，来源没写的标"未注明"。
+有实机记录（来源写明工具名、结果为 pass 或 pass_with_findings）的工具：30 / 135（22.2%），共 38 条记录。版本和变体按来源原样填写，来源没写的标"未注明"。
 
 | 工具 | 日期 | EPLAN | 变体 | 结果 | 来源 | 说明 |
 |---|---|---|---|---|---|---|
@@ -244,6 +244,7 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_export_labels | write | export.labels.plan<br>export.labels.run | 37 | 16 | 0 | 20 | 1 | 1/2/1 | A24 A25 B9 | — |
 | eplan_export_parts | write | export.parts.plan<br>export.parts.run | 25 | 8 | 0 | 16 | 1 | 1/2/2 | A25 | — |
 | eplan_export_pdf | write | export.pdf.plan<br>export.pdf.run | 48 | 20 | 0 | 26 | 2 | 1/1/1 | A16 | — |
+| eplan_export_plc | write | action.plan<br>action.run | 112 | 60 | 2 | 45 | 0 | 1/0/0 | — | — |
 | eplan_export_pxf | write | export.pxf.plan<br>export.pxf.run | 23 | 8 | 0 | 14 | 1 | 1/2/2 | A25 | — |
 | eplan_export_untranslated | write | export.untranslated.plan<br>export.untranslated.run | 26 | 9 | 0 | 16 | 1 | 1/2/1 | A25 B9 | — |
 | eplan_graphic_edit | write | graphic.edit.execute<br>graphic.edit.plan | 349 | 212 | 3 | 125 | 0 | 1/1/1 | A99 | — |

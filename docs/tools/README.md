@@ -42,6 +42,7 @@
 | `eplan_export_labels` | full | 写入 | [eplan_export_labels.md](eplan_export_labels.md) |
 | `eplan_export_parts` | full | 写入 | [eplan_export_parts.md](eplan_export_parts.md) |
 | `eplan_export_pdf` | full | 写入 | [eplan_export_pdf.md](eplan_export_pdf.md) |
+| `eplan_export_plc` | full | 写入 | [eplan_export_plc.md](eplan_export_plc.md) |
 | `eplan_export_pxf` | full | 写入 | [eplan_export_pxf.md](eplan_export_pxf.md) |
 | `eplan_export_untranslated` | full | 写入 | [eplan_export_untranslated.md](eplan_export_untranslated.md) |
 | `eplan_graphic_edit` | full | 写入 | [eplan_graphic_edit.md](eplan_graphic_edit.md) |
@@ -257,7 +258,7 @@
 | `parts` | 项目部件清单 | `eplan_export_parts` |
 | `pdf` | 项目或页面 PDF | `eplan_export_pdf` |
 | `pdf_comments` | PDF 便笺批注 | `eplan_import_pdf_comments` |
-| `plc` | PLC 总线交换数据 | `eplan_import_plc` |
+| `plc` | PLC 总线交换数据（AML、PBF） | `eplan_export_plc`、`eplan_import_plc` |
 | `pxf` | 项目交换文件（EPJ/PXF） | `eplan_export_pxf`、`eplan_import_pxf` |
 | `untranslated` | 未翻译文本 | `eplan_export_untranslated` |
 

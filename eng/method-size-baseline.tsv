@@ -25,7 +25,7 @@ EplanMcp.Host/BindingService.WriteAsync(8)	138
 EplanMcp.Host/ContextBuilder.ReadAsync(8)	198
 EplanMcp.Host/DeviceWriteTools.DevicePlaceAsync(37)	195
 EplanMcp.Host/MacroWriteTools.MacroInsertAsync(20)	117
-EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	194
+EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	195
 EplanMcp.Host/ObjectReadTools.ReadAsync(5)	123
 EplanMcp.Host/PageTools.PageGetAsync(9)	104
 EplanMcp.Host/PlacementCreatePlanning.Validate(2)	111
