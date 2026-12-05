@@ -101,23 +101,39 @@ public sealed partial class PageReviewRulesTests
     }
 
     [Theory]
-    [InlineData("Coil", 100, "Coil", 104, true)]    // one grid step: a missed row
-    [InlineData("Coil", 100, "Coil", 108, false)]   // two rows on purpose
-    [InlineData("Coil", 100, "Coil", 100, false)]
-    [InlineData("Coil", 100, "Contact", 104, false)]
-    public void DevicesOfOneKindOneGridApart_AreANote(string firstKind, double firstY, string secondKind, double secondY, bool reported)
+    [InlineData("Coil", 104, 60, true)]        // one grid step off a row of two: a missed row
+    [InlineData("Coil", 96, 60, true)]         // below the row as well
+    [InlineData("Coil", 108, 60, false)]       // two rows on purpose
+    [InlineData("Coil", 100, 60, false)]       // in the row
+    [InlineData("Coil", 104, 400, false)]      // far beside the row: another circuit
+    [InlineData("Terminal", 104, 60, false)]   // connection objects stand in columns one step apart on official pages
+    public void LoneDeviceOneGridStepOffARow_IsANote(string kind, double loneY, double loneX, bool reported)
     {
         _actual["devices"] = new JArray(
-            new JObject { ["category"] = firstKind, ["position"] = new JArray(40, firstY), ["locator"] = Locator(1) },
-            new JObject { ["category"] = secondKind, ["position"] = new JArray(80, secondY), ["locator"] = Locator(2) });
+            new JObject { ["category"] = kind, ["position"] = new JArray(40, 100), ["locator"] = Locator(1) },
+            new JObject { ["category"] = kind, ["position"] = new JArray(80, 100), ["locator"] = Locator(2) },
+            new JObject { ["category"] = kind, ["position"] = new JArray(loneX, loneY), ["locator"] = Locator(3) });
         JToken[] notes = [.. Review("layout_aesthetics").Where(i => (string?)i["code"] == "row_alignment")];
         Assert.Equal(reported ? 1 : 0, notes.Length);
         if (reported)
-        { Assert.Equal(2, notes[0]["objects"]!.Count()); }
+        {
+            Assert.Equal(3, notes[0]["objects"]!.Count());
+            Assert.Equal(3, (long)notes[0]["objects"]![0]!["oid"]!);
+        }
+    }
+
+    [Fact]
+    public void TwoSingleDevicesOneGridApart_AreLeftAlone()
+    {
+        _actual["devices"] = new JArray(
+            new JObject { ["category"] = "NoContact", ["position"] = new JArray(40, 100), ["locator"] = Locator(1) },
+            new JObject { ["category"] = "NoContact", ["position"] = new JArray(80, 104), ["locator"] = Locator(2) });
+        Assert.DoesNotContain(Review("layout_aesthetics"), i => (string?)i["code"] == "row_alignment");
     }
 
     [Theory]
-    [InlineData(0.5, true)]
+    [InlineData(0.05, true)]
+    [InlineData(0.5, false)]   // official texts sit 0.14 mm from symbols (A174)
     [InlineData(2, false)]
     [InlineData(0, false)]    // touching: the overlaps check's
     [InlineData(-1, false)]   // overlapping: the overlaps check's
@@ -146,6 +162,6 @@ public sealed partial class PageReviewRulesTests
         Assert.Equal((10.0, 30.0), ((double)layout["contentWidthPercent"]!, (double)layout["centroidOffsetPercent"]!));
         Assert.Equal(("request", "default"), ((string?)layout["sources"]!["contentWidthPercent"], (string?)layout["sources"]!["centroidOffsetPercent"]));
         Assert.Equal("review.layout.text_clearance_mm is outside the accepted numeric range.", (string?)result["layoutWarnings"]!["textClearanceMm"]);
-        Assert.Equal(1.0, (double)layout["textClearanceMm"]!);
+        Assert.Equal(0.1, (double)layout["textClearanceMm"]!);
     }
 }

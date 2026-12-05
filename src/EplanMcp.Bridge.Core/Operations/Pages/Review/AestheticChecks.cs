@@ -5,17 +5,18 @@ using Newtonsoft.Json.Linq;
 namespace EplanMcp.Bridge.Core.Operations;
 
 /// <summary>
-/// Thresholds of the layout aesthetics notes (capability batch 2); a rule pack sets them with the review.layout keys,
+/// Thresholds of the layout aesthetics notes (capability batch 2), calibrated on 170 official EES schematic pages
+/// (api-notes A174: 25 % width, 30 % offset, 0.1 mm; official text gaps cluster at 0.14 mm); a rule pack sets them with the review.layout keys,
 /// otherwise the defaults apply. They only steer info notes, never errors or warnings.
 /// </summary>
 public sealed class ReviewAesthetics
 {
     /// <summary>Content narrower than this share of the drawing area's width counts as narrow.</summary>
-    public double ContentWidthPercent { get; set; } = 35;
+    public double ContentWidthPercent { get; set; } = 25;
     /// <summary>Narrow content whose centre lies further than this share of the width from the area's centre is lopsided.</summary>
     public double CentroidOffsetPercent { get; set; } = 30;
     /// <summary>A free text closer than this to a symbol, without touching it, is crowded.</summary>
-    public double TextClearanceMm { get; set; } = 1;
+    public double TextClearanceMm { get; set; } = 0.1;
 }
 
 /// <summary>
@@ -54,6 +55,14 @@ internal static class AestheticChecks
             "eplan_page_get", new() { ["project"] = c.Scene.Project.Name, ["page"] = c.Scene.Page.Page, ["include_drawings"] = true });
     }
 
+    // Connection objects stand in columns one grid step apart on official pages (terminal strips, PLC points, connection
+    // definition points, busbar texts): 45 of 170 official pages were noted before they were left out (api-notes A174).
+    private static readonly HashSet<string> _connectionKinds = new(StringComparer.Ordinal)
+    {
+        "Terminal", "PLCTerminal", "Undefined", "BusBarDefText", "Busbar", "DeviceEndTerminal", "TerminalDefText", "OpenConnectionEnd",
+        "Cable", "Shielding", "ElectroDistributor", "PLCBox", "Blackbox", "ProcessVesselTerminal",
+    };
+
     private static void RowAlignment(ReviewContext c)
     {
         double grid = c.Scene.Page.GridSize;
@@ -61,17 +70,39 @@ internal static class AestheticChecks
         { return; }
         foreach (IGrouping<string?, JToken> kind in devices.Where(d => d["position"] is JArray { Count: 2 } && d["locator"] is JObject).GroupBy(d => (string?)d["category"], StringComparer.Ordinal))
         {
-            if (kind.Key is null)
+            if (kind.Key is null || _connectionKinds.Contains(kind.Key))
             { continue; }
-            double[] rows = [.. kind.Select(d => (double)d["position"]![1]!).Distinct().OrderBy(y => y)];
-            // Rows exactly one grid step apart: a row that was meant to be one and was missed by a snap.
-            double[] missed = [.. rows.Zip(rows.Skip(1), (a, b) => (a, b)).Where(r => Math.Abs(r.b - r.a - grid) < 1e-6).SelectMany(r => new[] { r.a, r.b }).Distinct()];
-            if (missed.Length == 0)
+            foreach (JToken[] note in MissedRows([.. kind], grid))
+            {
+                double x = Position(note[0])[0], y = Position(note[0])[1], row = Position(note[1])[1];
+                c.Add("row_alignment", "info", [x, y], [.. note.Take(20).Select(d => d["locator"]!.ToObject<DrawingLocator>()!)],
+                    FormattableString.Invariant($"A {kind.Key} device at y {y} sits one grid step from a row of {note.Length - 1} at y {row}; put it in that row (up to 20 listed)."),
+                    "eplan_placement_update", new() { ["locator"] = note[0]["locator"]!.DeepClone() });
+            }
+        }
+    }
+
+    private static double[] Position(JToken device) => device["position"]!.ToObject<double[]>()!;
+
+    /// <summary>
+    /// A lone device one grid step above or below a row of at least two of its kind, within that row's width: a row that
+    /// was meant to be one and was missed by a snap. Two single devices one step apart are left alone; official pages do that.
+    /// Each result is the lone device followed by the row.
+    /// </summary>
+    private static IEnumerable<JToken[]> MissedRows(JToken[] kind, double grid)
+    {
+        IGrouping<double, JToken>[] rows = [.. kind.GroupBy(d => Position(d)[1]).OrderBy(r => r.Key)];
+        for (int i = 0; i + 1 < rows.Length; i++)
+        {
+            if (Math.Abs(rows[i + 1].Key - rows[i].Key - grid) >= 1e-6)
             { continue; }
-            JToken[] members = [.. kind.Where(d => missed.Any(y => Math.Abs((double)d["position"]![1]! - y) < 1e-6))];
-            c.Add("row_alignment", "info", members[0]["position"]!.ToObject<double[]>()!, [.. members.Take(20).Select(d => d["locator"]!.ToObject<DrawingLocator>()!)],
-                FormattableString.Invariant($"{members.Length} {kind.Key} devices sit in rows one grid step apart (y {string.Join(", ", missed)}); put devices of one kind in one row (up to 20 listed)."),
-                "eplan_placement_update", new() { ["locator"] = members[0]["locator"]!.DeepClone() });
+            (IGrouping<double, JToken> lone, IGrouping<double, JToken> row) = rows[i].Count() == 1 ? (rows[i], rows[i + 1]) : (rows[i + 1], rows[i]);
+            if (lone.Count() != 1 || row.Count() < 2)
+            { continue; }
+            double x = Position(lone.First())[0];
+            double[] xs = [.. row.Select(d => Position(d)[0])];
+            if (x >= xs.Min() - 4 * grid && x <= xs.Max() + 4 * grid)
+            { yield return [lone.First(), .. row]; }
         }
     }
 

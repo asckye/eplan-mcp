@@ -22,3 +22,10 @@ Only facts measured on EPLAN 2026 and recorded in the repository are listed; eve
 | S7-1200 G2 | Overview variant 0; rack picture CPU 1214C multi-line variant 8, SM 1221 / SM 1222 variant 3; address with `sorting: "channel"`; give `plc_plug_designation` X10/X11 | §6, A133 |
 | G120C | Multi-line variant 0 is the power part, variant 1 the control terminals; STO on DI4 terminal 16 and DI5 terminal 17, DI COM2 terminal 34 to 0 V | §3, A133 |
 | Coil technical text | About 55 mm wide on the left of the coil: keep one free column to its left, never two coils in neighbouring columns | §7 |
+| Terminal `X2_2` | Official pages use variant 0 and variant 2 about equally (IEC 291 / 278 placements); pick by the wire direction, not by habit | A173 |
+| PLC point `PLC_CBOX_PLUG` | Official pages use variant 2 (118) more than variant 0 (96); `PLC_CBOX_LEFT` (left-hand outlet) uses variants 0 and 6 | A173 |
+| Overload relay `FA1` | Main function pins `1`, `2` | A173 |
+| LED signal lamp `HLED` | Pins `X1`, `X2` | A173 |
+| Rotary switch `SSROL` | Pins `13`, `14` | A173 |
+| Brake `YB` variant 4 | Pins `x1`, `x2`, plus a PE device end terminal | A173 |
+| Changeover contact `W2` | Official pages use variants 0, 2 and 6 | A173 |

@@ -37,9 +37,9 @@
 | `review.layout.parallel_spacing_mm` | 0 ≤ 数值 ≤ 100 | 不同网络平行段的间距小于此值时，R6 报告 `net_overlap` 警告。默认随页面网格。 |
 | `review.layout.minimum_text_height_mm` | 0 < 数值 ≤ 100 | R8 按打印比例检查已读到的文字高度，过小则报告 `text_format`。默认 0.5 mm。 |
 | `review.layout.margin_mm` | 0 ≤ 数值 ≤ 100 | 图框未提供绘图区时，符号重叠的修复建议使用页面尺寸扣除四边边距后的区域。默认 10 mm。`off_area` 此时仍按页面边缘判断。 |
-| `review.layout.content_width_percent` | 0 ≤ 数值 ≤ 100（百分比） | `content_balance`：内容宽度占绘图区宽度的百分比低于此值才算窄。默认 35。 |
+| `review.layout.content_width_percent` | 0 ≤ 数值 ≤ 100（百分比） | `content_balance`：内容宽度占绘图区宽度的百分比低于此值才算窄。默认 25（A174：官方 170 张原理图页校准）。 |
 | `review.layout.centroid_offset_percent` | 0 ≤ 数值 ≤ 100（百分比） | `content_balance`：窄内容的中心偏离绘图区中心超过宽度的此百分比才提示。默认 30。 |
-| `review.layout.text_clearance_mm` | 0 ≤ 数值 ≤ 100 | `text_crowding`：自由文字与符号外框的间隙小于此值（且不相碰）时提示；0 关闭。默认 1 mm。 |
+| `review.layout.text_clearance_mm` | 0 ≤ 数值 ≤ 100 | `text_crowding`：自由文字与符号外框的间隙小于此值（且不相碰）时提示；0 关闭。默认 0.1 mm（A174：官方页文字与符号的间隙集中在 0.14 mm）。 |
 
 结果的 `layout` 返回 `parallelSpacingMm`（`null` 表示随页面网格）、`minimumTextHeightMm`、`marginMm`，以及 `contentWidthPercent`、`centroidOffsetPercent`、`textClearanceMm`（这三项只来自插件或默认值，`config.json` 没有对应项）。`layout.sources` 用同名字段逐项记录 `plugin:<插件 ID>`、`config` 或 `default`。插件值类型错误、越界或边距耗尽页面时，该项回退到下一来源，`metadata.warnings` 给出插件与键名。
 
@@ -52,7 +52,7 @@
   - `nextCursor`、`total`、`truncated`
   - `rulePacks[]`（实际评估规则时）：`{id,version,status,standards,rules,passed,failed,unknown,notApplicable}`；计数只覆盖本页，后四项按对象评估结果计数。`metadata.plugins` 列出实际使用的 `ID@版本`，不可读数据在 `metadata.warnings` 中说明。
 - 文本摘要第一行：`<page>: <errors> errors, <warnings> warnings` 或 `<page>: clean`，随后列出最多 5 条最严重的问题
-- `layout_aesthetics` 只出 info，不影响 `clean`；模型视图页和 P&ID 页不查。官方 256 页回归集（`OfficialCorpusReviewTests`）以 info 级别统计它们的命中数，以后按统计决定是否升级。
+- `layout_aesthetics` 只出 info，不影响 `clean`；模型视图页和 P&ID 页不查。默认阈值和行规则按 170 张官方原理图页校准（A174），官方页上的提示率 3.5%；官方回归集（`OfficialCorpusReviewTests`）以 info 级别统计它们的命中数，以后按统计决定是否升级。
 - EPLAN 自己的检查（eplan.help 2026 检查消息）已覆盖电位未定义（P005001、P005010）、设备标识为空或没有编号（P017001、P017002）、标识重复（P017005），体检不重复，跑过 `eplan_check_run` 后以 `eplan_message` 读出；线号缺失和占位标识没有对应消息，由 `wire_number`、`placeholder_tag` 补上。
 - 问题代码与判定依据：
 
@@ -77,9 +77,9 @@
 | `placeholder_tag` | warning | 设备标识里还有 `?` 占位；`fix` 为 `eplan_device_update` |
 | `filler_text` | warning | 自由文字代替了没画的内容（2026-12-04 负责人"去 AI 味"）：含"详见""其余""省略""同上""以此类推""待定"或 `TBD`、`TODO`、`etc.`、`omitted` 等，或以省略号结尾；`4...20 mA` 这类范围不算。`fix` 为 `eplan_placement_delete`：画出那部分，确实没有缺漏时删掉文字。例外：整段文字只是未选型占位（"待定"、"待选型"、"TBD"、"TBD / 待定"，前面可带一个短标签如"电缆型号："），是 drawing-rules 第 3 节允许的写法，只出 info，`fix` 为 `eplan_part_search`，选定部件后替换；占位外面还有句子（"其余待定"）仍是 warning |
 | `orphan_interruption` | warning | 属于 `interruption_pairing` 检查：本页的中断点在全项目没有同名的另一端，EPLAN 不会经它连接（A65），电缆芯线也分不到连接；`fix` 为 `eplan_connection_create`：通常补画同名的对端中断点，或把本点改名与应配对的点一致；只有项目外的设备才按 drawing-rules 第 7 节画成黑盒（`eplan_device_place`）。不要求目标清单 |
-| `content_balance` | info | 属于 `layout_aesthetics`：页上命名符号和文字的总宽度不到绘图区宽度的 35%，且中心偏离绘图区中心超过宽度的 30%（全挤在一侧）；至少 3 个对象才判断 |
-| `row_alignment` | info | 属于 `layout_aesthetics`：同一功能类别的设备，插入点 Y 恰好相差一个栅格（本该同一行却错了一格）；每个类别一条，最多列 20 个定位器 |
-| `text_crowding` | info | 属于 `layout_aesthetics`：自由文字与符号外框之间有空隙但小于 1 mm；相碰或重叠归 `overlaps` |
+| `content_balance` | info | 属于 `layout_aesthetics`：页上命名符号和文字的总宽度不到绘图区宽度的 25%（默认），且中心偏离绘图区中心超过宽度的 30%（全挤在一侧）；至少 3 个对象才判断 |
+| `row_alignment` | info | 属于 `layout_aesthetics`：同一功能类别中，一个单独的设备离一行（至少两个同类设备）恰好一个栅格，且横向落在这一行的范围内（两端各放宽 4 个栅格），即本该在这一行却错了一格；每处一条，单独的设备排第一，最多列 20 个定位器。端子、PLC 连接点、连接定义点、母线文字、黑盒等连接类对象不查（官方页上它们按一个栅格竖排，A174） |
+| `text_crowding` | info | 属于 `layout_aesthetics`：自由文字与符号外框之间有空隙但小于阈值（默认 0.1 mm）；相碰或重叠归 `overlaps` |
 | `eplan_message` | 按消息级别 | 该页上已有的 EPLAN 检查消息（只读取，不运行检查） |
 | `expected_*` | error | 与目标清单的缺失、多余、不一致 |
 | `rule:<插件ID>/<规则名>` | mandatory 为 error，recommended 为 warning | 现有语法树解释器评估失败；附规则 `spec.source` 原样作为 `reference` |
