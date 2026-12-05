@@ -62,6 +62,38 @@ public sealed class GraphicEditExecutionTests
         Assert.Equal(0, fixture.Transactions);
     }
     [Fact]
+    public void UngroupOfALargeMacroGroupListsEveryEffectInSummaryForm()
+    {
+        // Macro tool gap 2026-12-05: Group 26/33981 (TP700 macro) always failed with "complete effects cannot be truncated".
+        var fixture = new Fixture("ungroup");
+        fixture.Data["objects"]![1]!["properties"]!["text"] = new string('x', 120000);
+        fixture.Data["objects"]![1]!["memberStates"] = new JArray(Enumerable.Range(0, 200).Select(i => new JObject { ["kind"] = "Line", ["relativeLocation"] = new JArray(i, i) }));
+        JObject preview = JObject.Parse((string)((JObject)new GraphicEditOperation(fixture, fixture, false).Execute(fixture.Input)!)["details"]!["preview"]!);
+        Assert.Contains("summary form", (string)preview["warning"]!, StringComparison.Ordinal);
+        JObject[] rows = [.. preview["predicted"]!.Cast<JObject>()];
+        Assert.Equal(["Group", "Line"], rows.Select(r => (string?)r["kind"]).OrderBy(k => k, StringComparer.Ordinal));
+        Assert.Equal(200, (int)rows.Single(r => (string?)r["kind"] == "Line")["blockMemberCount"]!);
+        Assert.All(rows, r => Assert.Null(r["properties"]));
+        JObject result = fixture.Execute();
+        Assert.Equal(ExecutionState.Committed, (string?)result["execution"]);
+        // After the commit predicted holds the read-back rows: the group is gone, its member remains, still summarized.
+        Assert.Equal("Line", (string?)Assert.Single(result["predicted"]!)["kind"]);
+        Assert.Null(result["predicted"]![0]!["properties"]);
+        Assert.Equal(JTokenType.Null, fixture.Data["objects"]!.Single(r => (int)r["locator"]!["oid"]! == 2)["group"]!.Type);
+    }
+    [Fact]
+    public void ConciseOverBudgetAsksForDetailedAndNeverTruncates()
+    {
+        var fixture = new Fixture("scale");
+        fixture.Input["response_format"] = "concise";
+        fixture.Data["objects"]![0]!["properties"]!["text"] = new string('x', 40000);
+        BridgeErrorException error = Assert.Throws<BridgeErrorException>(() => GraphicEditPlanner.Plan(fixture.Input, fixture.Data));
+        Assert.Contains("response_format detailed", error.Message, StringComparison.Ordinal);
+        Assert.Contains("never truncated", error.Message, StringComparison.Ordinal);
+        fixture.Input["response_format"] = "detailed";
+        Assert.NotNull(GraphicEditPlanner.Plan(fixture.Input, fixture.Data)["fingerprint"]);
+    }
+    [Fact]
     public void AlreadySnappedDoesNotCreateUndoStep()
     {
         var fixture = new Fixture("snap_to_grid");

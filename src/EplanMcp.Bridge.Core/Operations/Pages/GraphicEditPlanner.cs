@@ -108,10 +108,37 @@ public static class GraphicEditPlanner
             var changed = plan["predicted"]!.Select(LayoutRow).ToArray();
             Warn(plan, LayoutGuard.Summary(LayoutGuard.Enforce(model, changed, mode: LayoutGuard.Mode(input["layout_guard"]))));
         }
-        string output = plan.ToString(Formatting.None);
-        Require((output.Count(c => c <= 127) + 3) / 4 + output.Count(c => c > 127) < ((string?)input["response_format"] == "detailed" ? 19000 : 4500), "Use detailed or fewer objects; complete effects cannot be truncated.");
+        bool detailed = (string?)input["response_format"] == "detailed";
+        int budget = detailed ? 19000 : 4500, tokens = Tokens(plan);
+        // Macro tool gap 2026-12-05: ungrouping a macro picture (Group 26/33981, TP700) failed even with detailed, because the
+        // full rows of every member, block member states and property texts far exceed 19000 tokens. These operations change
+        // only the group or block structure, so each affected placement is listed in summary form instead: nothing is dropped.
+        if (tokens >= budget && op is "group" or "ungroup" or "explode_block")
+        {
+            plan["summarized"] = true;
+            Warn(plan, "The full rows of the " + plan["predicted"]!.Count() + " affected placements exceed the response budget; predicted lists each of them in summary form (locator, kind, location, bounds, group, member counts). This operation changes only group or block membership; positions do not change.");
+            tokens = Tokens(plan);
+        }
+        Require(tokens < budget, (detailed ? "" : "Use response_format detailed or fewer objects. ") + "The complete effect list needs about " + tokens.ToString(System.Globalization.CultureInfo.InvariantCulture) + " tokens, over the " + budget.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-token budget; effects are never truncated, so select fewer objects.");
         return plan;
     }
+    private static int Tokens(JObject plan)
+    {
+        string output = GraphicEditOperation.Public(plan).ToString(Formatting.None);
+        return (output.Count(c => c <= 127) + 3) / 4 + output.Count(c => c > 127);
+    }
+    /// <summary>One affected placement without its property rows and block member states, for summarized group effects.</summary>
+    internal static JObject Summary(JToken row) => new()
+    {
+        ["locator"] = row["locator"]?.DeepClone(),
+        ["kind"] = row["kind"]?.DeepClone(),
+        ["location"] = row["location"]?.DeepClone(),
+        ["bounds"] = row["bounds"]?.DeepClone(),
+        ["group"] = row["group"]?.DeepClone(),
+        ["memberCount"] = (row["members"] as JArray)?.Count,
+        ["blockMemberCount"] = (row["memberStates"] as JArray)?.Count,
+        ["propertyTextCount"] = (row["children"] as JArray)?.Count,
+    };
     internal static IEnumerable<JToken> Closure(JArray selected, JObject before, string op)
     {
         var ids = new HashSet<string>(selected.Select(r => Id(r["locator"]!)), StringComparer.Ordinal);

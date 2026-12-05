@@ -17,15 +17,36 @@ internal sealed class EplanPlacementMover : IPlacementMover
         MainThread.Assert();
         using var finder = new DMObjectsFinder(EplanProjects.ByPath(scene.Project.Path));
         Page page = EplanDeviceReader.FindPage(finder, scene.Page.Page)!;
-        var roots = moves.Where(m => m["parent"]!.Type == JTokenType.Null).Select(m =>
+        Placement Native(JToken m)
         {
             DrawingLocator locator = m["locator"]!.ToObject<DrawingLocator>()!;
             Placement root = EplanNativePreconditions.Valid(page.AllPlacements).ToArray().Single(p => p is not PropertyPlacement && p.ObjectIdentifier == locator.Oid && SnapshotCanonical.TypeOf(p.ToStringIdentifier()) == locator.Type);
             EplanNativePreconditions.Writable(root);
+            return root;
+        }
+        var roots = moves.Where(m => m["parent"]!.Type == JTokenType.Null && m["group"] is null).Select(m =>
+        {
+            Placement root = Native(m);
             if (root.Group is not null)
-            { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.CapabilityMissing, "Grouped placements cannot be moved.")); }
+            { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.CapabilityMissing, "Grouped placements move only with whole_group:true.")); }
             return (Root: root, Before: root.Location, After: new PointD((double)m["after"]![0]!, (double)m["after"]![1]!));
         }).ToArray();
+        // Macro move gap 2026-12-05: Group.Move moves the whole group and keeps the members' positions relative to it
+        // (official API, M:Eplan.EplApi.DataModel.Group.Move; A101). The planner gave every member the same offset.
+        var groups = moves.Where(m => m["parent"]!.Type == JTokenType.Null && m["group"] is not null)
+            .GroupBy(m => (string)m["group"]!, StringComparer.Ordinal).Select(rows =>
+            {
+                Group? group = Native(rows.First()).Group;
+                for (int depth = 0; group?.Group is { } outer && depth < 64; depth++)
+                { group = outer; }
+                if (group is null || FormattableString.Invariant($"{SnapshotCanonical.TypeOf(group.ToStringIdentifier())}/{group.ObjectIdentifier}") != rows.Key)
+                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.PlanStale, "The group changed; read the page again and preview the move again.")); }
+                EplanNativePreconditions.Writable(group);
+                double[][] deltas = rows.Select(m => m["after"]!.Values<double>().Zip(m["before"]!.Values<double>(), (a, b) => a - b).ToArray()).ToArray();
+                if (deltas.Any(d => Math.Abs(d[0] - deltas[0][0]) > 1e-9 || Math.Abs(d[1] - deltas[0][1]) > 1e-9))
+                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.InvalidArgument, "Every member of a whole-group move needs the same offset.")); }
+                return (Group: group, Delta: new PointD(deltas[0][0], deltas[0][1]));
+            }).ToArray();
         var texts = moves.Where(m => m["angle"] is not null).Select(m =>
         {
             DrawingLocator parent = m["parent"]!.ToObject<DrawingLocator>()!;
@@ -70,6 +91,12 @@ internal sealed class EplanPlacementMover : IPlacementMover
                     text.Rotation = (double)item.Row["angle"]! == PropertyPlacementMoves.FromLayerAngle ? PropertyPlacementMoves.FromLayerAngle : (double)item.Row["angle"]! * Math.PI / 180;
                     text.Location = new PointD((double)item.Row["after"]![0]! - owner.Location.X, (double)item.Row["after"]![1]! - owner.Location.Y);
                 }
+            }
+            foreach (var item in groups)
+            {
+                OperationContext.Current.ThrowIfCancellationRequested();
+                if (item.Delta.X != 0 || item.Delta.Y != 0)
+                { item.Group.Move(item.Delta); }
             }
             foreach (var item in roots)
             {

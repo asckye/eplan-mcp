@@ -20150,7 +20150,7 @@
     {
       "name": "eplan_placement_update",
       "title": "Move placements on an EPLAN page",
-      "description": "Moves same-page symbols/text/lines/rectangles, or independently moves and rotates property text. Rotate, mirror, copy, align: eplan_placement_edit; delete: eplan_placement_delete. Read eplan_page_get include_drawings locators. Use moves or property_moves (parent, property_id, property_index, x_mm, y_mm, angle_deg: 0/90/180/270). mm, bottom left, y up. Groups refused. Use layout_guard:warn to reproduce existing drawings; keep refuse for free drawing. Omit dry_run to preview; false executes. One undo; no-op leaves none. Approval outside scratch; denial: APPROVAL_DENIED. See usage.",
+      "description": "Moves same-page symbols/text/lines/rectangles, or independently moves and rotates property text. Rotate, mirror, copy, align: eplan_placement_edit; delete: eplan_placement_delete. Read eplan_page_get include_drawings locators. Use moves or property_moves (parent, property_id, property_index, x_mm, y_mm, angle_deg: 0/90/180/270). mm, bottom left, y up. Groups, macros: whole_group:true. layout_guard:warn reproduces existing drawings; refuse for free drawing. Omit dry_run to preview; false executes. One undo; no-op leaves none. Approval outside scratch; denial: APPROVAL_DENIED. See usage.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -20338,6 +20338,9 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 10000
+                    },
+                    "whole_group": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -20361,6 +20364,9 @@
                         "minimum": -10000,
                         "maximum": 10000
                       }
+                    },
+                    "whole_group": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -20543,6 +20549,9 @@
                 },
                 "snapped": {
                   "type": "boolean"
+                },
+                "group": {
+                  "type": "string"
                 },
                 "bounds": {
                   "type": "array",

@@ -62,8 +62,10 @@ public class GraphicEditOperation(IGraphicEditor editor, ITransactionScopeFactor
     public static JObject Public(JObject plan)
     {
         var value = new Result(plan);
-        foreach (string name in new[] { "created", "affected", "segments", "orderTo", "orderKnown", "cutOffResult", "removed", "actualRows", "unverifiedCut", "skipped" })
+        foreach (string name in new[] { "created", "affected", "segments", "orderTo", "orderKnown", "cutOffResult", "removed", "actualRows", "unverifiedCut", "skipped", "summarized" })
         { value.Remove(name); }
+        if ((bool?)plan["summarized"] == true && value["predicted"] is JArray rows)
+        { value["predicted"] = new JArray(rows.Select(GraphicEditPlanner.Summary)); }
         return value;
     }
     private sealed class Result(JObject value) : JObject(value), IWriteExecution

@@ -31,6 +31,9 @@ public static partial class PlacementMovePlanner
         private Dictionary<string, double[][]> _after = new(StringComparer.Ordinal);
         private string[] _changed = [];
         private Dictionary<string, (string A, string B)> _contacts = new(StringComparer.Ordinal);
+        // Targets added by whole_group, keyed by type/oid, valued by their outermost group's type/oid.
+        private readonly Dictionary<string, string> _rigid = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, double[]> _groupOffsets = new(StringComparer.Ordinal);
 
         public JObject Run(string? expectedFingerprint)
         {
@@ -72,7 +75,8 @@ public static partial class PlacementMovePlanner
             {
                 string at = "/moves/" + i.ToString(CultureInfo.InvariantCulture);
                 bool delta = move is JObject obj && obj.ContainsKey("delta_mm");
-                ConnectionCreatePlanner.Members(move, at, delta ? "locator delta_mm" : "locator x_mm y_mm", "");
+                ConnectionCreatePlanner.Members(move, at, delta ? "locator delta_mm" : "locator x_mm y_mm", "whole_group");
+                Require(move["whole_group"] is null || move["whole_group"]!.Type == JTokenType.Boolean, at + "/whole_group", "Supply a boolean.");
                 ConnectionCreatePlanner.Members(move["locator"], at + "/locator", "project page type oid digest", "");
                 JToken locator = move["locator"]!;
                 Require(locator["project"]?.Type == JTokenType.String && locator["page"]?.Type == JTokenType.String && locator["type"]?.Type == JTokenType.Integer && locator["oid"]?.Type == JTokenType.Integer
@@ -87,8 +91,65 @@ public static partial class PlacementMovePlanner
                 Require(coordinates.Count == 2 && coordinates.All(n => n.Type is JTokenType.Integer or JTokenType.Float && (double)n >= (delta ? -10000 : 0) && (double)n <= 10000), at, "Supply two finite mm coordinates; deltas may be negative.");
                 if (row.Location.Length != 2 || row.Location.Any(n => double.IsNaN(n) || double.IsInfinity(n)))
                 { throw Missing("Read the full placement location."); }
-                _targets.Add((row, coordinates.Select((n, j) => (double)n + (delta ? row.Location[j] : 0)).ToArray()));
+                double[] requested = coordinates.Select((n, j) => (double)n + (delta ? row.Location[j] : 0)).ToArray();
+                _targets.Add((row, requested));
+                if ((bool?)move["whole_group"] == true)
+                { AddGroup(row, requested, at); }
             }
+        }
+
+        /// <summary>
+        /// Macro move gap 2026-12-05: a macro picture is a Group (official API: Group.Move moves the whole group and keeps
+        /// the members' positions relative to it). whole_group adds every placement of the named placement's outermost
+        /// group as a target with the same offset; the adapter then calls Group.Move once.
+        /// </summary>
+        private void AddGroup(DrawingPlacement anchor, double[] requested, string at)
+        {
+            Require(anchor.Properties.TryGetValue("group", out string? group) && !string.IsNullOrEmpty(group), at + "/whole_group",
+                "This placement is in no group (or its group is unreadable); omit whole_group.");
+            Require(!_rigid.ContainsValue(group!), at + "/whole_group", "Name each group once.");
+            double[] delta = requested.Zip(anchor.Location, (a, b) => a - b).ToArray();
+            _rigid[Id(anchor.Locator)] = group!;
+            foreach (DrawingPlacement member in scene.Page.Placements.Where(p => p.Parent is null && !ReferenceEquals(p, anchor)
+                && p.Properties.TryGetValue("group", out string? other) && other == group))
+            {
+                Require(!_targets.Any(t => Same(t.Row.Locator, member.Locator)), at + "/whole_group", FormattableString.Invariant(
+                    $"{member.Kind} {Id(member.Locator)} belongs to group {group}; remove its own move."));
+                if (member.Location.Length != 2 || member.Location.Any(n => double.IsNaN(n) || double.IsInfinity(n)))
+                { throw Missing(FormattableString.Invariant($"Read the full location of group member {member.Kind} {Id(member.Locator)}.")); }
+                _targets.Add((member, member.Location.Zip(delta, (a, b) => a + b).ToArray()));
+                _rigid[Id(member.Locator)] = group!;
+            }
+        }
+
+        /// <summary>One offset for a whole group: the snapped position of the placement the move named.</summary>
+        private double[] GroupOffset(string group, bool snap)
+        {
+            if (_groupOffsets.TryGetValue(group, out double[]? offset))
+            { return offset; }
+            var anchor = _targets.First(t => _rigid.TryGetValue(Id(t.Row.Locator), out string? g) && g == group);
+            double[] actual = anchor.Requested.SequenceEqual(anchor.Row.Location) ? anchor.Requested : anchor.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize, snap)).ToArray();
+            return _groupOffsets[group] = actual.Zip(anchor.Row.Location, (a, b) => a - b).ToArray();
+        }
+
+        private static readonly string[] _movableKinds = ["Function", "Terminal", "TerminalStrip", "SymbolReference", "PotentialDefinition", "InterruptionPoint", "Cable",
+            "ConnectionDefinitionPoint", "Text", "PathText", "Line", "Rectangle", "PropertyPlacement"];
+
+        /// <summary>Why this placement cannot move on its own, or null. Members of a whole-group move go with Group.Move.</summary>
+        private string? Refusal(DrawingPlacement child, DrawingPlacement root)
+        {
+            string id = Id(child.Locator);
+            if (_rigid.ContainsKey(Id(root.Locator)))
+            { return null; }
+            if (!child.Properties.TryGetValue("grouped", out string? grouped) || grouped is not ("true" or "false"))
+            { return FormattableString.Invariant($"The group membership of {child.Kind} {id} is unreadable; it cannot be moved."); }
+            if (grouped == "true")
+            {
+                string group = child.Properties.TryGetValue("group", out string? g) && !string.IsNullOrEmpty(g) ? " " + g : "";
+                return FormattableString.Invariant($"{child.Kind} {id} is a member of group{group} (for example a macro picture); add whole_group:true to move the whole group by one offset, or ungroup it with eplan_graphic_edit first.");
+            }
+            return _movableKinds.Contains(child.Kind) ? null
+                : FormattableString.Invariant($"{child.Kind} {id} cannot be moved on its own; supported kinds: {string.Join(", ", _movableKinds)}. A grouped one moves with whole_group:true.");
         }
 
         private void CheckPage()
@@ -109,15 +170,17 @@ public static partial class PlacementMovePlanner
             Dictionary<string, double[]> shared = SharedOffsets(snap);
             foreach (var target in _targets)
             {
-                double[] actual = shared.TryGetValue(Id(target.Row.Locator), out double[]? together) ? target.Row.Location.Zip(together, (a, b) => a + b).ToArray()
+                double[] actual = _rigid.TryGetValue(Id(target.Row.Locator), out string? rigid) ? target.Row.Location.Zip(GroupOffset(rigid, snap), (a, b) => a + b).ToArray()
+                    : shared.TryGetValue(Id(target.Row.Locator), out double[]? together) ? target.Row.Location.Zip(together, (a, b) => a + b).ToArray()
                     : target.Requested.SequenceEqual(target.Row.Location) ? target.Requested : target.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize, snap)).ToArray();
                 double[] offset = actual.Zip(target.Row.Location, (a, b) => a - b).ToArray();
                 // A75: EPLAN reconciles this cable's definition points only when connections are generated.
                 DrawingPlacement[] closure = [target.Row, .. _page.Placements.Where(p => p.Parent is not null && Same(p.Parent, target.Row.Locator))];
-                foreach (DrawingPlacement child in closure.Where(p => !_cables.Any(c => IsCablePoint(p, c))))
+                // Block members keep block-relative coordinates (A90); they follow the block and the readback checks them.
+                foreach (DrawingPlacement child in closure.Where(p => !_cables.Any(c => IsCablePoint(p, c)) && !(p.Parent is not null && p.Properties.ContainsKey("coordinate_space"))))
                 {
-                    if (!child.Properties.TryGetValue("grouped", out string? grouped) || grouped != "false" || child.Kind is not ("Function" or "Terminal" or "TerminalStrip" or "SymbolReference" or "PotentialDefinition" or "InterruptionPoint" or "Cable" or "ConnectionDefinitionPoint" or "Text" or "Line" or "Rectangle" or "PropertyPlacement"))
-                    { throw Missing("Grouped objects, macro groups and unverified placement kinds cannot be moved."); }
+                    if (Refusal(child, target.Row) is { } refusal)
+                    { throw Missing(refusal); }
                     _offsets.Add(child, offset);
                     // A54: all-zero outlines have no visible ink; unknown positions do not constrain the move.
                     DrawingPlacement shifted = LayoutGuard.Shift(child, offset);
@@ -125,6 +188,8 @@ public static partial class PlacementMovePlanner
                     Require(!LayoutGuard.Positioned(child) || DrawingCoordinates.Contains(_page.PageSize, [bounds]) && bounds.All(n => n <= 10000), "/moves", string.Format(System.Globalization.CultureInfo.InvariantCulture, "Keep every following outline inside Page.Size and 0..10000 mm ({0} at {1}: outline {2} moved to {3}).",
                         child.Kind, string.Join(",", child.Location), string.Join(",", child.Bounds ?? []), string.Join(",", bounds)));
                     _rows.Add(new JObject { ["locator"] = BridgeJson.FromObject(child.Locator), ["parent"] = child.Parent is null ? null : BridgeJson.FromObject(child.Parent), ["before"] = new JArray(child.Location), ["requested"] = new JArray(child.Location.Select((n, j) => n + target.Requested[j] - target.Row.Location[j])), ["after"] = new JArray(shifted.Location), ["snapped"] = !actual.SequenceEqual(target.Requested), ["bounds"] = shifted.Bounds is null ? null : new JArray(shifted.Bounds) });
+                    if (child.Parent is null && _rigid.TryGetValue(Id(child.Locator), out string? member))
+                    { ((JObject)_rows.Last!)["group"] = member; }
                 }
             }
         }
@@ -241,7 +306,10 @@ public static partial class PlacementMovePlanner
                 var anchor = group.FirstOrDefault(t => OnGrid(t.Row.Location));
                 if (anchor.Row is null)
                 { anchor = group.First(); }
-                double[] offset = anchor.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize)).Zip(anchor.Row.Location, (a, b) => a - b).ToArray();
+                // A target touching a whole-group member with the same delta takes the group's offset.
+                string? rigid = group.Select(t => _rigid.TryGetValue(Id(t.Row.Locator), out string? g) ? g : null).FirstOrDefault(g => g is not null);
+                double[] offset = rigid is not null ? GroupOffset(rigid, snap)
+                    : anchor.Requested.Select(n => DrawingCoordinates.Snap(n, _page.GridSize)).Zip(anchor.Row.Location, (a, b) => a - b).ToArray();
                 foreach (var target in group)
                 { result[Id(target.Row.Locator)] = offset; }
             }

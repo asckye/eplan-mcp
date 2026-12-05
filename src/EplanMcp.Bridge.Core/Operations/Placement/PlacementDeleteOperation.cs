@@ -10,7 +10,9 @@ public class PlacementDeleteOperation(IProjectCatalog catalog, IPageDrawingReade
 {
     public const string Tool = "eplan_placement_delete";
     public override string Name => execute ? OperationNames.PlacementDeleteExecute : OperationNames.PlacementDeletePlan;
-    public static bool Allowed(string kind) => kind is "Line" or "Arc" or "PolyLine" or "Spline" or "Rectangle" or "Text" or "PathText" or "Image" or "MacroBox"
+    // Macro tool gap 2026-12-05: a Block (a macro picture) is removed with its members: Placement.Remove (official API) on the
+    // block reference; the readback expects the block row and its block-relative member rows gone and nothing else changed.
+    public static bool Allowed(string kind) => kind is "Line" or "Arc" or "PolyLine" or "Spline" or "Rectangle" or "Text" or "PathText" or "Image" or "MacroBox" or "Block"
         or "HyperLink" or "QRCode" or "DimensionItem" or "DimensionCircle" or "PlaceHolder" || IsFunction(kind);
 
     protected override JObject Execute(JObject args)

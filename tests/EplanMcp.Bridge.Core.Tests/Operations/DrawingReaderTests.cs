@@ -187,6 +187,8 @@ public sealed class DrawingReaderTests
         DrawingPlacement after = Assert.Single(bridge.Read("+A1/1")!.Placements);
         Assert.Equal("false", before.Properties["grouped"]);
         Assert.Equal("true", after.Properties["grouped"]);
+        Assert.False(before.Properties.ContainsKey("group"));
+        Assert.Equal("4/9", after.Properties["group"]);
         Assert.NotEqual(before.Locator.Digest, after.Locator.Digest);
         text.Group.Prefix = "84";
         Assert.Equal(after.Locator.Digest, Assert.Single(bridge.Read("+A1/1")!.Placements).Locator.Digest);

@@ -53,6 +53,20 @@ public sealed class PlacementRemoverTests
         Assert.Same(block, Assert.Single(page.AllPlacements));
     }
 
+    [Fact]
+    public void MacroBlockIsRemovedNativelyWithPlacementRemove()
+    {
+        var page = new Page();
+        var line = new Line { Page = page };
+        var block = new Block { Page = page };
+        page.AllPlacements = [line, block];
+        EplanProjects.Project = new(page);
+
+        new EplanPlacementRemover().Prepare("project", "+A1/1", [Locator(block)])();
+
+        Assert.Same(line, Assert.Single(page.AllPlacements));
+    }
+
     [Theory]
     [InlineData("Function")]
     [InlineData("Terminal")]

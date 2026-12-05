@@ -117,6 +117,62 @@ public sealed class PlacementMoverTests
     }
 
     [Fact]
+    public void WholeGroup_ReaderNamesTheOutermostGroup_AndTheMoverCallsGroupMoveOnce()
+    {
+        // Macro tool gap 2026-12-05: a macro picture is a group (here nested once); Group.Move takes all members along.
+        var text = new Text(2) { Location = new(28, 256) };
+        var line = new Line(3) { Location = new(30, 250), StartPoint = new(30, 250), EndPoint = new(60, 250) };
+        var loose = new Text(5) { Location = new(200, 100) };
+        var inner = new Group(8, line);
+        var outer = new Group(9, text, inner);
+        text.Group = outer;
+        inner.Group = outer;
+        line.Group = inner;
+        var page = new Page { AllPlacements = [text, line, loose, inner, outer] };
+        EplanProjects.Project = new(page);
+        try
+        {
+            PageDrawingGeometry before = new EplanDrawingReader().Read("project", page.Name)!;
+            before.Project = "project";
+            Assert.All(before.Placements.Where(p => p.Locator.Oid is 2 or 3), p => Assert.Equal("4/9", p.Properties["group"]));
+            Assert.False(before.Placements.Single(p => p.Locator.Oid == 5).Properties.ContainsKey("group"));
+            var scene = new PageScene { Project = new() { Name = "project", Path = "project" }, Page = before, Complete = true, PageType = "Circuit" };
+            JObject request = new()
+            {
+                ["project"] = "project",
+                ["page"] = page.Name,
+                ["layout_guard"] = "warn",
+                ["moves"] = new JArray(new JObject { ["locator"] = BridgeJson.FromObject(before.Placements.Single(p => p.Locator.Oid == 2).Locator), ["delta_mm"] = new JArray(76, 0), ["whole_group"] = true }),
+            };
+            JObject plan = PlacementMovePlanner.Plan(request.ToString(), scene);
+            Assert.Equal(2, plan["moves"]!.Count(r => (string?)r["group"] == "4/9"));
+            new EplanPlacementMover().Prepare(scene, (JArray)plan["moves"]!)();
+            Assert.Equal([new PointD(76, 0)], outer.Moves);
+            Assert.Equal(new PointD(104, 256), text.Location);
+            Assert.Equal(new PointD(106, 250), line.StartPoint);
+            Assert.Equal(new PointD(200, 100), loose.Location);
+        }
+        finally { EplanProjects.Project = null; }
+    }
+
+    [Fact]
+    public void GroupedRootWithoutWholeGroup_IsRefusedByTheAdapter()
+    {
+        var text = new Text(2) { Location = new(40, 40) };
+        text.Group = new Group(9, text);
+        var page = new Page { AllPlacements = [text] };
+        EplanProjects.Project = new(page);
+        try
+        {
+            var scene = new PageScene { Project = new() { Path = "project" }, Page = new() { Page = page.Name } };
+            BridgeError error = Assert.Throws<BridgeErrorException>(() => new EplanPlacementMover().Prepare(scene, new JArray(Row(text, null, [50, 40])))).Error;
+            Assert.Equal(ErrorReason.CapabilityMissing, error.Reason);
+            Assert.Contains("whole_group", error.Message, StringComparison.Ordinal);
+        }
+        finally { EplanProjects.Project = null; }
+    }
+
+    [Fact]
     public void DefaultTexts_SharedLibraryIdentifier_KeepEveryParentsSlotsAndStableCopyIdentity()
     {
         var first = new Function(69847) { UseLocalPropertyPlacements = false };

@@ -19,7 +19,7 @@ ADR-0049（0.5.0）：省略 `dry_run` 或传 `true` 只预览，不请求审批
 | `response_format` | string（concise / detailed） | 否 | concise | 选择返回预算，`detailed` 可容纳较大的变更清单。 |
 
 显式 `project,page,moves[1..50]`；每项给 `eplan_page_get include_drawings` 的完整 locator（含 digest），以及绝对 `x_mm,y_mm` 或 `delta_mm:[dx,dy]`，两者互斥。请求≤256 KiB，严格成员/重复键/有限数；坐标 0–10,000 mm，增量允许负值。默认 `dry_run=true,snap_to_grid=true,response_format=concise`。
-增量先换算绝对目标，再按页栅格吸附（中点远离零）；结果固化绝对位置，重复使用增量不具有幂等性，后续执行必须消费固化计划。无组 Function、Terminal、TerminalStrip（端子排定义，2026-12-04 起）、SymbolReference（SPECIAL 拐角、T 节点）、PotentialDefinition、InterruptionPoint、Cable、ConnectionDefinitionPoint、Text、Line、Rectangle 及父符号的全部属性文字构成闭包。属性文字不可独立指定；重复 locator、父子同时指定、组/宏组/未知类型拒绝。A57 属性文字共享父对象号，以父归属和各自 digest 区分，不能按 oid 去重。Cable 定义线与 ConnectionDefinitionPoint 不参与自动连接，移动时允许穿过导线；其他对象的导线冲突检查、引脚与页界检查保留。电缆成员归属由 EPLAN 在生成连接后处理，再由 `eplan_page_review` 检查（A64/A75）。
+增量先换算绝对目标，再按页栅格吸附（中点远离零）；结果固化绝对位置，重复使用增量不具有幂等性，后续执行必须消费固化计划。无组 Function、Terminal、TerminalStrip（端子排定义，2026-12-04 起）、SymbolReference（SPECIAL 拐角、T 节点）、PotentialDefinition、InterruptionPoint、Cable、ConnectionDefinitionPoint、Text、PathText（2026-12-05 起）、Line、Rectangle 及父符号的全部属性文字构成闭包。属性文字不可独立指定；重复 locator、父子同时指定、未知类型拒绝；成组放置只能用 `whole_group:true` 整组移动（见下文“整组移动宏图片”）。A57 属性文字共享父对象号，以父归属和各自 digest 区分，不能按 oid 去重。Cable 定义线与 ConnectionDefinitionPoint 不参与自动连接，移动时允许穿过导线；其他对象的导线冲突检查、引脚与页界检查保留。电缆成员归属由 EPLAN 在生成连接后处理，再由 `eplan_page_review` 检查（A64/A75）。
 
 D4 增加与 `moves` 互斥的 `property_moves[1..50]`：每项 `{parent,property_id,property_index,x_mm,y_mm,angle_deg}`。`angle_deg` 取 0、90、180、270，或 -16002（取图层的旋转）。parent 为最新绘图父定位器，ID 和零基序号取子项 properties 的同名字段；不能用共享父号的子定位器代替。角度为绝对 0/90/180/270 度，坐标为页面绝对毫米；仅改变选定文字，脱离停靠，父线和其他文字不变。绘图 properties 增加 angle_deg、docked；继承图层或非直角的原始旋转暂拒绝。规划绕文字插入点旋转外框并平移，页界不明或越界拒绝。输出 moves 增加 propertyId/propertyIndex/beforeAngle/angle；沿相同审批、完整页指纹、事务、提交前后读回和一步撤销流程，no-op 无撤销步。Small/Medium 覆盖同父同属性多项、角度/位置/旁项错误及 stale；Large 新页电缆竖排和 PNG 仅编写，未运行。
 默认符号文字属于只读库（A57，D4 失败日志），执行时在同一事务内先复制为父符号的本地属性放置，再按属性/序号重新取得选定文字。绘图文字以父对象号及属性/序号、内容几何摘要定位，复制本身不改变其绘图身份；完整页读回、旁项不变和回滚核验照常执行。此修复已补离线回归，实机组合仍待复验。
@@ -51,3 +51,10 @@ Small 覆盖同号属性闭包、逐项读回、范围外变化、提交后连�
 - 移动后出现新的重合连接点仍拒绝。
 - 2026-12-04 实机修正：直接相接的放置按同一 `delta_mm` 一起移动时只吸附一次（取其中第一个在栅格上的放置，没有就取第一个），全组用同一偏移；以前各自吸附，栅格外的中断点（端子连接点常在 0.25 mm 处）偏移不同，被当成拉开而拒绝。按同一偏移移动的两个放置之间原有的重叠也不再算 R2 或“移动后外框冲突”，因为它们的相对位置不变。
 - 实机待验：端子、端子排定义、拐角、直接相接的中断点+端子一起移动后的读回（见 docs/process/large-pending.md）。
+
+### 整组移动宏图片（2026-12-05）
+- 背景：`eplan_macro_insert` 放下的宏（报告：砂型质量监控系统V2 =PHA+UC1&EFS1/10 的 TP700 MultiLine 变体 4）是一个组：功能、Block 图片、文字和中断点都在组里。以前任何成员都按“组/宏组/未知类型”拒绝，也删不掉 Block、取消组合又总超预算，宏放下后就挪不动。
+- 选的路线：整组一个偏移。官方 API `M:Eplan.EplApi.DataModel.Group.Move(Eplan.EplApi.Base.PointD)` 的说明是移动整个组、成员相对组的位置不变；A101 实机记录 `Group.Move` 带动全部成员，`eplan_graphic_edit snap_to_grid` 早已用它移组。比“先取消组合再逐个移”好：不破坏宏的组结构，Block、PathText、Arc 等不能单独移动的成员也一起走，一次撤销。
+- 用法：`moves` 的某一项加 `whole_group:true`（`delta_mm` 或 `x_mm/y_mm` 都可），locator 是组里任一放置。读页面时每个成组的行带 `properties.group`，是最外层组的 `type/oid`；规划把同一最外层组的全部顶层放置都加入，按所给放置吸附后的偏移统一移动（成员不各自吸附），Block 成员（块内相对坐标）随 Block 走、由读回核对。结果行带 `group`。执行时每组只调用一次 `Group.Move`。
+- 同一组只能写一次，组成员不能再单独写一项；组外放置的连接点与组成员直接相接、按同一 `delta_mm` 移动时取组的偏移。引脚、自动连线、布局守卫、提交前后完整读回照旧，不符就回滚。
+- 不带 `whole_group` 移动成组放置时，`CAPABILITY_MISSING` 消息写明种类、type/oid 和组号并提示两条出路；组归属读不到、种类不支持也分别写明。`PathText` 现在可以单独移动（报告里的 PathText 被拒是因为这个种类不在列表里，与是否成组无关）。报告里说“独立”的中断点是否在宏组里，要在虚拟机上看 `properties.group` 确认（台账已列）。

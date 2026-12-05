@@ -53,7 +53,7 @@
 
 ## 输出与失败
 
-结果包含 project/page/operation/fingerprint/predicted/newLocators/noOp、execution/dryRun/recovered，可有 warning、hint、before/after。定位符改变后重新 find；新对象仅执行后可取得定位符。concise/detailed 均保留完整影响清单，超预算要求缩小选择。
+结果包含 project/page/operation/fingerprint/predicted/newLocators/noOp、execution/dryRun/recovered，可有 warning、hint、before/after。定位符改变后重新 find；新对象仅执行后可取得定位符。concise/detailed 均保留完整影响清单，超预算要求缩小选择。group/ungroup/explode_block 只改组或块的结构、不改位置，完整行超预算时 `predicted` 改为逐项摘要（locator、kind、location、bounds、group、成员数、块成员数、属性文字数）并给 warning，不丢任何一项；其余操作超预算仍拒绝，消息写明所需和可用的 token 数（2026-12-05：TP700 宏组 26/33981 取消组合时，组内功能的属性文字和 Block 成员状态远超 detailed 的 19000；`response_format` 原本就传到了规划器）。整组挪动宏图片不必取消组合，用 `eplan_placement_update` 的 `whole_group:true`。
 
 块成员只提供相对几何时，分解后的绝对几何核对为未验证 warning，保留成员种类、数量及可读格式核对。修剪遇不可读交点几何时提示预测未验证，仍核对范围外对象不变，执行结果返回真实剩余线段；完整实机核对列入 Large。
 

@@ -260,7 +260,7 @@ public sealed class PlacementDeleteTests
     [InlineData("DynamicConnectionLine")]
     [InlineData("PropertyPlacement")]
     [InlineData("ContextPropertyPlacement")]
-    [InlineData("Block")]
+    [InlineData("Group")]
     public void UnsupportedObjectsAreRefusedWithReasonBeforeBackup(string kind)
     {
         var world = new World(kind);
@@ -293,6 +293,24 @@ public sealed class PlacementDeleteTests
         var world = new World("Line");
         { world.Page.Placements[0].Parent = new() { Type = 4, Oid = 99 }; }
         Assert.Contains("cannot be deleted", Assert.Throws<BridgeErrorException>(() => world.Plan(world.Input())).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MacroBlockIsDeletedWithItsBlockRelativeMembers()
+    {
+        // Macro tool gap 2026-12-05: Block 144/33985 (TP700 picture) was refused with "Cannot delete Block".
+        var world = new World("Block");
+        DrawingPlacement member = World.Row("Line", 3);
+        member.Parent = world.Page.Placements[0].Locator;
+        member.Properties["coordinate_space"] = "block-relative; absolute geometry unverified";
+        world.Page.Placements.Insert(1, member);
+        JObject input = world.Input();
+        WritePlan plan = world.Plan(input);
+        Assert.Equal("delete", Assert.Single(plan.Changes).Action);
+        JObject result = world.Execute(input, plan);
+        Assert.Equal(ExecutionState.Committed, (string?)result["execution"]);
+        Assert.Equal(2, Assert.Single(world.Page.Placements).Locator.Oid);
+        Assert.Equal(1, world.Backups);
     }
 
     [Fact]

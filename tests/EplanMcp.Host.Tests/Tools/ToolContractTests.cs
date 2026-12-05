@@ -699,7 +699,7 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
         Tool move = Tools.Single(t => t.Name == PlacementUpdateTools.Tool);
         Assert.InRange(move.Description!.Length, 1, 600);
         Assert.InRange(move.Description.Length + Descriptions(move.InputSchema), 1, 1000);
-        Assert.InRange(move.InputSchema.GetRawText().Length, 1, 3000);
+        Assert.InRange(move.InputSchema.GetRawText().Length, 1, 3100); // +whole_group 2026-12-05
         Tool place = Tools.Single(t => t.Name == DeviceWriteTools.PlaceTool);
         Assert.InRange(place.Description!.Length + Descriptions(place.InputSchema), 1, 1000);
         Assert.InRange(place.InputSchema.GetRawText().Length, 1, 4000); // +two parameter descriptions the full usage text has no room for (2026-11-18)

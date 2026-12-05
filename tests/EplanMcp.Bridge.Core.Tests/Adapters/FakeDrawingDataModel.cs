@@ -85,6 +85,23 @@ internal sealed class Block() : Placement(901)
 internal class Group(long oid, params Placement[] children) : Placement(oid)
 {
     public Placement[] SubPlacements { get; protected set; } = children;
+    public List<PointD> Moves { get; } = [];
+    // M:Eplan.EplApi.DataModel.Group.Move: moves the whole group; the members keep their position relative to it.
+    public void Move(PointD delta)
+    {
+        Moves.Add(delta);
+        foreach (Placement member in SubPlacements)
+        {
+            if (member is Group inner)
+            { inner.Move(delta); continue; }
+            member.Location = new(member.Location.X + delta.X, member.Location.Y + delta.Y);
+            if (member is Graphics.Line line)
+            {
+                line.StartPoint = new(line.StartPoint.X + delta.X, line.StartPoint.Y + delta.Y);
+                line.EndPoint = new(line.EndPoint.X + delta.X, line.EndPoint.Y + delta.Y);
+            }
+        }
+    }
 }
 
 internal interface IPropertyPlacementsContainer
