@@ -420,7 +420,7 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
     private const string ActionVerbs =
         "add apply bind build check close configure create delete edit enable export find generate get import insert " +
         "install list number open place plan readdress reassign remove rename renumber replace restart review route " +
-        "run search select set start store sync translate try update";
+        "run search select set start store sync trace translate try update";
     private const string ImportFormats = "dxf list pdf_comments plc pxf";
     private const string ExportFormats = "dxf image labels parts pdf pxf untranslated";
     private const string PublishedNounEndings =

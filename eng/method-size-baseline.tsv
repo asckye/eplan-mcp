@@ -13,7 +13,7 @@ EplanMcp.Bridge.Core/PropertyReadMapping.Read(6)	107
 EplanMcp.Bridge.Core/PropertyReadOperation.Read(4)	107
 EplanMcp.Bridge.Core/PropertySetExecuteOperation.Execute(1)	104
 EplanMcp.Bridge.Core/PropertySetPlanner.Plan(6)	270
-EplanMcp.Bridge.Eplan/BridgeHost.Start(4)	252
+EplanMcp.Bridge.Eplan/BridgeHost.Start(4)	253
 EplanMcp.Bridge.Eplan/EplanApprovalDialog.Ask(2)	137
 EplanMcp.Bridge.Eplan/EplanDeviceSymbolPlacement.Create(5)	106
 EplanMcp.Bridge.Eplan/EplanGraphicEditor.PrepareEdit(3)	119
@@ -25,7 +25,7 @@ EplanMcp.Host/BindingService.WriteAsync(8)	138
 EplanMcp.Host/ContextBuilder.ReadAsync(8)	198
 EplanMcp.Host/DeviceWriteTools.DevicePlaceAsync(37)	195
 EplanMcp.Host/MacroWriteTools.MacroInsertAsync(20)	117
-EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	193
+EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	194
 EplanMcp.Host/ObjectReadTools.ReadAsync(5)	123
 EplanMcp.Host/PageTools.PageGetAsync(9)	104
 EplanMcp.Host/PlacementCreatePlanning.Validate(2)	111

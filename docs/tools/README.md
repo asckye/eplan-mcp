@@ -25,6 +25,7 @@
 | `eplan_cable_renumber` | full | 写入 | [eplan_cable_renumber.md](eplan_cable_renumber.md) |
 | `eplan_check_list` | full | 只读 | [eplan_check_list.md](eplan_check_list.md) |
 | `eplan_check_run` | full | 写入 | [eplan_check_run.md](eplan_check_run.md) |
+| `eplan_circuit_trace` | full | 只读 | [eplan_circuit_trace.md](eplan_circuit_trace.md) |
 | `eplan_connection_create` | core、full | 写入 | [eplan_connection_create.md](eplan_connection_create.md) |
 | `eplan_connection_route` | full | 写入 | [eplan_connection_route.md](eplan_connection_route.md) |
 | `eplan_connection_generate` | core、full | 写入 | [eplan_connection_generate.md](eplan_connection_generate.md) |
@@ -238,6 +239,7 @@
 | `start` | 写；启动 EPLAN 并等待插件连接，返回进程、变体、版本和耗时。 | `eplan_session_start` | — |
 | `store` | 写文件；把页或对象保存为新宏，返回路径、大小、摘要和执行状态。 | `eplan_macro_store` | — |
 | `sync` | 写；同步项目部件与共享部件库，返回两侧的增改数量和执行状态。 | `eplan_part_sync` | — |
+| `trace` | 读；从一个起点沿导线、中断点、端子和触点跟踪电路，返回节点树、边、页面和开放端点。 | `eplan_circuit_trace` | — |
 | `translate` | 写；按项目语言翻译项目或页面文本，返回执行状态和已改、缺译数量。 | `eplan_project_translate` | — |
 | `try` | 写；试执行目录中的未验证操作，返回执行状态、变更及动作或 API 的结果。 | `eplan_action_try`、`eplan_api_try` | — |
 | `update` | 写；修改已有目标的字段或状态，返回变更或更新后的对象及执行状态。 | `eplan_asset_update`、`eplan_device_update`、`eplan_masterdata_update`、`eplan_page_update`、`eplan_placement_update`、`eplan_potential_update`、`eplan_project_update`、`eplan_report_update`、`eplan_structure_update` | `eplan_asset_update`（可创建知识文档）；`eplan_structure_update`（可创建缺少的结构标识符）；`eplan_report_update`（重新生成报表，可增删报表页）；`eplan_masterdata_update`（从系统库替换项目主数据，可新增文件） |

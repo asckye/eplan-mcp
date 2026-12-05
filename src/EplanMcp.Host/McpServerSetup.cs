@@ -135,6 +135,7 @@ internal static class McpServerSetup
             .WithTools<DeviceWriteTools>(HostJson.Options)
             .WithTools<DeviceDestructiveTools>(HostJson.Options)
             .WithTools<ConnectionTools>(HostJson.Options)
+            .WithTools<CircuitTraceTools>(HostJson.Options)
             .WithTools<ConnectionWriteTools>(HostJson.Options)
             .WithTools<ConnectionCreateTools>(HostJson.Options)
             .WithTools<ConnectionDestructiveTools>(HostJson.Options)

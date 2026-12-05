@@ -127,8 +127,14 @@ internal sealed class EplanConnectionReader : IConnectionReader
         record.EndDevice = end?.ParentFunction?.Name;
         record.EndPin = PinName(end);
         record.Page = PageOf(connection)?.Name;
+        // ADR-0069: an end at an interruption point has no pin; circuit.trace pairs it with the same-name points.
+        record.StartInterruption = start is null ? Interruption(connection.StartSymbolReference) : null;
+        record.EndInterruption = end is null ? Interruption(connection.EndSymbolReference) : null;
         return record;
     }
 
     private static string? PinName(Pin? pin) => EplanPins.Name(pin);
+
+    private static string? Interruption(SymbolReference? reference) =>
+        reference is InterruptionPoint point && point.Page is { } page ? InterruptionPointPlanning.Endpoint(page.Name, point.Name) : null;
 }

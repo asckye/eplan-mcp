@@ -152,6 +152,7 @@ internal static class BridgeHost
             new PlanStepExecuteOperation(stepGuard, catalog, pages, pageWriter, descriptions, devices, renamer,
                 remover, pageRenumberer, renumberer, macros, inserter, backup, transactions),
             new ConnectionListOperation(catalog, devices, new EplanConnectionReader()),
+            new CircuitTraceOperation(catalog, devices, new EplanConnectionReader()),
             new CableGetOperation(catalog, devices, new EplanCableReader()),
             new TerminalStripListOperation(catalog, terminals),
             new TerminalStripGetOperation(catalog, terminals),

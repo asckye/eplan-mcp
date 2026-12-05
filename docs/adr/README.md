@@ -75,3 +75,4 @@
 | [0066](0066-manual-update-check.md) | Workbench 只在工程师点击时检查更新，只读版本号，不下载 | Accepted（2026-11-21） | 双向门 |
 | [0067](0067-vm-connection-mcp-address-only.md) | 虚拟机连接只需 MCP 地址：防火墙放行本地子网，服务不绑定 EPLAN 进程 | Accepted（2026-11-21） | 单向门（安全面） |
 | [0068](0068-mcp-prompts-and-engineering-skills.md) | 用 MCP Prompts 和随插件分发的 Skills 提供工程场景入口（审图、按标准画图、BOM 体检、PLC I/O 核对） | Accepted | 双向门 |
+| [0069](0069-circuit-trace-semantics.md) | 电路追踪 `eplan_circuit_trace` 的遍历语义（按连接点名推断触点和主极，标 inferred） | Accepted |

@@ -20,6 +20,13 @@ public sealed class ConnectionRecord
     /// <summary><c>EndPin.Name</c>; null when the connection has no end pin, empty when the pin has no name.</summary>
     public string? EndPin { get; set; }
 
+    /// <summary>
+    /// For an end at an interruption point (no pin): <see cref="InterruptionPointPlanning.Endpoint"/> of its page and
+    /// name; null otherwise. Read for circuit.trace (ADR-0069), which pairs same-name points across pages.
+    /// </summary>
+    public string? StartInterruption { get; set; }
+    /// <summary>As <see cref="StartInterruption"/>, for the end.</summary>
+    public string? EndInterruption { get; set; }
     /// <summary>Full name of the page the connection is placed on; null when it is not placed.</summary>
     public string? Page { get; set; }
 

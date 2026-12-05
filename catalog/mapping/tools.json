@@ -16580,6 +16580,25 @@
       "dataDictionary": []
     },
     {
+      "name": "eplan_circuit_trace",
+      "safety": "read",
+      "host": "src/EplanMcp.Host/Tools/Connections/CircuitTraceTools.cs",
+      "operations": [
+        "circuit.trace"
+      ],
+      "api": [],
+      "actions": [],
+      "evidence": {
+        "spec": "docs/tools/eplan_circuit_trace.md",
+        "specStatus": "Implemented (Unreleased)",
+        "apiNotes": [],
+        "tests": [],
+        "operationTests": []
+      },
+      "live": [],
+      "dataDictionary": []
+    },
+    {
       "name": "eplan_connection_create",
       "safety": "write",
       "host": "src/EplanMcp.Host/Tools/Connections/ConnectionCreateTools.cs",

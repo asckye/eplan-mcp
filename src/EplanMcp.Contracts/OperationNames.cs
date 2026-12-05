@@ -112,6 +112,12 @@ public static class OperationNames
     /// </summary>
     public const string ConnectionList = "connection.list";
 
+    /// <summary>
+    /// Follows a circuit from one device across wires, same-name interruption points, terminals and (by mode) contacts
+    /// or poles (ADR-0069). Arguments: <see cref="CircuitTraceArgs"/>; data: <see cref="CircuitTraceData"/>.
+    /// </summary>
+    public const string CircuitTrace = "circuit.trace";
+
     /// <summary>One cable by tag: type, ends, parts, and its cores sliced in the Bridge. Arguments: <see cref="CableGetArgs"/>; data: <see cref="CableGetData"/>.</summary>
     public const string CableGet = "cable.get";
 
