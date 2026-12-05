@@ -1,8 +1,8 @@
 {
   "eplanApi": "2026.0.3.25421",
-  "scannedOn": "2026-11-26",
-  "scannedSources": "1acd0bb9a",
-  "sourceHash": "sha256:9ab7bd78bbceabe6e977e2c1e610e97d9d8d0563cf7f2a0ac03c0e65e09e9963",
+  "scannedOn": "2026-12-05",
+  "scannedSources": "59acf570 + uncommitted changes",
+  "sourceHash": "sha256:569ebb7d45861c5df4ba2b36f2fb39a8007bd80162eb9b3b0b87bab774192254",
   "operations": [
     {
       "name": "action.execute",
@@ -75,6 +75,10 @@
     {
       "name": "check.run.plan",
       "class": "CheckRunPlanOperation"
+    },
+    {
+      "name": "circuit.trace",
+      "class": "CircuitTraceOperation"
     },
     {
       "name": "connection.create.execute",
@@ -3093,6 +3097,17 @@
         "operations": [
           "device.place.execute"
         ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "page.review"
+        ]
       }
     ],
     "F:Eplan.EplApi.Base.Enums.FunctionCategory.BlackboxFluid": [
@@ -5438,6 +5453,17 @@
           "device.place.plan",
           "placement.edit.plan",
           "symbol.search"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -9617,6 +9643,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -9692,13 +9719,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "read"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -10906,6 +10934,17 @@
           "device.place.plan",
           "placement.edit.plan",
           "symbol.search"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "page.review"
         ]
       }
     ],
@@ -13776,6 +13815,17 @@
         ],
         "operations": [
           "api.try.execute"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "page.review"
         ]
       }
     ],
@@ -126548,6 +126598,18 @@
     ],
     "F:Eplan.EplApi.DataModel.PropertyDefinition.PropertyType.MultilangString": [
       {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
         "adapter": "EplanPropertyReadDefinition",
         "member": "ValueType",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Properties/EplanPropertyReadDefinition.cs",
@@ -126563,6 +126625,30 @@
       }
     ],
     "F:Eplan.EplApi.DataModel.PropertyDefinition.PropertyType.String": [
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "read"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
       {
         "adapter": "EplanPropertyReadDefinition",
         "member": "ValueType",
@@ -152538,6 +152624,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -152599,6 +152686,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -152820,6 +152908,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -152881,6 +152970,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -153205,6 +153295,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -153266,6 +153357,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -153630,6 +153722,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -153891,13 +153984,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "new"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -154039,13 +154133,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "call"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -154423,6 +154518,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanText",
         "member": "Display",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanText.cs",
@@ -154435,6 +154541,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -154533,13 +154640,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "call"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -154972,6 +155080,18 @@
           "new"
         ],
         "operations": [
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "new"
+        ],
+        "operations": [
+          "connection.create.execute",
           "placement.edit.plan"
         ]
       },
@@ -156283,6 +156403,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -156994,6 +157115,7 @@
           "new"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -157311,6 +157433,7 @@
           "new"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -157465,6 +157588,7 @@
           "new"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -157479,6 +157603,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -159002,6 +159127,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -159016,6 +159142,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -159285,6 +159412,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -159323,6 +159451,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -159351,6 +159480,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -160208,6 +160338,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -160243,6 +160374,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -165282,6 +165414,17 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanPlacementRemover",
+        "member": "Remove",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementRemover.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "placement.delete.plan"
+        ]
       }
     ],
     "M:Eplan.EplApi.DataModel.Function.ResetGraphicalTerminalsToConnectionPointsMapping": [
@@ -165541,6 +165684,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -165579,6 +165723,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -165607,6 +165752,7 @@
           "new"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -168553,6 +168699,18 @@
         "operations": [
           "graphic.edit.plan"
         ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Prepare",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
+        ]
       }
     ],
     "M:Eplan.EplApi.DataModel.Group.Remove": [
@@ -170439,6 +170597,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -170871,7 +171030,7 @@
       },
       {
         "adapter": "EplanPlacementRemover",
-        "member": "Prepare",
+        "member": "Remove",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementRemover.cs",
         "access": [
           "call"
@@ -172235,6 +172394,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -173238,6 +173398,18 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
       }
     ],
     "M:Eplan.EplApi.DataModel.PropertyValue.#ctor": [
@@ -173250,6 +173422,18 @@
         ],
         "operations": [
           "page.update.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Value",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "new"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       }
     ],
@@ -173571,6 +173755,18 @@
         ]
       },
       {
+        "adapter": "EplanProjectProperties",
+        "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
         "adapter": "EplanPropertyReadDefinition",
         "member": "Bound",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Properties/EplanPropertyReadDefinition.cs",
@@ -173642,6 +173838,18 @@
         ],
         "operations": [
           "device.place.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -173733,6 +173941,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -174195,6 +174404,17 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "Raw",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -174217,6 +174437,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -174468,6 +174689,18 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
       }
     ],
     "M:Eplan.EplApi.DataModel.PropertyValue.op_Implicit(Eplan.EplApi.Base.MultiLangString)~Eplan.EplApi.DataModel.PropertyValue": [
@@ -174518,13 +174751,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "call"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -174550,6 +174784,20 @@
         ]
       }
     ],
+    "M:Eplan.EplApi.DataModel.PropertyValue.op_Implicit(System.DateTime)~Eplan.EplApi.DataModel.PropertyValue": [
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Value",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      }
+    ],
     "M:Eplan.EplApi.DataModel.PropertyValue.op_Implicit(System.Double)~Eplan.EplApi.DataModel.PropertyValue": [
       {
         "adapter": "EplanConnectionCreator",
@@ -174560,6 +174808,18 @@
         ],
         "operations": [
           "connection.create.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Value",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       }
     ],
@@ -174617,6 +174877,18 @@
         ],
         "operations": [
           "page.create.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Value",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -174766,13 +175038,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "call"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -175205,6 +175478,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -175313,6 +175587,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -175373,6 +175648,7 @@
           "call"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -175783,6 +176059,38 @@
       },
       {
         "adapter": "EplanDrawingReader.Reading",
+        "member": "OutermostGroup",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "api.try.execute",
+          "api.try.plan",
+          "connection.create.execute",
+          "connection.create.plan",
+          "device.place.execute",
+          "device.place.plan",
+          "graphic.edit.plan",
+          "import.dxf.execute",
+          "import.dxf.plan",
+          "macro.insert.execute",
+          "macro.insert.plan",
+          "object.find",
+          "object.get",
+          "page.drawing.get",
+          "page.review",
+          "placement.delete.plan",
+          "placement.edit.plan",
+          "placement.text.create.execute",
+          "plan.step.execute",
+          "plc.rack.execute",
+          "plc.rack.plan",
+          "potential.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanDrawingReader.Reading",
         "member": "ReadCardOwners",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
         "access": [
@@ -176129,6 +176437,18 @@
           "call"
         ],
         "operations": [
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "call"
+        ],
+        "operations": [
+          "connection.create.execute",
           "placement.edit.plan"
         ]
       },
@@ -182608,7 +182928,7 @@
       },
       {
         "adapter": "EplanActionRunner",
-        "member": "Inspect",
+        "member": "CheckConfiguration",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Api/EplanActionRunner.cs",
         "access": [
           "new"
@@ -182725,7 +183045,7 @@
       },
       {
         "adapter": "EplanActionRunner",
-        "member": "Inspect",
+        "member": "CheckConfiguration",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Api/EplanActionRunner.cs",
         "access": [
           "call"
@@ -183969,6 +184289,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -184174,6 +184495,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -186969,6 +187291,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -187305,6 +187628,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -187957,6 +188281,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -191687,6 +192012,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -191841,6 +192167,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -191893,6 +192220,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -192082,6 +192410,25 @@
           "plc.rack.execute",
           "plc.rack.plan"
         ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
+        "member": "Record",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
+        ]
       }
     ],
     "P:Eplan.EplApi.DataModel.Connection.EndTargetNumber": [
@@ -192251,6 +192598,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -192388,6 +192736,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -192428,6 +192777,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -192666,6 +193016,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -192718,6 +193069,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -192906,6 +193258,25 @@
           "plan.step.execute",
           "plc.rack.execute",
           "plc.rack.plan"
+        ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
+        "member": "Record",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
         ]
       }
     ],
@@ -193838,6 +194209,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -193898,6 +194270,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -193981,6 +194354,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -194067,6 +194441,7 @@
           "set"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -200210,6 +200585,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -200268,6 +200644,17 @@
         ],
         "operations": [
           "page.get"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -200610,6 +200997,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -200807,6 +201195,17 @@
         ],
         "operations": [
           "page.get"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -201194,6 +201593,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -201209,6 +201609,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -201223,6 +201624,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -201836,6 +202238,7 @@
         "operations": [
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "plc.rack.execute"
         ]
       },
@@ -202061,6 +202464,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanLanguageTexts",
         "member": "Add",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanLanguageTexts.cs",
@@ -202155,6 +202569,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -202415,6 +202830,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -202748,6 +203164,25 @@
       },
       {
         "adapter": "EplanConnectionReader",
+        "member": "Interruption",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
+        ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
         "member": "Record",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
         "access": [
@@ -202757,6 +203192,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -202933,6 +203369,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -202961,6 +203398,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -202975,6 +203413,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -203924,6 +204363,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -203938,6 +204378,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -205026,6 +205467,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanSnapshotReader",
         "member": "_function",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanSnapshotReader.cs",
@@ -205040,6 +205492,19 @@
           "plan.step.execute",
           "plan.step.guard",
           "project.snapshot"
+        ]
+      }
+    ],
+    "P:Eplan.EplApi.DataModel.FunctionPropertyList.FUNC_PLCCHANNEL_DESIGNATION_CALCULATED": [
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       }
     ],
@@ -205439,6 +205904,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanLanguageTexts",
         "member": "Add",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanLanguageTexts.cs",
@@ -205568,6 +206044,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -205676,6 +206153,7 @@
           "set"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -205741,6 +206219,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -205811,6 +206290,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -205844,6 +206324,7 @@
           "set"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -207979,6 +208460,17 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
       }
     ],
     "P:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.DrawTextBox": [
@@ -208119,6 +208611,17 @@
           "action.try.plan",
           "api.try.execute",
           "api.try.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       }
     ],
@@ -208271,6 +208774,17 @@
         ],
         "operations": [
           "api.try.execute"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       }
     ],
@@ -208556,6 +209070,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanPlacementStyle",
         "member": "Apply",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementStyle.cs",
@@ -208634,6 +209159,17 @@
         ],
         "operations": [
           "graphic.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -219822,6 +220358,25 @@
       },
       {
         "adapter": "EplanConnectionReader",
+        "member": "Interruption",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
+        ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
         "member": "Record",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
         "access": [
@@ -219831,6 +220386,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -219959,6 +220515,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -220006,6 +220563,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -222163,6 +222721,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -222353,6 +222912,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -222941,12 +223501,14 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
           "device.get",
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "graphic.edit.plan",
           "macro.store",
           "object.find",
@@ -223132,6 +223694,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -223184,6 +223747,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -223688,6 +224252,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -223869,6 +224434,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -224432,6 +224998,38 @@
       },
       {
         "adapter": "EplanDrawingReader.Reading",
+        "member": "OutermostGroup",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "api.try.execute",
+          "api.try.plan",
+          "connection.create.execute",
+          "connection.create.plan",
+          "device.place.execute",
+          "device.place.plan",
+          "graphic.edit.plan",
+          "import.dxf.execute",
+          "import.dxf.plan",
+          "macro.insert.execute",
+          "macro.insert.plan",
+          "object.find",
+          "object.get",
+          "page.drawing.get",
+          "page.review",
+          "placement.delete.plan",
+          "placement.edit.plan",
+          "placement.text.create.execute",
+          "plan.step.execute",
+          "plc.rack.execute",
+          "plc.rack.plan",
+          "potential.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanDrawingReader.Reading",
         "member": "ReadPlacement",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
         "access": [
@@ -224514,6 +225112,18 @@
           "get"
         ],
         "operations": [
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "connection.create.execute",
           "placement.edit.plan"
         ]
       },
@@ -224992,6 +225602,25 @@
         ]
       },
       {
+        "adapter": "EplanConnectionReader",
+        "member": "Interruption",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
+        ]
+      },
+      {
         "adapter": "EplanCableGenerator",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Devices/EplanCableGenerator.cs",
@@ -225064,6 +225693,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -227890,6 +228520,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -228456,6 +229087,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -228624,6 +229256,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -228992,6 +229625,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -229192,6 +229826,30 @@
       {
         "adapter": "EplanProjectProperties",
         "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "get"
@@ -229604,7 +230262,7 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Id",
+        "member": "Definition",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "get"
@@ -229696,6 +230354,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -229905,6 +230564,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -230236,9 +230896,34 @@
       },
       {
         "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
         "member": "Write",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
+          "get",
           "set"
         ],
         "operations": [
@@ -230587,6 +231272,30 @@
         ]
       },
       {
+        "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
         "adapter": "EplanPropertyReadDefinition",
         "member": "Metadata",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Properties/EplanPropertyReadDefinition.cs",
@@ -230652,6 +231361,42 @@
         ],
         "operations": [
           "api.try.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -231286,6 +232031,17 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "Raw",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -231308,6 +232064,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -232981,6 +233738,7 @@
           "cable.renumber.plan",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -233375,6 +234133,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -233581,6 +234340,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -233781,6 +234541,38 @@
       },
       {
         "adapter": "EplanDrawingReader.Reading",
+        "member": "OutermostGroup",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "api.try.execute",
+          "api.try.plan",
+          "connection.create.execute",
+          "connection.create.plan",
+          "device.place.execute",
+          "device.place.plan",
+          "graphic.edit.plan",
+          "import.dxf.execute",
+          "import.dxf.plan",
+          "macro.insert.execute",
+          "macro.insert.plan",
+          "object.find",
+          "object.get",
+          "page.drawing.get",
+          "page.review",
+          "placement.delete.plan",
+          "placement.edit.plan",
+          "placement.text.create.execute",
+          "plan.step.execute",
+          "plc.rack.execute",
+          "plc.rack.plan",
+          "potential.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanDrawingReader.Reading",
         "member": "ReadPlacement",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
         "access": [
@@ -233864,6 +234656,17 @@
         ],
         "operations": [
           "modelview.create.execute"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "MarkUnprinted",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -234056,6 +234859,18 @@
           "get"
         ],
         "operations": [
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "connection.create.execute",
           "placement.edit.plan"
         ]
       },
@@ -235151,6 +235966,7 @@
           "get"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -236792,6 +237608,18 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
       }
     ],
     "P:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.GUIReadOnly": [
@@ -236805,6 +237633,18 @@
         ],
         "operations": [
           "api.try.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       }
     ],
@@ -236831,6 +237671,18 @@
           "project.update.execute",
           "project.update.plan"
         ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
       }
     ],
     "P:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.IdentifyingName": [
@@ -236847,7 +237699,7 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Id",
+        "member": "Definition",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "get"
@@ -236895,6 +237747,18 @@
         ],
         "operations": [
           "api.try.execute"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "get"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
         ]
       }
     ],
@@ -246622,6 +247486,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -247341,6 +248206,28 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -247804,6 +248691,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -247815,6 +248703,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -247941,6 +248830,17 @@
           "device.place.plan",
           "placement.edit.plan",
           "symbol.search"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -248230,6 +249130,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanPageTexts",
         "member": "Entries",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageTexts.cs",
@@ -248291,6 +249202,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -248352,6 +249264,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -248414,6 +249327,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -248524,13 +249438,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -248761,6 +249676,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanPageTexts",
         "member": "Entries",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageTexts.cs",
@@ -248797,6 +249723,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -248859,6 +249786,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -248946,13 +249874,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -249150,6 +250079,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -249507,6 +250437,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanPageTexts",
         "member": "Entries",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageTexts.cs",
@@ -249554,6 +250495,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -249690,13 +250632,14 @@
       },
       {
         "adapter": "EplanProjectProperties",
-        "member": "Write",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
         ],
         "operations": [
-          "project.update.execute"
+          "project.update.execute",
+          "project.update.plan"
         ]
       },
       {
@@ -250352,11 +251295,33 @@
       },
       {
         "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
         "member": "Prepare",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
         "access": [
           "type"
         ],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "ValueTuple",
+        "member": "Delta",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [],
         "operations": [
           "connection.create.execute",
           "placement.edit.plan"
@@ -251109,6 +252074,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -251300,6 +252266,30 @@
       {
         "adapter": "EplanProjectProperties",
         "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
@@ -252525,6 +253515,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -252588,6 +253579,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -252599,6 +253591,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -252623,6 +253616,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -252667,6 +253661,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -252681,6 +253676,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -253598,6 +254594,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -253626,6 +254623,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -253705,6 +254703,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -254097,6 +255096,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -254108,6 +255108,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -254122,6 +255123,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -254282,6 +255284,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -254320,6 +255323,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -254337,6 +255341,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -254410,6 +255415,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -254424,6 +255430,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -258120,6 +259127,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -258167,6 +259175,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -263453,6 +264462,17 @@
         ]
       },
       {
+        "adapter": "EplanPlacementRemover",
+        "member": "Remove",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementRemover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "placement.delete.plan"
+        ]
+      },
+      {
         "adapter": "ObjectKindDispatch",
         "member": "Matches",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Properties/ObjectKindDispatch.g.cs",
@@ -263581,12 +264601,14 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
           "device.get",
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "graphic.edit.plan",
           "macro.store",
           "object.find",
@@ -263771,6 +264793,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list",
           "device.place.execute",
           "device.place.plan",
@@ -263982,6 +265005,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -264033,6 +265057,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -264074,6 +265099,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -264297,6 +265323,7 @@
         "operations": [
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "plc.rack.execute"
         ]
       },
@@ -264462,6 +265489,17 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -264590,6 +265628,17 @@
       {
         "adapter": "EplanUnplacedFunctionRemover",
         "member": "Key",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanUnplacedFunctionRemover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "function.unplaced.delete.plan"
+        ]
+      },
+      {
+        "adapter": "EplanUnplacedFunctionRemover",
+        "member": "PinNames",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanUnplacedFunctionRemover.cs",
         "access": [
           "type"
@@ -265602,6 +266651,17 @@
         ]
       },
       {
+        "adapter": "EplanPageReviewReader",
+        "member": "StandInEvidence",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
         "adapter": "EplanSnapshotReader",
         "member": "FunctionObject",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanSnapshotReader.cs",
@@ -265732,6 +266792,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -265770,6 +266831,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.place.execute",
@@ -265798,6 +266860,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -267058,6 +268121,17 @@
           "api.try.execute",
           "api.try.plan"
         ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
       }
     ],
     "T:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.AlignmentType": [
@@ -267275,6 +268349,28 @@
         ],
         "operations": [
           "graphic.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "MarkUnprinted",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
+        "member": "Printed",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
         ]
       },
       {
@@ -271895,6 +272991,38 @@
       },
       {
         "adapter": "EplanDrawingReader.Reading",
+        "member": "OutermostGroup",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "api.try.execute",
+          "api.try.plan",
+          "connection.create.execute",
+          "connection.create.plan",
+          "device.place.execute",
+          "device.place.plan",
+          "graphic.edit.plan",
+          "import.dxf.execute",
+          "import.dxf.plan",
+          "macro.insert.execute",
+          "macro.insert.plan",
+          "object.find",
+          "object.get",
+          "page.drawing.get",
+          "page.review",
+          "placement.delete.plan",
+          "placement.edit.plan",
+          "placement.text.create.execute",
+          "plan.step.execute",
+          "plc.rack.execute",
+          "plc.rack.plan",
+          "potential.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanDrawingReader.Reading",
         "member": "Walk",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
         "access": [
@@ -271991,6 +273119,28 @@
         ],
         "operations": [
           "macro.store"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "ValueTuple",
+        "member": "Group",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
         ]
       },
       {
@@ -272418,12 +273568,14 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
           "device.get",
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "graphic.edit.plan",
           "macro.store",
           "object.find",
@@ -272598,6 +273750,25 @@
         ],
         "operations": [
           "connection.create.execute"
+        ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
+        "member": "Interruption",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
         ]
       },
       {
@@ -275794,6 +276965,17 @@
       },
       {
         "adapter": "EplanUnplacedFunctionRemover",
+        "member": "PinNames",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanUnplacedFunctionRemover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "function.unplaced.delete.plan"
+        ]
+      },
+      {
+        "adapter": "EplanUnplacedFunctionRemover",
         "member": "PlacementStatus",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanUnplacedFunctionRemover.cs",
         "access": [
@@ -276624,6 +277806,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -276668,6 +277851,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.list"
         ]
       },
@@ -276729,6 +277913,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -276764,6 +277949,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -276811,6 +277997,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -278118,6 +279305,7 @@
         "operations": [
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -278425,6 +279613,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -278477,6 +279666,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -278495,6 +279685,7 @@
           "cable.get",
           "cable.reassign.execute",
           "cable.reassign.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
@@ -278544,12 +279735,14 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.generate.execute",
           "connection.generate.plan",
           "connection.list",
           "device.get",
           "device.place.execute",
           "device.update.execute",
+          "function.unplaced.delete.plan",
           "graphic.edit.plan",
           "macro.store",
           "object.find",
@@ -279567,6 +280760,38 @@
       },
       {
         "adapter": "EplanDrawingReader.Reading",
+        "member": "OutermostGroup",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "api.try.execute",
+          "api.try.plan",
+          "connection.create.execute",
+          "connection.create.plan",
+          "device.place.execute",
+          "device.place.plan",
+          "graphic.edit.plan",
+          "import.dxf.execute",
+          "import.dxf.plan",
+          "macro.insert.execute",
+          "macro.insert.plan",
+          "object.find",
+          "object.get",
+          "page.drawing.get",
+          "page.review",
+          "placement.delete.plan",
+          "placement.edit.plan",
+          "placement.text.create.execute",
+          "plan.step.execute",
+          "plc.rack.execute",
+          "plc.rack.plan",
+          "potential.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanDrawingReader.Reading",
         "member": "Outline",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanDrawingReader.Reading.cs",
         "access": [
@@ -279942,6 +281167,17 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "MarkUnprinted",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -280071,6 +281307,18 @@
       },
       {
         "adapter": "EplanPlacementMover",
+        "member": "Groups",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "connection.create.execute",
+          "placement.edit.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementMover",
         "member": "Prepare",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementMover.cs",
         "access": [
@@ -280095,6 +281343,17 @@
       {
         "adapter": "EplanPlacementRemover",
         "member": "Prepare",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementRemover.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "placement.delete.plan"
+        ]
+      },
+      {
+        "adapter": "EplanPlacementRemover",
+        "member": "Remove",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Placement/EplanPlacementRemover.cs",
         "access": [
           "type"
@@ -282253,6 +283512,23 @@
       },
       {
         "adapter": "EplanActionRunner",
+        "member": "CheckConfiguration",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Api/EplanActionRunner.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "action.execute",
+          "action.plan",
+          "action.run",
+          "action.try.execute",
+          "action.try.plan",
+          "api.try.execute",
+          "api.try.plan"
+        ]
+      },
+      {
+        "adapter": "EplanActionRunner",
         "member": "Inspect",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Api/EplanActionRunner.cs",
         "access": [
@@ -282513,6 +283789,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "device.list"
         ]
       },
@@ -282527,6 +283804,7 @@
           "cable.get",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.list",
           "device.get",
           "device.update.execute",
@@ -283314,6 +284592,18 @@
       },
       {
         "adapter": "EplanProjectProperties",
+        "member": "Definition",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
         "member": "Id",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
@@ -283327,6 +284617,30 @@
       {
         "adapter": "EplanProjectProperties",
         "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
@@ -283394,6 +284708,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -283555,6 +284870,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -284330,6 +285646,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -284708,6 +286025,30 @@
       {
         "adapter": "EplanProjectProperties",
         "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
@@ -286116,6 +287457,42 @@
         ]
       },
       {
+        "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
         "adapter": "EplanProperties",
         "member": "Add",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Properties/EplanProperties.cs",
@@ -286174,6 +287551,30 @@
       }
     ],
     "T:Eplan.EplApi.DataModel.PropertyDefinition.PropertyType": [
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
       {
         "adapter": "EplanPropertyReadDefinition",
         "member": "Metadata",
@@ -286469,6 +287870,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -286893,6 +288295,17 @@
       },
       {
         "adapter": "EplanPageReviewReader",
+        "member": "Raw",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.Evidence.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "page.review"
+        ]
+      },
+      {
+        "adapter": "EplanPageReviewReader",
         "member": "Read",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Pages/EplanPageReviewReader.cs",
         "access": [
@@ -286915,6 +288328,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -286958,6 +288372,7 @@
           "cable.reassign.plan",
           "cable.renumber.execute",
           "cable.renumber.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -287038,7 +288453,55 @@
       },
       {
         "adapter": "EplanProjectProperties",
+        "member": "Kind",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
         "member": "Read",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Refusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Value",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
         "access": [
           "type"
@@ -288693,6 +290156,7 @@
           "cable.renumber.plan",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",
@@ -289233,6 +290697,7 @@
           "type"
         ],
         "operations": [
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.list",
@@ -289281,6 +290746,25 @@
         ],
         "operations": [
           "connection.create.execute"
+        ]
+      },
+      {
+        "adapter": "EplanConnectionReader",
+        "member": "Interruption",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Connections/EplanConnectionReader.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "cable.get",
+          "cable.reassign.execute",
+          "cable.reassign.plan",
+          "circuit.trace",
+          "connection.generate.execute",
+          "connection.generate.plan",
+          "connection.list",
+          "shield.create.execute",
+          "shield.create.plan"
         ]
       },
       {
@@ -291025,6 +292509,30 @@
         "operations": [
           "api.try.execute"
         ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "Definition",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
+      },
+      {
+        "adapter": "EplanProjectProperties",
+        "member": "UserDefinedRefusal",
+        "file": "src/EplanMcp.Bridge.Eplan/Adapters/Projects/EplanProjectProperties.cs",
+        "access": [
+          "type"
+        ],
+        "operations": [
+          "project.update.execute",
+          "project.update.plan"
+        ]
       }
     ],
     "T:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.Enums": [
@@ -292666,7 +294174,7 @@
       },
       {
         "adapter": "EplanActionRunner",
-        "member": "Inspect",
+        "member": "CheckConfiguration",
         "file": "src/EplanMcp.Bridge.Eplan/Adapters/Api/EplanActionRunner.cs",
         "access": [
           "type"
@@ -293317,6 +294825,7 @@
           "check.list",
           "check.run.execute",
           "check.run.plan",
+          "circuit.trace",
           "connection.create.execute",
           "connection.create.plan",
           "connection.generate.execute",

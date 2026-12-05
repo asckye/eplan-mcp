@@ -8,7 +8,7 @@ public interface ITextTranslator
 }
 
 /// <summary>
-/// Reads and sets a project's title block properties for eplan_project_update (ADR-0052), implemented by the EPLAN
+/// Reads and sets a project's properties for eplan_project_update (ADR-0052), implemented by the EPLAN
 /// adapter layer. Main thread only; <see cref="Write"/> only inside the write's transaction.
 /// </summary>
 public interface IProjectProperties
@@ -18,4 +18,11 @@ public interface IProjectProperties
 
     /// <summary>Sets the property; EPLAN refusing it is EPLAN_OPERATION_FAILED.</summary>
     public void Write(string projectPath, string key, string value);
+
+    /// <summary>
+    /// Why EPLAN does not let the call set <paramref name="value"/>: for a numbered code, number or date, its property definition
+    /// does not accept the value; for a user-defined property, its definition is read-only in the dialog, no longer used or
+    /// not a text. Null when nothing stands against it. Reads only.
+    /// </summary>
+    public string? Refusal(string projectPath, string key, string value);
 }

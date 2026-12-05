@@ -53,7 +53,7 @@ public sealed class ProjectUpdateExecuteOperation(IProjectCatalog catalog, IProj
                     throw new BridgeErrorException(ErrorReason.EplanOperationFailed, "EPLAN did not store a property as asked, so nothing was committed. metadata.property names it.",
                         retryable: false, new Dictionary<string, string> { ["property"] = key });
                 }
-                read.Add(new ProjectPropertyChange { Property = key, Previous = before, Value = actual });
+                read.Add(new ProjectPropertyChange { Property = key, Previous = before, Value = actual, Label = ProjectUpdateRequest.Label(key, actual) });
             }
             return read;
         });

@@ -171,6 +171,9 @@ internal sealed class PropertySchemaTools
         int major = int.Parse(PropertyCatalog.CatalogVersion.Split('.')[0], CultureInfo.InvariantCulture);
         bool allowed = PropertyWriteWhitelist.Entries.Keys.Any(k => k.EplanMajorVersion == major
             && k.ObjectType == entry.ObjectType && k.PropertyId == entry.PropertyId);
+        // Project properties are set by eplan_project_update, whose own shipped list (ADR-0052) decides.
+        bool project = major == 2026 && entry.ObjectType == "Project" && entry.PropertyId is { } number && ProjectWritableProperties.Kinds.ContainsKey(number);
+        allowed |= project;
         var item = new JsonObject
         {
             ["property_id"] = entry.PropertyId,
@@ -183,6 +186,8 @@ internal sealed class PropertySchemaTools
                 ["reason"] = allowed ? null : "not_in_shipped_whitelist",
             },
         };
+        if (project)
+        { item["write"]!["tool"] = ProjectWriteTools.UpdateTool; }
         if (detailed)
         {
             item["obsolete"] = entry.Obsolete;

@@ -1,5 +1,12 @@
 # [EPLAN API 笔记](../api-notes.md)：文字、图形与页面几何
 
+### A175. 热设计电压/频率的代码和模板自定义项目属性的识别名（2026-12-05，EPLAN 2026.0.3，官方文档与 XML；实机待验，见 large-pending）
+- **10310、10311 存整数代码：** XML `ProjectPropertyList.PROJECT_POWERDISSIPATION_VOLTAGE`/`_FREQUENCY` 返回 `System.Int64`，摘要只有 “Voltage/Frequency for calculating the power dissipation”。虚拟机项目砂型质量监控系统V2 读出 5 和 1，属性对话框显示 230V、50 Hz（绘图会话 2026-12-05 观察）。
+- **没有公开的代码表：** 官方帮助 `H:cabinetgui_h_verlustleistungberechnen`（2025、2026 相同）只拿 230 V、50 Hz 当例子；`H:cabinetgui_k_verlustleistungprinzip` 和 `cabinetgui_d_verlustleistungberechnen` 也没有列选项。API 的 `PropertyDefinition` 只有 `LowerBound`、`UpperBound`、`ValidateValue(PropertyValue)`，没有取下拉文字的方法（`GetAsDisplayString` 已过时）。所以 `ProjectWritableProperties.Coded` 只收看到过的两对，其他代码交给 `ValidateValue` 判断（日期 10026/10028/10161/10163 和小数 10312 也在规划时过一遍 `ValidateValue`）。补全代码表要在虚拟机对话框里逐个看下拉项。
+- **自定义属性的识别名：** `EplanProperties` 原先把定义的显示名放进 `name`，`AnyPropertyId.AsString`（识别名）丢了，`eplan_project_get` 详细结果里 `[EES] 版本`、`EPLAN PLC 回路` 等只有显示名，按 `ESS.Project.*` 写不到。现在另给 `identifyingName`；写入按项目的 `UserDefinedPropertyDefinitions` 找，不再限前缀。识别名的实际样子、这些属性的定义类型（文本还是多语言）、`GUIReadOnly` 的属性 API 是否照写，都要实机确认。负责人决定不写 `GUIReadOnly`、`DoNotUse`、`IsDeprecated` 和非文本的自定义属性（规划时按 `UserDefinedPropertyDefinition` 的标志拒绝）。
+- **日期和小数（XML）：** 10026、10028、10161、10163 是 `System.DateTime`，10312 是 `System.Double`；工具收 `YYYY-MM-DD` 和不变区域小数，空值写空的 `PropertyValue`。日期读回是否带时间分量、空值写入后是否读回为空，实机待验。
+- **证据：** `docs/tools/eplan_project_update.md`；Small `ProjectUpdateOperationTests`、`ProjectGetOperationTests`。
+
 ### A146. 模型视图页的绘图读取：对象多到超过回复上限，ViewPart 外框冷读和热读不同（2026-11-16，EPLAN 2026.0.3.25421，Electric P8，A 槽，示例项目 scratch 副本，只读）
 - **对象数：** 官方模型视图页 `=K2+B2.Y1&MTC1/1` 有 38507 个绘图对象，`=K2+B2.Y1&MTC1/4` 25965 个，`=GQA+B2.Y1&MTC1/1` 24817 个；整页的绘图证据有 17–26 MiB，超过插件与 Host 之间单条消息 16 MiB 的上限。插件以前照发，Host 判定通信出错就断开连接，AI 看到的是 `EPLAN_NOT_CONNECTED`。现在超限的回复改为 `RESOURCE_EXHAUSTED`，`eplan_page_get` 则只向插件要当前这一段（`drawingOffset`/`drawingLimit`），插件附上整页总数和全部对象的指纹，游标绑定在指纹上。
 - **ViewPart 外框：** 同一页连读两次，第一段里的 `ViewPart`（type 191）第一次读外框为空，第二次读回一个宽高为 0、正好在插入点上的“外框”；之后各段两次读取完全相同。两种读数都不提供插入点以外的信息，所以读取器把这种点状外框按空处理，否则对象摘要会变，第一次给出的游标在第二次读取时被判为过期。
@@ -133,7 +140,7 @@ eport-blocks-*.json`）。
 - **`Location` 的属性（实测）：** 1000 名称，1001 全名，1002 描述（多语言），1003 带前缀的全名（`+S1`），1004 块名，1005 使用次数（文本，如 `527`），1006 块编号（10002 =，10004 +，10006 &）。每个块有一个名称为空的对象，1003 只有前缀，1005 是 `*`。
 - **读写行为（LargeWrite，`StructureToolsTests`）：** `CreateLocation(块, "A", Back)` 和 `CreateLocation(块, "A.B", Back)` 都成功，后者同时有 `A`、`A.B` 两个对象。新建的标识 `IsUsed` 为 false，但有子标识的父标识为 true，所以要先删子标识；`GetLocationObjects` 不带参数时按块依次返回。一次调用多个 `CreateLocation` 和写描述，一次 Ctrl+Z 全部撤销；`Location.Remove()` 同样一次撤销恢复。创建、撤销、再创建、审批删除、撤销删除之后，再撤销一次（想撤销第二次创建）时弹"'撤销'冲突"（"步骤不存在"），EPLAN 随后阻塞；原因没有查明，不要假定能撤销过删除之前的步骤。
 - **结构标识符管理对话框：** `XPLEditorStart` 打开。输入中文时 EPLAN 按词典自动补其他语言，有歧义时弹"已找到的字"；API 写描述不会翻译，只存传入的语言。对话框只在没有工具时才值得驱动。
-- **标题栏字段的类型取自 XML 的 `ProjectPropertyList`：** 10011、10014、10030、10031、10032 多语言，其余文本；模板自定义的 `ESS.Project.*` 按 `IdentifyingName` 从 `Project.UserDefinedPropertyDefinitions` 取 ID，多语言。写入后报表页要 `eplan_report_update` 才变。
+- **标题栏字段的类型取自 XML 的 `ProjectPropertyList`：** 10011、10014、10030、10031、10032 多语言，其余文本；模板自定义的 `ESS.Project.*` 按 `IdentifyingName` 从 `Project.UserDefinedPropertyDefinitions` 取 ID，多语言（其他识别名见 A175）。写入后报表页要 `eplan_report_update` 才变。
 - **写项目属性 1230（只读的 `DESIGNATION_LOCATION_DESCR`）** 的探针运行时 EPLAN 崩溃（`0xc0000374`），具体哪一步没有查明。不要写只读的结构属性，也不要重复这个探针。
 - **预规划（新建 scratch 项目 CorePrePlan，已提交）：** 授权项 `Preplanning` 在 P8 和 Pro Panel 上都是 False，`PreplanningExport`、`PreplanningObjectsBase`、`PreplanningObjectsPID`、`PreplanningPID` 是 True（`new License().GetLicenseModules`：共 3214 项，2683 项可用）。尽管如此，20 个管段定义可读；`Page.Create(project, DocumentType.Planning, names)` 建 `&PRE/1`；`LockAllObjects` 后在 Transaction 内 `PlanningSegment.Create(definition)`、`new SegmentPlacement().Create(segment, page)`（放在 0,0）、`new SegmentDefinition().Create(name, parent)` 都成功，管段数 0→1。导入没有测试。
 - **`EPLREMOTE_PID` 指向已退出的进程时，** 远程客户端会连到另一个 EPLAN，读写的就是别的实例。先确认进程还在。

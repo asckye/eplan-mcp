@@ -1000,10 +1000,10 @@
       "operations": [
         "cable.get"
       ],
-      "apiIds": 75,
-      "operationGroups": 37,
+      "apiIds": 79,
+      "operationGroups": 39,
       "dataDictionary": 2,
-      "dependencies": 30,
+      "dependencies": 32,
       "actions": 0,
       "spec": "docs/tools/eplan_cable_get.md",
       "small": 2,
@@ -1020,10 +1020,10 @@
         "cable.reassign.execute",
         "cable.reassign.plan"
       ],
-      "apiIds": 123,
-      "operationGroups": 58,
+      "apiIds": 127,
+      "operationGroups": 60,
       "dataDictionary": 2,
-      "dependencies": 55,
+      "dependencies": 57,
       "actions": 0,
       "spec": "docs/tools/eplan_cable_reassign.md",
       "small": 0,
@@ -1128,10 +1128,10 @@
       "operations": [
         "circuit.trace"
       ],
-      "apiIds": 0,
-      "operationGroups": 0,
-      "dataDictionary": 0,
-      "dependencies": 0,
+      "apiIds": 89,
+      "operationGroups": 52,
+      "dataDictionary": 1,
+      "dependencies": 34,
       "actions": 0,
       "spec": "docs/tools/eplan_circuit_trace.md",
       "small": 0,
@@ -1147,8 +1147,8 @@
         "connection.create.plan",
         "project.get"
       ],
-      "apiIds": 413,
-      "operationGroups": 234,
+      "apiIds": 414,
+      "operationGroups": 235,
       "dataDictionary": 9,
       "dependencies": 141,
       "actions": 0,
@@ -1171,10 +1171,10 @@
         "connection.generate.execute",
         "connection.generate.plan"
       ],
-      "apiIds": 90,
-      "operationGroups": 41,
+      "apiIds": 95,
+      "operationGroups": 44,
       "dataDictionary": 1,
-      "dependencies": 45,
+      "dependencies": 47,
       "actions": 1,
       "spec": "docs/tools/eplan_connection_generate.md",
       "small": 8,
@@ -1204,10 +1204,10 @@
       "operations": [
         "connection.list"
       ],
-      "apiIds": 81,
-      "operationGroups": 46,
+      "apiIds": 85,
+      "operationGroups": 49,
       "dataDictionary": 1,
-      "dependencies": 32,
+      "dependencies": 33,
       "actions": 0,
       "spec": "docs/tools/eplan_connection_list.md",
       "small": 3,
@@ -2330,10 +2330,10 @@
       "operations": [
         "page.review"
       ],
-      "apiIds": 231,
-      "operationGroups": 141,
-      "dataDictionary": 3,
-      "dependencies": 74,
+      "apiIds": 247,
+      "operationGroups": 147,
+      "dataDictionary": 4,
+      "dependencies": 80,
       "actions": 0,
       "spec": "docs/tools/eplan_page_review.md",
       "small": 6,
@@ -2662,10 +2662,10 @@
         "placement.delete.execute",
         "placement.delete.plan"
       ],
-      "apiIds": 185,
-      "operationGroups": 106,
+      "apiIds": 192,
+      "operationGroups": 109,
       "dataDictionary": 2,
-      "dependencies": 68,
+      "dependencies": 72,
       "actions": 0,
       "spec": "docs/tools/eplan_placement_delete.md",
       "small": 6,
@@ -2682,8 +2682,8 @@
         "placement.edit.execute",
         "placement.edit.plan"
       ],
-      "apiIds": 484,
-      "operationGroups": 289,
+      "apiIds": 485,
+      "operationGroups": 290,
       "dataDictionary": 4,
       "dependencies": 181,
       "actions": 0,
@@ -2700,8 +2700,8 @@
         "connection.create.execute",
         "connection.create.plan"
       ],
-      "apiIds": 396,
-      "operationGroups": 224,
+      "apiIds": 397,
+      "operationGroups": 225,
       "dataDictionary": 9,
       "dependencies": 134,
       "actions": 0,
@@ -3022,13 +3022,13 @@
         "project.update.execute",
         "project.update.plan"
       ],
-      "apiIds": 64,
-      "operationGroups": 31,
+      "apiIds": 82,
+      "operationGroups": 40,
       "dataDictionary": 1,
-      "dependencies": 31,
+      "dependencies": 37,
       "actions": 0,
       "spec": "docs/tools/eplan_project_update.md",
-      "small": 1,
+      "small": 3,
       "medium": 0,
       "large": 1,
       "apiNotes": []
@@ -3356,10 +3356,10 @@
         "shield.create.execute",
         "shield.create.plan"
       ],
-      "apiIds": 125,
-      "operationGroups": 63,
+      "apiIds": 130,
+      "operationGroups": 66,
       "dataDictionary": 1,
-      "dependencies": 59,
+      "dependencies": 61,
       "actions": 0,
       "spec": "docs/tools/eplan_shield_create.md",
       "small": 0,
@@ -4215,6 +4215,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -4336,6 +4337,7 @@
         "eplan_macro_store",
         "eplan_object_find",
         "eplan_object_get",
+        "eplan_page_review",
         "eplan_placement_update",
         "eplan_plc_get",
         "eplan_plc_rack",
@@ -5248,6 +5250,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -5330,6 +5333,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -5537,6 +5541,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -5786,6 +5791,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -6050,6 +6056,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_context_get",
@@ -6089,6 +6096,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_context_get",
@@ -8409,6 +8417,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_place",
@@ -8447,6 +8456,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -8492,7 +8502,12 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_cable_get",
+        "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
+        "eplan_connection_generate",
+        "eplan_connection_list",
         "eplan_device_place",
         "eplan_graphic_edit",
         "eplan_import_dxf",
@@ -8502,6 +8517,7 @@
         "eplan_placement_update",
         "eplan_plc_rack",
         "eplan_rule_check",
+        "eplan_shield_create",
         "eplan_workflow_plan"
       ],
       "route": "dedicated"
@@ -8622,6 +8638,7 @@
         "eplan_cable_reassign",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -8690,6 +8707,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -8776,6 +8794,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -8821,7 +8840,12 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_cable_get",
+        "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
+        "eplan_connection_generate",
+        "eplan_connection_list",
         "eplan_device_place",
         "eplan_graphic_edit",
         "eplan_import_dxf",
@@ -8831,6 +8855,7 @@
         "eplan_placement_update",
         "eplan_plc_rack",
         "eplan_rule_check",
+        "eplan_shield_create",
         "eplan_workflow_plan"
       ],
       "route": "dedicated"
@@ -9395,6 +9420,7 @@
       "tools": [
         "eplan_api_try",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_place",
@@ -9416,6 +9442,7 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
+        "eplan_circuit_trace",
         "eplan_connection_list",
         "eplan_device_place",
         "eplan_plc_get"
@@ -9585,6 +9612,7 @@
         "eplan_cabinet_bind",
         "eplan_cabinet_list",
         "eplan_cable_generate",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -9644,6 +9672,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_get",
@@ -9867,6 +9896,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -14962,6 +14992,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_context_get",
         "eplan_device_get",
         "eplan_device_list",
@@ -14975,6 +15006,7 @@
         "eplan_macro_store",
         "eplan_modelview_create",
         "eplan_page_get",
+        "eplan_page_review",
         "eplan_placement_create",
         "eplan_plc_get",
         "eplan_plc_rack",
@@ -15103,6 +15135,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_get",
@@ -15243,6 +15276,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_context_get",
@@ -15400,6 +15434,7 @@
         "eplan_device_place",
         "eplan_device_update",
         "eplan_page_review",
+        "eplan_placement_delete",
         "eplan_plc_get",
         "eplan_plc_rack"
       ],
@@ -15466,6 +15501,7 @@
         "eplan_macro_store",
         "eplan_object_find",
         "eplan_object_get",
+        "eplan_page_review",
         "eplan_placement_edit",
         "eplan_placement_update",
         "eplan_plc_get",
@@ -15495,9 +15531,10 @@
       "status": "automated_test",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_placement_delete"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Function.ResetGraphicalTerminalsToConnectionPointsMapping",
@@ -15539,6 +15576,7 @@
       "tools": [
         "eplan_api_try",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_list",
         "eplan_device_get",
         "eplan_device_place",
@@ -15623,6 +15661,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_context_get",
@@ -15666,6 +15705,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -15759,6 +15799,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_list",
         "eplan_context_get",
         "eplan_device_get",
@@ -16097,6 +16138,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_list",
         "eplan_device_get",
         "eplan_device_place",
@@ -16118,6 +16160,7 @@
         "eplan_cable_generate",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_device_list",
         "eplan_device_place",
         "eplan_export_plc",
@@ -16136,6 +16179,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_list",
         "eplan_device_get",
         "eplan_device_place",
@@ -16158,6 +16202,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_get",
@@ -17318,9 +17363,10 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_page_review"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.DrawTextBox",
@@ -17397,7 +17443,8 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
-        "eplan_export_plc"
+        "eplan_export_plc",
+        "eplan_page_review"
       ],
       "route": "dedicated"
     },
@@ -17500,9 +17547,10 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_page_review"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.Graphics.GraphicalLayer.isValid",
@@ -17677,6 +17725,7 @@
         "eplan_api_try",
         "eplan_connection_create",
         "eplan_graphic_edit",
+        "eplan_page_review",
         "eplan_placement_create",
         "eplan_placement_edit",
         "eplan_placement_update"
@@ -20935,7 +20984,10 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
-        "eplan_graphic_edit"
+        "eplan_connection_create",
+        "eplan_graphic_edit",
+        "eplan_placement_edit",
+        "eplan_placement_update"
       ],
       "route": "dedicated"
     },
@@ -23691,6 +23743,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -24055,6 +24108,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -24105,6 +24159,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -24420,6 +24475,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_generate",
         "eplan_connection_list",
         "eplan_connection_route",
@@ -24433,6 +24489,7 @@
         "eplan_object_get",
         "eplan_page_review",
         "eplan_placement_create",
+        "eplan_placement_delete",
         "eplan_placement_edit",
         "eplan_plc_get",
         "eplan_plc_rack",
@@ -24469,6 +24526,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -24616,6 +24674,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_place",
@@ -24638,6 +24697,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_place",
@@ -25023,7 +25083,10 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
+        "eplan_connection_generate",
+        "eplan_connection_list",
         "eplan_device_get",
         "eplan_device_list",
         "eplan_device_place",
@@ -25052,6 +25115,7 @@
         "eplan_rule_check",
         "eplan_selection_get",
         "eplan_selection_set",
+        "eplan_shield_create",
         "eplan_terminal_renumber",
         "eplan_terminal_strip_get",
         "eplan_workflow_plan"
@@ -26804,6 +26868,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -27063,6 +27128,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -27205,6 +27271,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -27536,6 +27603,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -27675,6 +27743,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -28161,10 +28230,11 @@
         "eplan_api_try",
         "eplan_object_find",
         "eplan_object_get",
+        "eplan_project_update",
         "eplan_property_get",
         "eplan_property_set"
       ],
-      "route": "generic_read"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.PropertyDefinition.UpperBound",
@@ -28186,9 +28256,10 @@
       "status": "automated_test",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_project_update"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.PropertyValue.CopyTo",
@@ -28219,6 +28290,7 @@
         "eplan_page_get",
         "eplan_placement_create",
         "eplan_project_get",
+        "eplan_project_update",
         "eplan_property_get",
         "eplan_property_set"
       ],
@@ -28307,6 +28379,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -28468,6 +28541,7 @@
         "eplan_placement_update",
         "eplan_plc_rack",
         "eplan_potential_update",
+        "eplan_project_update",
         "eplan_property_get",
         "eplan_property_set",
         "eplan_rule_check",
@@ -28488,6 +28562,7 @@
         "eplan_object_get",
         "eplan_placement_update",
         "eplan_potential_update",
+        "eplan_project_update",
         "eplan_property_get",
         "eplan_property_set"
       ],
@@ -28506,6 +28581,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -28575,6 +28651,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -28639,9 +28716,10 @@
       "status": "automated_test",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_project_update"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.ProtectedGroup.Properties",
@@ -29461,6 +29539,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -29549,6 +29628,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_context_get",
@@ -29658,6 +29738,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -29976,6 +30057,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
         "eplan_device_place",
@@ -31099,9 +31181,10 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_project_update"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.GUIReadOnly",
@@ -31109,9 +31192,10 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_project_update"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.Id",
@@ -31161,9 +31245,10 @@
       "status": "live_verified",
       "partial": false,
       "tools": [
-        "eplan_api_try"
+        "eplan_api_try",
+        "eplan_project_update"
       ],
-      "route": "api_try_only"
+      "route": "dedicated"
     },
     {
       "unit": "O:Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.Project",
@@ -34197,6 +34282,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -73128,19 +73214,19 @@
   },
   "routes": {
     "api_try_only": {
-      "count": 2048,
-      "live_verified": 891
+      "count": 2040,
+      "live_verified": 886
     },
     "declined": {
       "count": 738,
       "live_verified": 0
     },
     "dedicated": {
-      "count": 648,
-      "live_verified": 441
+      "count": 657,
+      "live_verified": 446
     },
     "generic_read": {
-      "count": 115,
+      "count": 114,
       "live_verified": 0
     },
     "none": {
@@ -73184,19 +73270,19 @@
       "denominator": 5983,
       "routes": {
         "api_try_only": {
-          "count": 2310,
-          "live_verified": 898
+          "count": 2302,
+          "live_verified": 893
         },
         "declined": {
           "count": 814,
           "live_verified": 0
         },
         "dedicated": {
-          "count": 860,
-          "live_verified": 521
+          "count": 869,
+          "live_verified": 526
         },
         "generic_read": {
-          "count": 287,
+          "count": 286,
           "live_verified": 0
         },
         "none": {
@@ -73217,7 +73303,7 @@
       "denominator": 3109,
       "routes": {
         "api_try_only": {
-          "count": 972,
+          "count": 969,
           "live_verified": 84
         },
         "declined": {
@@ -73225,7 +73311,7 @@
           "live_verified": 0
         },
         "dedicated": {
-          "count": 409,
+          "count": 412,
           "live_verified": 176
         },
         "generic_read": {
@@ -73250,19 +73336,19 @@
       "denominator": 2636,
       "routes": {
         "api_try_only": {
-          "count": 1338,
-          "live_verified": 814
+          "count": 1333,
+          "live_verified": 809
         },
         "declined": {
           "count": 258,
           "live_verified": 0
         },
         "dedicated": {
-          "count": 451,
-          "live_verified": 345
+          "count": 457,
+          "live_verified": 350
         },
         "generic_read": {
-          "count": 255,
+          "count": 254,
           "live_verified": 0
         },
         "none": {

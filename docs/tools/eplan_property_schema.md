@@ -30,7 +30,7 @@ P2 不接受 `target` 或 `project`，未知参数返回 `INVALID_ARGUMENT`：�
 ## 3. 输出
 `outputSchema` 声明 `{catalog_version, object_type, items, total, nextCursor, truncated}`，属性定义字段使用 snake_case。
 每项包含 `property_id`（无公开 ID 时 null）、`property_name`、`read`（readable 或发布的拒绝分类）、`write`（`write_allowed`、`api_writable`、`reason`）。
-`write_allowed` 只查询发布白名单的版本/对象/ID；仅 EPLAN 2026 Function 的 20011、20027 为 true（`B1`，P7 Large 已验证），其余 false；`api_writable` 始终 null。
+`write_allowed` 只查询发布白名单的版本/对象/ID：EPLAN 2026 Function 按 `PropertyWriteWhitelist`（20011、20027 等，`B1`/`B8`）；Project 按 `eplan_project_update` 的清单（ADR-0052），这些行的 `write` 另带 `tool: "eplan_project_update"`。其余 false；`api_writable` 始终 null。
 detailed 增加 `obsolete`、`definition`、`source`、`version`、`runtime_differences`；definition 使用既有元数据 DTO，所有未知类型、边界、索引、单位、语言、许可等字段显式为 null。
 来源为 `catalog/eplan-2026.0.3/data-dictionary.jsonl`，版本为 2026.0.3；没有运行时比较，`runtime_differences` 为 null。
 按 numeric ID 升序、null ID 最后、正式名称 Ordinal 排序；`total` 是筛选后的定义行数，不是实例值或全项目总数。

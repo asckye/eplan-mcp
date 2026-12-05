@@ -1,11 +1,9 @@
 # EPLAN API 覆盖报告
 
-> **Bridge 扫描已过期**：`catalog/mapping/bridge-usage.json` 是 2026-11-26 按 Bridge 源码 1acd0bb9a 扫描的，之后 `src/EplanMcp.Bridge.Eplan`、`src/EplanMcp.Bridge.Core` 或 `OperationNames` 有了改动。下面与 Bridge 有关的数字可能已经不准；在装有 EPLAN 的机器上（EPLAN 不必运行）运行 `dotnet run --project eng/coverage -- scan`，再提交更新后的文件。
-
-**操作层 4014 组：专用工具 648，通用读取 115，仅通用入口 2048，仅状态覆盖 7，其他可调用 10，明确不做 738，到不了 448；实机验证 1332**
+**操作层 4014 组：专用工具 657，通用读取 114，仅通用入口 2040，仅状态覆盖 7，其他可调用 10，明确不做 738，到不了 448；实机验证 1332**
 
 > 由 `dotnet run --project eng/coverage -- generate` 从仓库中的文件生成，不要手工修改；CI 用 `check` 核对它与输入一致。机器可读的同一份数据在 `catalog/coverage.json`。说明见 [catalog/README.md](../../catalog/README.md)。
-> 输入：目录 `catalog/eplan-2026.0.3/`（SDK 部分已提交，action 部分已提交）；`catalog/mapping/bridge-usage.json`（2026-11-26 在 EPLAN 2026.0.3.25421 的程序集上扫描，Bridge 源码 1acd0bb9a）；`catalog/mapping/tools.json`；`catalog/mapping/overlay.yaml`；`catalog/mapping/api-totals.json`。
+> 输入：目录 `catalog/eplan-2026.0.3/`（SDK 部分已提交，action 部分已提交）；`catalog/mapping/bridge-usage.json`（2026-12-05 在 EPLAN 2026.0.3.25421 的程序集上扫描，Bridge 源码 59acf570 + uncommitted changes）；`catalog/mapping/tools.json`；`catalog/mapping/overlay.yaml`；`catalog/mapping/api-totals.json`。
 
 ## 口径
 - 可调用汇总与既有 implemented 使用同一操作层分母（含 overlay 排除）：tools 沿用 implemented（包含基础设施路径），api_try 为生成清单中 read/write 的组与 ApiTryCatalog.PropertyGroups 的去重并集，callable 为 tools ∪ api_try。可调用表示有试调用入口，仍需相应开关、scratch、参数上下文与审批，不代表实机成功；不改变单元状态或实机证据。
@@ -14,9 +12,9 @@
 
 | 路线 | 组数 | 占 4014 的比例 | 实机验证组数 |
 |---|---:|---:|---:|
-| 专用工具（dedicated） | 648 | 648 / 4014（16.1%） | 441 |
-| 通用读取（generic_read） | 115 | 115 / 4014（2.9%） | 0 |
-| 仅通用入口（api_try_only） | 2048 | 2048 / 4014（51.0%） | 891 |
+| 专用工具（dedicated） | 657 | 657 / 4014（16.4%） | 446 |
+| 通用读取（generic_read） | 114 | 114 / 4014（2.8%） | 0 |
+| 仅通用入口（api_try_only） | 2040 | 2040 / 4014（50.8%） | 886 |
 | 仅状态覆盖（state_only） | 7 | 7 / 4014（0.2%） | 0 |
 | 其他可调用（other） | 10 | 10 / 4014（0.2%） | 0 |
 | 明确不做（declined） | 738 | 738 / 4014（18.4%） | 0 |
@@ -39,13 +37,13 @@
 - 工具级的证据代表工具到达的全部单元，所以 automated_test 和 live_verified 是上限：一次实机运行不一定走到工具的每个分支。到达关系也偏向"可能到达"：扫描判断不了的分支都算到达。
 
 ## 1. Bridge 用到的 EPLAN API
-Bridge 共用到 14218 个 ID（方法 1418，属性 1925，类型 659，字段和枚举值 10199，action 17），其中 14195 个能被某个 Bridge 操作到达，23 个只属于基础设施。按命名空间：
+Bridge 共用到 14220 个 ID（方法 1419，属性 1926，类型 659，字段和枚举值 10199，action 17），其中 14197 个能被某个 Bridge 操作到达，23 个只属于基础设施。按命名空间：
 
 | 命名空间 | ID 数 |
 |---|---:|
 | `Eplan.EplApi.ApplicationFramework` | 32 |
 | `Eplan.EplApi.Base` | 979 |
-| `Eplan.EplApi.DataModel` | 8624 |
+| `Eplan.EplApi.DataModel` | 8626 |
 | `Eplan.EplApi.DataModel.E3D` | 562 |
 | `Eplan.EplApi.DataModel.EObjects` | 124 |
 | `Eplan.EplApi.DataModel.Graphics` | 672 |
@@ -89,10 +87,10 @@ action 注册总数 2498；Actions 区段 2213、交互 268、程序集 action 4
 
 | 成员种类 | 全量分母 | 专用工具 | 通用读取 | 仅通用入口 | 仅状态覆盖 | 其他可调用 | 到不了 | 实机验证合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 方法 | 3109 | 409 / 176 | 32 / 0 | 972 / 84 | 7 / 0 | 14 / 0 | 556 / 0 | 1119 / 0 | 260 |
-| 普通属性 | 2636 | 451 / 345 | 255 / 0 | 1338 / 814 | 0 / 0 | 0 / 0 | 258 / 0 | 334 / 0 | 1159 |
+| 方法 | 3109 | 412 / 176 | 32 / 0 | 969 / 84 | 7 / 0 | 14 / 0 | 556 / 0 | 1119 / 0 | 260 |
+| 普通属性 | 2636 | 457 / 350 | 254 / 0 | 1333 / 809 | 0 / 0 | 0 / 0 | 258 / 0 | 334 / 0 | 1159 |
 | 其他成员 | 238 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 238 / 0 | 0 |
-| 合计 | 5983 | 860 / 521 | 287 / 0 | 2310 / 898 | 7 / 0 | 14 / 0 | 814 / 0 | 1691 / 0 | 1419 |
+| 合计 | 5983 | 869 / 526 | 286 / 0 | 2302 / 893 | 7 / 0 | 14 / 0 | 814 / 0 | 1691 / 0 | 1419 |
 
 Bridge 用到、目录中却没有的 ID（1 个）：`A:XEsUndoAction`。
 
@@ -221,15 +219,15 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_cabinet_bind | write | project.get | 62 | 33 | 0 | 29 | 0 | 2/1/0 | — | — |
 | eplan_cabinet_list | read | project.get | 62 | 33 | 0 | 29 | 0 | 1/1/1 | — | — |
 | eplan_cable_generate | destructive | cable.generate.execute<br>cable.generate.plan | 123 | 58 | 2 | 53 | 1 | 3/2/1 | A24 A30 A31 | — |
-| eplan_cable_get | read | cable.get | 75 | 37 | 2 | 30 | 0 | 2/2/4 | A24 | — |
-| eplan_cable_reassign | destructive | cable.reassign.execute<br>cable.reassign.plan | 123 | 58 | 2 | 55 | 0 | 0/0/2 | — | — |
+| eplan_cable_get | read | cable.get | 79 | 39 | 2 | 32 | 0 | 2/2/4 | A24 | — |
+| eplan_cable_reassign | destructive | cable.reassign.execute<br>cable.reassign.plan | 127 | 60 | 2 | 57 | 0 | 0/0/2 | — | — |
 | eplan_cable_renumber | destructive | cable.renumber.execute<br>cable.renumber.plan | 139 | 71 | 2 | 63 | 1 | 0/1/1 | A24 | 2026-10-21 pass（api-notes A24） |
 | eplan_check_list | read | check.list | 31 | 16 | 0 | 15 | 0 | 2/4/4 | A12 | 2026-10-20 pass（api-notes A20） |
 | eplan_check_run | write | check.run.execute<br>check.run.plan | 77 | 35 | 0 | 40 | 2 | 0/1/4 | A11 A16 A20 | 2026-10-20 pass_with_findings（api-notes A20） |
-| eplan_circuit_trace | read | circuit.trace | 0 | 0 | 0 | 0 | 0 | 0/0/0 | — | — |
-| eplan_connection_create | write | connection.create.execute<br>connection.create.plan<br>project.get | 413 | 234 | 9 | 141 | 0 | 8/11/18 | A52 A55 A86 A93 A94 | — |
-| eplan_connection_generate | write | connection.generate.execute<br>connection.generate.plan | 90 | 41 | 1 | 45 | 1 | 8/2/13 | A3 A11 A13 A14 A19 | 2026-10-20 pass_with_findings（api-notes A19） |
-| eplan_connection_list | read | connection.list | 81 | 46 | 1 | 32 | 0 | 3/5/9 | — | 2026-10-20 pass（api-notes A19） |
+| eplan_circuit_trace | read | circuit.trace | 89 | 52 | 1 | 34 | 0 | 0/0/0 | — | — |
+| eplan_connection_create | write | connection.create.execute<br>connection.create.plan<br>project.get | 414 | 235 | 9 | 141 | 0 | 8/11/18 | A52 A55 A86 A93 A94 | — |
+| eplan_connection_generate | write | connection.generate.execute<br>connection.generate.plan | 95 | 44 | 1 | 47 | 1 | 8/2/13 | A3 A11 A13 A14 A19 | 2026-10-20 pass_with_findings（api-notes A19） |
+| eplan_connection_list | read | connection.list | 85 | 49 | 1 | 33 | 0 | 3/5/9 | — | 2026-10-20 pass（api-notes A19） |
 | eplan_connection_number | destructive | connection.number.execute<br>connection.number.plan | 95 | 41 | 1 | 52 | 1 | 1/1/1 | A24 | — |
 | eplan_connection_route | write | connection.route.execute<br>connection.route.plan | 69 | 38 | 0 | 31 | 0 | 0/1/0 | A1 | — |
 | eplan_context_get | read | project.snapshot | 99 | 41 | 4 | 32 | 0 | 3/5/3 | A20 A33 A34 A35 A36 A39 | — |
@@ -282,7 +280,7 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_page_list | read | page.list | 43 | 20 | 1 | 22 | 0 | 16/7/24 | A11 | 2026-10-20 pass_with_findings（api-notes A17） |
 | eplan_page_open | read | page.open | 27 | 14 | 0 | 13 | 0 | 6/2/7 | A54 | — |
 | eplan_page_renumber | destructive | page.renumber.execute<br>page.renumber.plan | 72 | 29 | 0 | 42 | 1 | 2/2/2 | A18 A20 | 2026-10-20 pass（api-notes A20） |
-| eplan_page_review | read | page.review | 231 | 141 | 3 | 74 | 0 | 6/2/10 | A41 A64 A65 A72 A73 | — |
+| eplan_page_review | read | page.review | 247 | 147 | 4 | 80 | 0 | 6/2/10 | A41 A64 A65 A72 A73 | — |
 | eplan_page_text_replace | write | page.text.replace.execute<br>page.text.replace.plan | 79 | 38 | 0 | 41 | 0 | 2/2/1 | A41 | — |
 | eplan_page_update | write | page.update.execute<br>page.update.plan | 81 | 41 | 1 | 38 | 0 | 4/5/6 | A7 A13 A36 A49 | 2026-10-20 pass（api-notes A17） |
 | eplan_part_build | destructive | part.import.execute<br>part.import.plan<br>part.search | 70 | 23 | 2 | 30 | 0 | 2/1/1 | A30 | — |
@@ -294,9 +292,9 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_placeholder_apply | write | placeholder.apply.execute<br>placeholder.apply.plan | 74 | 39 | 0 | 35 | 0 | 1/1/1 | A14 A33 | 2026-10-22 pass_with_findings（Large 测试 README；api-notes A33） |
 | eplan_placeholder_list | read | placeholder.list | 46 | 27 | 0 | 19 | 0 | 1/1/1 | A11 A14 A33 | 2026-10-22 pass_with_findings（Large 测试 README） |
 | eplan_placement_create | write | page.drawing.get<br>page.get<br>placement.text.create.execute<br>placement.text.create.plan<br>project.get | 339 | 202 | 3 | 125 | 0 | 10/3/20 | A54 A88 | — |
-| eplan_placement_delete | destructive | function.unplaced.delete.execute<br>function.unplaced.delete.plan<br>placement.delete.execute<br>placement.delete.plan | 185 | 106 | 2 | 68 | 0 | 6/1/5 | A87 | — |
-| eplan_placement_edit | destructive | placement.edit.execute<br>placement.edit.plan | 484 | 289 | 4 | 181 | 0 | 3/3/2 | — | — |
-| eplan_placement_update | write | connection.create.execute<br>connection.create.plan | 396 | 224 | 9 | 134 | 0 | 10/3/4 | A57 A72 A76 | — |
+| eplan_placement_delete | destructive | function.unplaced.delete.execute<br>function.unplaced.delete.plan<br>placement.delete.execute<br>placement.delete.plan | 192 | 109 | 2 | 72 | 0 | 6/1/5 | A87 | — |
+| eplan_placement_edit | destructive | placement.edit.execute<br>placement.edit.plan | 485 | 290 | 4 | 181 | 0 | 3/3/2 | — | — |
+| eplan_placement_update | write | connection.create.execute<br>connection.create.plan | 397 | 225 | 9 | 134 | 0 | 10/3/4 | A57 A72 A76 | — |
 | eplan_plan_apply | destructive | — | 0 | 0 | 0 | 0 | 0 | 2/8/5 | A14 A17 A39 | — |
 | eplan_plan_get | read | —（P12 仅查询 Host 计划快照；同会话归属、分页、片段、预算和只读 Resource，不访问 Bridge；stateless HTTP 拒绝。） | 0 | 0 | 0 | 0 | 0 | 6/6/3 | — | — |
 | eplan_plc_generate | write | plc.generate.execute<br>plc.generate.plan | 62 | 31 | 0 | 30 | 1 | 0/0/1 | — | — |
@@ -311,7 +309,7 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_project_open | write | project.open.execute<br>project.open.plan | 19 | 7 | 0 | 12 | 0 | 0/0/3 | A41 | — |
 | eplan_project_rename | destructive | project.rename.execute<br>project.rename.plan | 32 | 14 | 0 | 18 | 0 | 0/0/0 | A18 | — |
 | eplan_project_translate | destructive | project.translate.execute<br>project.translate.plan | 84 | 38 | 2 | 42 | 2 | 0/1/1 | A11 A14 A25 A28 | — |
-| eplan_project_update | write | project.update.execute<br>project.update.plan | 64 | 31 | 1 | 31 | 0 | 1/0/1 | — | — |
+| eplan_project_update | write | project.update.execute<br>project.update.plan | 82 | 40 | 1 | 37 | 0 | 3/0/1 | — | — |
 | eplan_property_get | read | project.get<br>property.read | 385 | 221 | 1 | 162 | 0 | 3/2/4 | A36 A44 | — |
 | eplan_property_schema | read | — | 0 | 0 | 0 | 0 | 0 | 3/1/0 | — | — |
 | eplan_property_set | write | project.get<br>property.set.execute<br>property.set.plan | 426 | 239 | 1 | 183 | 0 | 4/1/3 | A36 A44 A48 A95 B13 | — |
@@ -327,7 +325,7 @@ API ID 是工具经 Bridge 操作到达的全部 ID；操作层、数据字典�
 | eplan_session_select | read | —（只在 Host 中运行：在已发现的 EPLAN 实例中选一个，不调用 Bridge 操作） | 0 | 0 | 0 | 0 | 0 | 2/2/2 | — | 2026-10-19 pass（api-notes A12） |
 | eplan_session_start | write | — | 0 | 0 | 0 | 0 | 0 | 0/0/0 | — | — |
 | eplan_session_status | read | —（只在 Host 中运行：读 Bridge 的握手，不调用 Bridge 操作） | 0 | 0 | 0 | 0 | 0 | 4/4/10 | — | 2026-10-18 pass（api-notes A10） |
-| eplan_shield_create | write | shield.create.execute<br>shield.create.plan | 125 | 63 | 1 | 59 | 0 | 0/0/1 | — | — |
+| eplan_shield_create | write | shield.create.execute<br>shield.create.plan | 130 | 66 | 1 | 61 | 0 | 0/0/1 | — | — |
 | eplan_structure_delete | destructive | structure.delete.execute<br>structure.delete.plan | 73 | 32 | 1 | 39 | 0 | 0/0/1 | — | — |
 | eplan_structure_list | read | structure.list | 30 | 13 | 1 | 15 | 0 | 0/0/2 | — | — |
 | eplan_structure_rename | destructive | structure.rename.execute<br>structure.rename.plan | 73 | 32 | 1 | 39 | 0 | 0/0/1 | — | — |

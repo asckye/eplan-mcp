@@ -643,6 +643,8 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
             PageTextReplaceTools.Tool => 1050,
             AssetTools.SearchTool => 1100,
             AssetTools.UpdateTool => 1150,
+            // 2026-12-05: id or identifying name per entry, and the value formats of dates, numbers and codes (ADR-0052).
+            ProjectWriteTools.UpdateTool => 1150,
             ProjectCreateTools.CreateTool => 1100,
             ActionCatalogTools.SearchTool => 1150,
             ContextTools.GetTool => 2800,

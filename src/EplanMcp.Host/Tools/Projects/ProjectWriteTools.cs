@@ -10,7 +10,7 @@ using ModelContextProtocol.Server;
 
 namespace EplanMcp.Host.Tools;
 
-/// <summary>Setting a project's title block properties (ADR-0052, docs/tools/eplan_project_update.md), through <see cref="WritePipeline"/> like every write.</summary>
+/// <summary>Setting a project's properties (ADR-0052, docs/tools/eplan_project_update.md), through <see cref="WritePipeline"/> like every write.</summary>
 [McpServerToolType]
 internal sealed class ProjectWriteTools
 {
@@ -20,14 +20,14 @@ internal sealed class ProjectWriteTools
 
     [McpServerTool(
         Name = UpdateTool,
-        Title = "Set the title block properties of an EPLAN project",
+        Title = "Set the properties of an EPLAN project",
         ReadOnly = false,
         Destructive = false,
         Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true,
         OutputSchemaType = typeof(ProjectUpdateResult))]
-    [Description("Sets title block project properties: description, company, address, creator. Previews by default. One undo; approval outside scratch.")]
+    [Description("Sets project properties: title block, customer, creator, dates, thermal design, user-defined ones by identifying name. Previews by default. One undo; approval outside scratch.")]
     public static async Task<CallToolResult> UpdateAsync(
         WritePipeline pipeline,
         [Description("Open project")] string project,
@@ -87,16 +87,16 @@ internal sealed class ProjectWriteTools
     /// <summary>One element of eplan_project_update's <c>properties</c>.</summary>
     internal sealed class ProjectPropertyInput
     {
-        [Description("Property number; list in eplan_tool_usage. Omit when name is given")]
+        [Description("Property number (list: eplan_tool_usage); omit with name")]
         [JsonPropertyName("id")]
         public int? Id { get; set; }
 
-        [Description("Template property: ESS.Project.*")]
+        [Description("User-defined: identifyingName from eplan_project_get detailed")]
         [JsonPropertyName("name")]
         public string? Name { get; set; }
 
         [Required]
-        [Description("New text, max 500 chars; empty clears; 10011/10014/10030/10031/10032 also take zh_CN@text;en_US@text;")]
+        [Description("Max 500 chars; empty clears. Multi-language ones also take zh_CN@a;en_US@b;. Dates YYYY-MM-DD; 10312 decimal; 10310/10311 code or label")]
         [JsonPropertyName("value")]
         public string Value { get; set; } = string.Empty;
     }

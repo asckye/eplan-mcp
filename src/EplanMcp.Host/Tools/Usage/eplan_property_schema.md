@@ -16,7 +16,7 @@ Choose an exact object_type from the input enum. Use either properties or name_c
 
 - catalog_version and object_type identify the shipped dictionary; items are ordered by numeric ID, null IDs last, then formal name.
 - property_id can be null when no public ID exists. read is readable or the shipped refusal category; it does not prove an instance adapter exists or has been live verified.
-- write.write_allowed comes only from the shipped whitelist (all false today); api_writable is null without runtime metadata. reason explains a denied write.
+- write.write_allowed comes only from shipped lists: the Function whitelist, and for object_type Project the list of eplan_project_update, whose rows also carry write.tool = "eplan_project_update". api_writable is null without runtime metadata. reason explains a denied write.
 - detailed adds obsolete, definition, source, version and runtime_differences. Unknown definition fields and runtime_differences are explicitly null, never unrestricted.
 - total counts matching definitions. truncated and nextCursor indicate more rows, including budget cuts. Concise fits about 5k tokens; detailed fits 20k, counting both JSON copies and the summary.
 - An optional selector index is checked as int32 only; it does not expand rows or establish instance bounds.
