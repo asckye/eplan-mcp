@@ -82,7 +82,7 @@ internal sealed class ObjectReadTools
             {
                 result["truncated"] = more;
                 result["nextCursor"] = more ? digest + ":" + paging.Encode(seen, PropertyGetPaging.Hash(binding + digest)) : null;
-                return ToolResults.Success(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Read {items.Count} rows."), result);
+                return ToolResults.Success(Summary(items.Count, more), result);
             }
             do
             {
@@ -145,4 +145,8 @@ internal sealed class ObjectReadTools
         }
         catch (BridgeCallException ex) { return ToolResults.Error(ex.Error); }
     }
+
+    /// <summary>The first text block: the row count, and how to continue when rows remain.</summary>
+    private static string Summary(int rows, bool more) => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        $"Read {rows} rows.{(more ? " More remain: repeat the same arguments with cursor set to nextCursor." : string.Empty)}");
 }

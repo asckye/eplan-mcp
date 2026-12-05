@@ -18,6 +18,7 @@
 
 ### 修复
 
+- 经虚拟机 HTTP 端点调用时，`eplan_object_find`、`eplan_object_get` 和 `eplan_property_get` 的续读游标总是报"无效"：无状态 HTTP 为每个请求新建会话，按会话生成的签名密钥每次都不同。HTTP 端点现在用一个 Host 级密钥签名，游标仍绑定查询并在十分钟后过期。`eplan_object_find` 截断时摘要会提示用 `nextCursor` 续读（drawing-rules 记录的"约 36 条截断且不能续读"即此问题）。
 - `eplan_connection_create` 在 `generate: true` 时把页面上已有的 `autoconnect_break`（`SPECIAL/ACBP`）当作断点：不再预测连到它或穿过它的自动连线，也不再把它两侧的引脚算作连通。以前在两排端子之间已放了断点的页上，于出线端放中断点会预测出两排之间的竖线，EPLAN 实际不画，于是整次写入回滚（2026-12-05 报告）。预测与实际不一致仍然回滚。
 
 ## [1.2.0] - 2026-12-04

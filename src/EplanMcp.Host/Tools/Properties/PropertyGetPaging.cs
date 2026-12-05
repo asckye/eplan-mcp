@@ -6,12 +6,17 @@ using ModelContextProtocol.Server;
 
 namespace EplanMcp.Host.Tools;
 
-/// <summary>Per-connection signing keys; only detached row fingerprints cross calls.</summary>
-internal sealed class PropertyGetPaging(TimeProvider clock)
+/// <summary>
+/// Per-connection signing keys; only detached row fingerprints cross calls. A stateless transport (the VM's HTTP
+/// endpoint) makes a new <see cref="McpServer"/> for every request, so a per-connection key could never verify the
+/// cursor it signed: there one Host-wide key signs every cursor, still bound to its query and ten-minute expiry.
+/// </summary>
+internal sealed class PropertyGetPaging(TimeProvider clock, bool hostWide = false)
 {
     private readonly ConditionalWeakTable<McpServer, PropertySchemaPaging> _sessions = new();
+    private readonly PropertySchemaPaging _host = new(clock);
 
-    internal PropertySchemaPaging For(McpServer server) => _sessions.GetValue(
+    internal PropertySchemaPaging For(McpServer server) => hostWide ? _host : _sessions.GetValue(
         server.Services?.GetService(typeof(McpServer)) as McpServer ?? server, _ => new(clock));
 
     internal static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

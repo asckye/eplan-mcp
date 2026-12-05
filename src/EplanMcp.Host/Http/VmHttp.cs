@@ -42,6 +42,8 @@ internal static class VmHttp
         builder.Services.AddSingleton<IHttpContextAccessor>(accessor).AddSingleton(caller);
         builder.Services.AddSingleton(locations).AddSingleton(config).AddSingleton(new ToolProfileChoice(ToolProfile.Full));
         builder.Services.AddSingleton<IHostedService, HttpServiceStateStore>();
+        // Stateless: every request has its own McpServer, so paged reads sign their cursors with one Host-wide key.
+        builder.Services.AddSingleton(provider => new PropertyGetPaging(provider.GetRequiredService<TimeProvider>(), hostWide: true));
         builder.Services.AddEplanMcp().WithHttpTransport(http => http.SessionMode = HttpServerSessionMode.Stateless)
             .WithRequestFilters(filters => filters.AddCallToolFilter(caller.Capture));
         if (pinned is not { } target)

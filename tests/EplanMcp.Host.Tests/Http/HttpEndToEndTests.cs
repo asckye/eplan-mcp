@@ -68,6 +68,19 @@ public sealed class HttpEndToEndTests : IAsyncLifetime
     }
 
     [Fact]
+    public void PagedReadCursors_VerifyAcrossStatelessRequests()
+    {
+        // Each stateless request has its own McpServer; a cursor signed in one request must verify in the next
+        // (eplan_object_find, eplan_object_get and eplan_property_get over the VM endpoint, 2026-12-05).
+        var paging = _app!.Services.GetRequiredService<PropertyGetPaging>();
+        string cursor = paging.For(null!).Encode(34, "query");
+        var violations = new List<string>();
+
+        Assert.Equal(34, paging.For(null!).Offset(cursor, "query", violations));
+        Assert.Empty(violations);
+    }
+
+    [Fact]
     public async Task HealthEndpoint_ReturnsOkWithoutKey()
     {
         using HttpResponseMessage response = await _http.GetAsync("/health", Token);
