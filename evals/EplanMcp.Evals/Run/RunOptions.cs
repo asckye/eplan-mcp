@@ -13,8 +13,9 @@ internal sealed record RunOptions(string? Tasks, string? Set, string? Task, int 
     public const int MaxRepeat = 10;
 
     /// <summary>
-    /// Plugin files (.eplanpack) installed into the run's own eplanmcp data root before any attempt, with
+    /// Plugin files (.eplanpack) that are not built in, installed into the run's own eplanmcp data root before any attempt, with
     /// <c>eplanmcp pack install</c>: an unattended run has no one to approve a non-builtin install in EPLAN (stage 3, 2026-11-10).
+    /// Built-in plugins need no option: the model installs them with eplan_pack_install.
     /// </summary>
     public IReadOnlyList<string> InstallPacks { get; init; } = [];
 

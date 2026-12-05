@@ -12,6 +12,10 @@
 - Claude Code 插件新增 Skill `eplan-tia-sync`：EPLAN 一侧用 `eplan_plc_get` 和 `eplan_export_plc` 的 AML，TIA Portal 一侧用 TIA MCP 服务器的设备树、I/O 地址、变量表和设备 AML，按机架槽位、订货号、地址、符号和注释逐项比对，给出差异清单和两侧的修改建议；只读，修改须工程师批准后由各自的工具执行。
 - `eplan_page_review` 的 `layout_aesthetics` 按 12 个官方 EES 项目的 170 张原理图页校准（api-notes A174）：默认阈值改为内容宽度 25%、文字间隙 0.1 mm（偏离仍为 30%）；`row_alignment` 只提示"单个设备离一行（至少两个同类设备）恰好一个栅格"，端子、PLC 连接点等连接类对象不再查。官方页上的提示率从约 40% 降到 3.5%，仍是 0 个 error。`schematic-drawing` Skill 的针脚速查补上官方页统计出的变体和针脚（A173），并在本机有 `%USERPROFILE%\EplanMcp\benchmarks\` 时先看对应的官方样页图片。
 
+### 变更
+
+- 评测：按国家标准画图的题目改用内置规则插件（模型自己用 `eplan_pack_install` 安装，运行时不再需要 `--install-pack`），新增 NOM-001-SEDE 题。
+
 ### 修复
 
 - `eplan_connection_create` 在 `generate: true` 时把页面上已有的 `autoconnect_break`（`SPECIAL/ACBP`）当作断点：不再预测连到它或穿过它的自动连线，也不再把它两侧的引脚算作连通。以前在两排端子之间已放了断点的页上，于出线端放中断点会预测出两排之间的竖线，EPLAN 实际不画，于是整次写入回滚（2026-12-05 报告）。预测与实际不一致仍然回滚。

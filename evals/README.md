@@ -66,11 +66,13 @@ Destructive 工具（删页、页面重编号、设备编号，以及 M4c 的端
 
 ### 按国家标准画图：`evals/tasks-standards/`
 
-同一段描述（三相电机直接启动主回路），按不同国家标准各画一页，用对应的规则插件审图、修改，判分要求与 `draw-review-fix` 相同（第 3 阶段，2026-11-10）。规则插件不是内置的（在私有插件库里），无人值守时没人能在 EPLAN 里批准安装，所以运行时用 `--install-pack` 把插件文件装进本次运行的数据目录，也装进运行器自己的 eplanmcp 用的默认数据目录（标准调用和事后调用由它执行）；等同工程师在命令行执行 `eplanmcp pack install`，只安装，不启用：
+同一段描述（三相电机直接启动主回路），按不同国家标准各画一页，用对应的规则插件审图、修改，判分要求与 `draw-review-fix` 相同（第 3 阶段，2026-11-10）。一共 3 道题：GB/T 5226.1、NFPA 79、NOM-001-SEDE。三个规则插件 `gb-t-5226-1`、`nfpa-79`、`nom-001-sede` 都是内置的，和 `draw-review-fix` 一样由模型自己用 `eplan_pack_install` 安装（内置插件不需要审批）。NOM-001-SEDE 只规定接地线和接地导体的颜色，所以这道题只要求颜色规则至少检查到 PE 那根线。
 
 ```
-run --tasks evals/tasks-standards --set all --install-pack <gb-t-5226-1-x.y.z.eplanpack> --install-pack <nfpa-79-x.y.z.eplanpack>
+run --tasks evals/tasks-standards --set all
 ```
+
+`--install-pack <.eplanpack>` 仍然保留，给不是内置的插件用（例如私有插件库里的公司插件）：无人值守时没人能在 EPLAN 里批准安装，运行器把插件文件装进本次运行的数据目录，也装进运行器自己的 eplanmcp 用的默认数据目录（标准调用和事后调用由它执行）；等同工程师在命令行执行 `eplanmcp pack install`，只安装，不启用。
 
 ### 导出题：作答中导出的文件
 模型那一侧的 eplanmcp 把导出的文件写在它的数据根目录下，`.local/evals/<运行>/eplanmcp/exports/<项目名>/<UTC 时间>-<后缀>/`（M4 设计 4.4），成功的导出不会被删除。运行器在每次作答前后各列一次这个目录，新出现的文件就是这次作答导出的。事后调用 `exported_files` 读的就是它们：它不是 eplanmcp 的工具，运行器自己回答，不调用工具，也不能用作标准调用。
