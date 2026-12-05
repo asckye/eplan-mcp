@@ -108,6 +108,12 @@ public static class GraphicEditPlanner
             var changed = plan["predicted"]!.Select(LayoutRow).ToArray();
             Warn(plan, LayoutGuard.Summary(LayoutGuard.Enforce(model, changed, mode: LayoutGuard.Mode(input["layout_guard"]))));
         }
+        RequireBudget(input, plan, op);
+        return plan;
+    }
+    /// <summary>Complete effects fit the response budget, or the request is refused; effects are never truncated.</summary>
+    private static void RequireBudget(JObject input, JObject plan, string op)
+    {
         bool detailed = (string?)input["response_format"] == "detailed";
         int budget = detailed ? 19000 : 4500, tokens = Tokens(plan);
         // Macro tool gap 2026-12-05: ungrouping a macro picture (Group 26/33981, TP700) failed even with detailed, because the
@@ -120,7 +126,6 @@ public static class GraphicEditPlanner
             tokens = Tokens(plan);
         }
         Require(tokens < budget, (detailed ? "" : "Use response_format detailed or fewer objects. ") + "The complete effect list needs about " + tokens.ToString(System.Globalization.CultureInfo.InvariantCulture) + " tokens, over the " + budget.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-token budget; effects are never truncated, so select fewer objects.");
-        return plan;
     }
     private static int Tokens(JObject plan)
     {

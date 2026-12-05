@@ -31,22 +31,7 @@ internal sealed class EplanPlacementMover : IPlacementMover
             { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.CapabilityMissing, "Grouped placements move only with whole_group:true.")); }
             return (Root: root, Before: root.Location, After: new PointD((double)m["after"]![0]!, (double)m["after"]![1]!));
         }).ToArray();
-        // Macro move gap 2026-12-05: Group.Move moves the whole group and keeps the members' positions relative to it
-        // (official API, M:Eplan.EplApi.DataModel.Group.Move; A101). The planner gave every member the same offset.
-        var groups = moves.Where(m => m["parent"]!.Type == JTokenType.Null && m["group"] is not null)
-            .GroupBy(m => (string)m["group"]!, StringComparer.Ordinal).Select(rows =>
-            {
-                Group? group = Native(rows.First()).Group;
-                for (int depth = 0; group?.Group is { } outer && depth < 64; depth++)
-                { group = outer; }
-                if (group is null || FormattableString.Invariant($"{SnapshotCanonical.TypeOf(group.ToStringIdentifier())}/{group.ObjectIdentifier}") != rows.Key)
-                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.PlanStale, "The group changed; read the page again and preview the move again.")); }
-                EplanNativePreconditions.Writable(group);
-                double[][] deltas = rows.Select(m => m["after"]!.Values<double>().Zip(m["before"]!.Values<double>(), (a, b) => a - b).ToArray()).ToArray();
-                if (deltas.Any(d => Math.Abs(d[0] - deltas[0][0]) > 1e-9 || Math.Abs(d[1] - deltas[0][1]) > 1e-9))
-                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.InvalidArgument, "Every member of a whole-group move needs the same offset.")); }
-                return (Group: group, Delta: new PointD(deltas[0][0], deltas[0][1]));
-            }).ToArray();
+        var groups = Groups(moves, Native);
         var texts = moves.Where(m => m["angle"] is not null).Select(m =>
         {
             DrawingLocator parent = m["parent"]!.ToObject<DrawingLocator>()!;
@@ -116,5 +101,25 @@ internal sealed class EplanPlacementMover : IPlacementMover
                 { item.Root.Location = item.After; }
             }
         };
+    }
+
+    private static (Group Group, PointD Delta)[] Groups(JArray moves, Func<JToken, Placement> native)
+    {
+        // Macro move gap 2026-12-05: Group.Move moves the whole group and keeps the members' positions relative to it
+        // (official API, M:Eplan.EplApi.DataModel.Group.Move; A101). The planner gave every member the same offset.
+        return moves.Where(m => m["parent"]!.Type == JTokenType.Null && m["group"] is not null)
+            .GroupBy(m => (string)m["group"]!, StringComparer.Ordinal).Select(rows =>
+            {
+                Group? group = native(rows.First()).Group;
+                for (int depth = 0; group?.Group is { } outer && depth < 64; depth++)
+                { group = outer; }
+                if (group is null || FormattableString.Invariant($"{SnapshotCanonical.TypeOf(group.ToStringIdentifier())}/{group.ObjectIdentifier}") != rows.Key)
+                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.PlanStale, "The group changed; read the page again and preview the move again.")); }
+                EplanNativePreconditions.Writable(group);
+                double[][] deltas = rows.Select(m => m["after"]!.Values<double>().Zip(m["before"]!.Values<double>(), (a, b) => a - b).ToArray()).ToArray();
+                if (deltas.Any(d => Math.Abs(d[0] - deltas[0][0]) > 1e-9 || Math.Abs(d[1] - deltas[0][1]) > 1e-9))
+                { throw WriteArguments.NotStarted(new BridgeErrorException(ErrorReason.InvalidArgument, "Every member of a whole-group move needs the same offset.")); }
+                return (Group: group, Delta: new PointD(deltas[0][0], deltas[0][1]));
+            }).ToArray();
     }
 }

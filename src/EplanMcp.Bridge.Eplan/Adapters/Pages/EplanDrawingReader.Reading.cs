@@ -180,8 +180,6 @@ internal sealed partial class EplanDrawingReader
             int? count = ReadOptional(() => placement is Block countedBlock ? countedBlock.Count : (int?)null);
             long? group = ReadOptional(() => (long?)placement.Group?.ObjectIdentifier);
             bool? grouped = ReadOptional(() => (bool?)(placement.Group is not null));
-            // Macro move gap 2026-12-05: the outermost group, so eplan_placement_update can move a whole group with one offset.
-            string? outermost = grouped == true ? ReadOptional(() => OutermostGroup(placement)) : null;
             int? drawingOrder = ReadOptional(() => (int?)placement.DrawingOrder);
             double? rotation = ReadOptional(() => (placement as PropertyPlacement)?.Rotation);
             bool? docked = ReadOptional(() => (placement as PropertyPlacement)?.IsDocked);
@@ -239,7 +237,7 @@ internal sealed partial class EplanDrawingReader
                     ["layout_container_owner"] = containerOwner,
                     ["layout_container"] = isContainer ? "true" : null,
                     ["grouped"] = grouped?.ToString().ToLowerInvariant(),
-                    ["group"] = outermost,
+                    ["group"] = grouped == true ? ReadOptional(() => OutermostGroup(placement)) : null,
                     ["name"] = name,
                     ["count"] = count is { } knownCount ? Number(knownCount) : null,
                     ["text"] = text,
@@ -267,7 +265,10 @@ internal sealed partial class EplanDrawingReader
             };
         }
 
-        /// <summary>The type/oid of the group that holds this placement and is itself in no group.</summary>
+        /// <summary>
+        /// The type/oid of the group that holds this placement and is itself in no group (macro move gap 2026-12-05), so
+        /// eplan_placement_update can move a whole group with one offset.
+        /// </summary>
         private static string? OutermostGroup(Placement placement)
         {
             Group? group = placement.Group;
