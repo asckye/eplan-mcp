@@ -15,7 +15,7 @@
     xmlns:logs="clr-namespace:EplanMcp.Workbench.Logs"
     xmlns:settings="clr-namespace:EplanMcp.Workbench.Settings"
     Width="1240" Height="800" MinWidth="800" MinHeight="640" WindowStartupLocation="CenterScreen"
-    WindowStyle="None" ResizeMode="CanResize" Style="{StaticResource Workbench.Window}">
+    WindowStyle="None" ResizeMode="CanResize" Style="{StaticResource Workbench.Window}" Icon="pack://application:,,,/EplanMcp.Workbench;component/Assets/app-icon.ico">
   <chrome:WindowChrome.WindowChrome>
     <chrome:WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="8" UseAeroCaptionButtons="False" />
   </chrome:WindowChrome.WindowChrome>
@@ -57,10 +57,7 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Style="{StaticResource Workbench.BrandMark}">
-            <Path Width="{StaticResource Ui.IconSize.Emblem}" Height="{StaticResource Ui.IconSize.Emblem}" Stretch="Uniform" Stroke="{DynamicResource Text.OnAccent}" StrokeThickness="2.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                  Data="M4,6 H20 M4,12 H14 M4,18 H20 M20.2,12 A2.2,2.2 0 1 1 15.8,12 A2.2,2.2 0 1 1 20.2,12" />
-          </Border>
+          <Image Source="pack://application:,,,/EplanMcp.Workbench;component/Assets/app-icon-256.png" Width="{StaticResource Ui.IconSize.AppIcon}" Height="{StaticResource Ui.IconSize.AppIcon}" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
           <TextBlock x:Name="Brand" Text="{l:Tr App.Name}" Style="{StaticResource Workbench.TitleBrand}" />
           <TextBlock Text="{l:Tr Shell.CrumbSeparator}" Style="{StaticResource Workbench.TitleSlash}" />
           <TextBlock x:Name="CurrentPageText" Style="{StaticResource Workbench.TitleCrumb}" />

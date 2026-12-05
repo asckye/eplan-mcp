@@ -122,29 +122,46 @@ internal sealed class TrayIcon : IDisposable
         _exit.Text = Loc.Current["Tray.Exit"];
         _icon.Text = Tip(_pending);
         Icon? previous = _icon.Icon;
-        _icon.Icon = Draw(Badge(_pending));
+        _icon.Icon = Draw(Badge(_pending), SystemInformation.SmallIconSize);
         previous?.Dispose();
     }
 
-    /// <summary>The brand dot of the Sider, with the badge on its lower right when questions wait.</summary>
-    private static Icon Draw(string badge)
+    /// <summary>
+    /// The app icon at the tray's size (its own 16, 24 or 32 px frame, so it stays sharp at every scale), with the badge
+    /// on its lower right when questions wait. Below 24 px digits would be unreadable and cover the layers, so the badge
+    /// is a dot there; the tip always says the count. A light ring keeps the badge apart from the blue icon.
+    /// </summary>
+    internal static Icon Draw(string badge, System.Drawing.Size size)
     {
-        System.Drawing.Size size = SystemInformation.SmallIconSize;
         using var bitmap = new Bitmap(size.Width, size.Height);
         using (Graphics graphics = Graphics.FromImage(bitmap))
         {
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var brand = new SolidBrush(Token("Accent.Graphic"));
-            graphics.FillEllipse(brand, 1, 1, size.Width - 2, size.Height - 2);
+            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            using (Icon app = AppIcon(size))
+            {
+                graphics.DrawIcon(app, new Rectangle(0, 0, size.Width, size.Height));
+            }
+
             if (badge.Length > 0)
             {
-                var area = new RectangleF(size.Width * 0.35f, size.Height * 0.35f, size.Width * 0.65f, size.Height * 0.65f);
+                bool digits = size.Width >= 24;
+                float side = size.Width * (digits ? 0.55f : 0.45f);
+                var area = new RectangleF(size.Width - side, size.Height - side, side, side);
+                float ringWidth = Math.Max(1f, size.Width / 16f);
+                using var ring = new SolidBrush(Token("Text.OnAccent"));
                 using var fill = new SolidBrush(Token("State.Warning.Text"));
-                using var ink = new SolidBrush(Token("Text.OnAccent"));
-                using var font = new Font(SystemFonts.MessageBoxFont!.FontFamily, size.Height * 0.42f, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-                using var centred = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                graphics.FillEllipse(fill, area);
-                graphics.DrawString(badge, font, ink, area, centred);
+                graphics.FillEllipse(ring, area);
+                RectangleF dot = RectangleF.Inflate(area, -ringWidth, -ringWidth);
+                graphics.FillEllipse(fill, dot);
+                if (digits)
+                {
+                    using var ink = new SolidBrush(Token("Text.OnAccent"));
+                    using var font = new Font(SystemFonts.MessageBoxFont!.FontFamily, dot.Height * (badge.Length > 1 ? 0.5f : 0.72f), System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
+                    using var centred = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                    graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                    graphics.DrawString(badge, font, ink, dot, centred);
+                }
             }
         }
 
@@ -158,6 +175,13 @@ internal sealed class TrayIcon : IDisposable
         {
             DestroyIcon(handle);
         }
+    }
+
+    /// <summary>The frame of the app icon closest to <paramref name="size"/>, from the Workbench's own resources.</summary>
+    internal static Icon AppIcon(System.Drawing.Size size)
+    {
+        using System.IO.Stream stream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/EplanMcp.Workbench;component/Assets/app-icon.ico")).Stream;
+        return new Icon(stream, size);
     }
 
     private static System.Drawing.Color Token(string key)

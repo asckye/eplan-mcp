@@ -57,6 +57,31 @@ public sealed class TrayAndExitTests(WpfContext wpf)
     }
 
     [Theory]
+    [InlineData(16, "")]
+    [InlineData(16, "3")]
+    [InlineData(20, "9+")]
+    [InlineData(24, "3")]
+    [InlineData(32, "9+")]
+    public void TheTrayIcon_IsTheAppIconAtEveryScale(int pixels, string badge)
+    {
+        wpf.Run(() =>
+        {
+            var size = new System.Drawing.Size(pixels, pixels);
+            using System.Drawing.Icon app = TrayIcon.Draw(string.Empty, size);
+            using System.Drawing.Icon icon = TrayIcon.Draw(badge, size);
+            Assert.Equal(size, icon.Size);
+            using System.Drawing.Bitmap drawn = icon.ToBitmap();
+            using System.Drawing.Bitmap plain = app.ToBitmap();
+            // The upper left (the icon's layers) is the plain app icon's, badge or not.
+            Assert.Equal(plain.GetPixel(pixels / 3, pixels / 3).ToArgb(), drawn.GetPixel(pixels / 3, pixels / 3).ToArgb());
+            if (Environment.GetEnvironmentVariable("EPLANMCP_TRAY_PREVIEW") is { Length: > 0 } folder)
+            {
+                drawn.Save(Path.Combine(folder, $"tray-{pixels}-{(badge.Length == 0 ? "none" : badge.Replace("+", "plus", StringComparison.Ordinal))}.png"));
+            }
+        });
+    }
+
+    [Theory]
     [InlineData("eplan_page_delete", "3 questions wait for approval · new: eplan_page_delete", "3 个问题等待审批 · 新问题：eplan_page_delete")]
     [InlineData("eplan_page_delete =K1 Line1", "3 questions wait for approval", "3 个问题等待审批")]
     [InlineData("Eplan_Page_Delete", "3 questions wait for approval", "3 个问题等待审批")]

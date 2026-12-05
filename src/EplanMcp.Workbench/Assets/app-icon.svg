@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="28" y1="228" x2="228" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="52%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <radialGradient id="topSheen" cx="78%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="128" y1="12" x2="128" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#60A5FA" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="midTop" x1="56" y1="120" x2="200" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="botTop" x1="56" y1="152" x2="200" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.54"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.36"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- Precision Cobalt Squircle Tile -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#topSheen)"/>
+  <rect x="13" y="13" width="230" height="230" rx="53" stroke="url(#rimGrad)" stroke-width="2"/>
+
+  <!-- Bottom Isometric Frosted Layer -->
+  <g filter="url(#softShadow)">
+    <polygon points="128,128 202,168 128,208 54,168" fill="url(#botTop)" stroke="#E0F2FE" stroke-opacity="0.5" stroke-width="1.5"/>
+    <polygon points="54,168 128,208 128,219 54,179" fill="#93C5FD" fill-opacity="0.48"/>
+    <polygon points="202,168 128,208 128,219 202,179" fill="#60A5FA" fill-opacity="0.42"/>
+  </g>
+
+  <!-- Middle Isometric Frosted Layer -->
+  <g filter="url(#softShadow)">
+    <polygon points="128,96 202,136 128,176 54,136" fill="url(#midTop)" stroke="#F0F9FF" stroke-opacity="0.72" stroke-width="1.5"/>
+    <polygon points="54,136 128,176 128,187 54,147" fill="#DBEAFE" fill-opacity="0.68"/>
+    <polygon points="202,136 128,176 128,187 202,147" fill="#93C5FD" fill-opacity="0.58"/>
+  </g>
+
+  <!-- Top Isometric Crisp White Layer -->
+  <g filter="url(#softShadow)">
+    <polygon points="128,54 202,94 128,134 54,94" fill="#FFFFFF"/>
+    <polygon points="54,94 128,134 128,145 54,105" fill="#E2E8F0"/>
+    <polygon points="202,94 128,134 128,145 202,105" fill="#CBD5E1"/>
+  </g>
+
+  <!-- Top-Center Cobalt Connector Ring & Luminous Ice-Blue Core -->
+  <ellipse cx="128" cy="94" rx="22" ry="18" fill="#1D4ED8"/>
+  <ellipse cx="128" cy="94" rx="11.5" ry="9.5" fill="#E0F2FE"/>
+</svg>

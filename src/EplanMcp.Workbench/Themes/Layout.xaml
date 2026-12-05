@@ -56,8 +56,8 @@
   <sys:Double x:Key="Ui.IconSize.Dot">6</sys:Double>
   <sys:Double x:Key="Ui.IconSize.Pane">15</sys:Double>
   <sys:Double x:Key="Ui.IconSize.Brand">22</sys:Double>
+  <sys:Double x:Key="Ui.IconSize.AppIcon">20</sys:Double>
   <sys:Double x:Key="Ui.IconSize.Swatch">28</sys:Double>
-  <sys:Double x:Key="Ui.IconSize.Emblem">13</sys:Double>
   <sys:Double x:Key="Ui.IconSize.Theme">14</sys:Double>
   <!-- The shell of the 2026-11-20 design (eplan-workbench-design.html): its own pixel values, not the 4 px grid. -->
   <Thickness x:Key="Ui.Inset.TitleBar">12,0</Thickness>

@@ -16,12 +16,20 @@
     <UseWindowsForms>true</UseWindowsForms>
     <!-- LAY-04: Per-Monitor V2 needs the manifest (spike S18). -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The app icon (16-256 px) for the exe, taskbar and Alt+Tab; the window and the tray use the same file. -->
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
     <!--
       WFO0003 tells WinForms apps to set DPI awareness in code; this is a WPF app (WinForms only draws the tray icon),
       and WPF reads it from the manifest only.
     -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The window icon and the tray icon read the .ico; the title bar shows the 256 px picture scaled down. -->
+    <Resource Include="Assets\app-icon.ico;Assets\app-icon-256.png" />
+    <None Remove="Assets\app-icon.svg" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- WPF and WinForms both define Application, Button, FontFamily...: keep WinForms out of the implicit usings. -->
