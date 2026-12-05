@@ -76,3 +76,4 @@
 | [0067](0067-vm-connection-mcp-address-only.md) | 虚拟机连接只需 MCP 地址：防火墙放行本地子网，服务不绑定 EPLAN 进程 | Accepted（2026-11-21） | 单向门（安全面） |
 | [0068](0068-mcp-prompts-and-engineering-skills.md) | 用 MCP Prompts 和随插件分发的 Skills 提供工程场景入口（审图、按标准画图、BOM 体检、PLC I/O 核对） | Accepted | 双向门 |
 | [0069](0069-circuit-trace-semantics.md) | 电路追踪 `eplan_circuit_trace` 的遍历语义（按连接点名推断触点和主极，标 inferred） | Accepted |
+| [0070](0070-model-agnostic-drawing-guide-and-style-layers.md) | 任何模型都能读到的画图参考（`eplan_drawing_guide_get` 与 `eplanmcp://drawing` 资源）、45 个工具的 `drawing` 档位、只管风格的 `personal` 配置层 | Accepted（2026-12-05） | 双向门 |

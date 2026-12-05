@@ -11,6 +11,10 @@
 - 新导出工具 `eplan_export_plc`（只在 `full` 档位）：把 PLC 配置项目导出为 AutomationML（`.aml`，给 TIA Portal）或 PBF，写进服务器新建的导出目录，不覆盖文件、不需要审批。用的是 `eplan_action_run` 已验证的 `plcservice/BUSDATAEXPORT`，但不需要打开 `actionRun` 开关；配置项目名写错时错误列出全部候选（`eplan_action_run` 同样受益）。
 - Claude Code 插件新增 Skill `eplan-tia-sync`：EPLAN 一侧用 `eplan_plc_get` 和 `eplan_export_plc` 的 AML，TIA Portal 一侧用 TIA MCP 服务器的设备树、I/O 地址、变量表和设备 AML，按机架槽位、订货号、地址、符号和注释逐项比对，给出差异清单和两侧的修改建议；只读，修改须工程师批准后由各自的工具执行。
 - `eplan_page_review` 的 `layout_aesthetics` 按 12 个官方 EES 项目的 170 张原理图页校准（api-notes A174）：默认阈值改为内容宽度 25%、文字间隙 0.1 mm（偏离仍为 30%）；`row_alignment` 只提示"单个设备离一行（至少两个同类设备）恰好一个栅格"，端子、PLC 连接点等连接类对象不再查。官方页上的提示率从约 40% 降到 3.5%，仍是 0 个 error。`schematic-drawing` Skill 的针脚速查补上官方页统计出的变体和针脚（A173），并在本机有 `%USERPROFILE%\EplanMcp\benchmarks\` 时先看对应的官方样页图片。
+- 任何 MCP 客户端都能读到画图参考（ADR-0070）：新只读工具 `eplan_drawing_guide_get`（不带参数只给目录；`rules` 按节返回，`ledgers`、`symbol_pins`、`anti_patterns` 给整份参考，`style` 给项目解析后的作图风格和每个值来自哪一层），同样内容的资源 `eplanmcp://drawing/...`。
+- 新工具档位 `serve --profile drawing`：`core` 加画图参考、PLC、结构标识、检查和规则插件查询/安装/启用，共 45 个工具，带画图资源和 `schematic_drawing`、`plc_io_check` 两个 Prompt；虚拟机 HTTP 端点用 `--profile` 或 `config.json` 的 `httpProfile` 选档位。Prompts 改为在任何提供其全部工具的档位可用，规则引用改为 `eplan_drawing_guide_get`。
+- 作图风格配置：iec-base 升为 1.1.0，`config_schema/defaults` 新增 6 个 `style.*` 键，默认值即官方 EES 的做法；配置层新增 `personal`（个人，排在公司之后、柜体类型之前），只能给 `style.*` 键的默认值，不能改规则检查和安全策略。新工具 `eplan_pack_style_set`（只在 `full` 档位）把公司或个人风格写进开发包，经 `eplan_pack_build` 和 `eplan_pack_enable` 启用后对所有项目生效。
+- Claude Code 插件新增 Skill `profile-from-project`：按页面类型分层抽样代表页，产出风格对照表，工程师确认后打包成风格插件；`schematic-drawing` 改为先读项目风格、先模仿同项目同类页。
 
 ### 变更
 

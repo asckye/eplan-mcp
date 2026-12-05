@@ -1,6 +1,7 @@
 using System.Net;
 using EplanMcp.Host.Http;
 using EplanMcp.Host.Safety;
+using EplanMcp.Host.Tools;
 using Microsoft.Extensions.Primitives;
 
 namespace EplanMcp.Host.Tests.Http;
@@ -68,7 +69,9 @@ public sealed class HttpSecurityTests
     [InlineData("serve --http --address 127.0.0.1 --process -1")]
     [InlineData("serve --http --address 127.0.0.1 --http")]
     [InlineData("serve --http --address 127.0.0.1 --port 8766 --port 8766")]
-    [InlineData("serve --http --address 127.0.0.1 --profile core")]
+    [InlineData("serve --http --address 127.0.0.1 --profile discovery")]
+    [InlineData("serve --http --address 127.0.0.1 --profile Drawing")]
+    [InlineData("serve --http --address 127.0.0.1 --profile drawing --profile core")]
     public void Parse_UnsafeOrInvalidHttpArguments_AreRefused(string line) => Assert.Null(CliArguments.Parse(line.Split(' ')));
 
     [Fact]
@@ -76,6 +79,18 @@ public sealed class HttpSecurityTests
     {
         Assert.Equal(new HttpArguments(IPAddress.Loopback, 8766, null), CliArguments.Parse(["serve", "--http", "--address", "127.0.0.1"])!.Http);
         Assert.Equal(new HttpArguments(IPAddress.Parse("192.168.1.2"), 9000, 42), CliArguments.Parse(["serve", "--process", "42", "--address", "192.168.1.2", "--http", "--port", "9000"])!.Http);
+    }
+
+    /// <summary>ADR-0070: serve --http takes --profile full, drawing or core; without it config.json httpProfile decides.</summary>
+    [Fact]
+    public void Parse_HttpProfile_AndConfigFileDefault()
+    {
+        Assert.Equal(new HttpArguments(IPAddress.Loopback, 8766, null, ToolProfile.Drawing), CliArguments.Parse(["serve", "--http", "--address", "127.0.0.1", "--profile", "drawing"])!.Http);
+        Assert.Equal(ToolProfile.Core, CliArguments.Parse(["serve", "--profile", "core", "--http", "--address", "127.0.0.1"])!.Http!.Profile);
+        var locations = new HostDataLocations(@"C:\fake");
+        Assert.Equal(ToolProfile.Full, HostConfig.Defaults(locations).HttpProfile);
+        Assert.Equal(ToolProfile.Drawing, HostConfig.Parse("""{"httpProfile":"drawing"}""", locations).Config!.HttpProfile);
+        Assert.Contains("'httpProfile' must be full, drawing or core", HostConfig.Parse("""{"httpProfile":"discovery"}""", locations).Problem, StringComparison.Ordinal);
     }
 
     [Fact]

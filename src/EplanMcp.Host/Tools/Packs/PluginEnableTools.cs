@@ -16,7 +16,7 @@ internal sealed class PluginEnableTools
 
     [McpServerTool(Name = Tool, Title = "Enable or disable a plugin globally", ReadOnly = false, Destructive = false,
         Idempotent = true, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(PluginEnableResult))]
-    [Description("Enables an exact installed plugin version globally, or disables it without uninstalling. Requires one approval in EPLAN; repeating the same request changes nothing and asks nothing. New IDs append in enable order; another version of an enabled ID replaces it in place. Project bindings stay unchanged. Example: {\"plugin\":\"iec-base\",\"version\":\"1.0.0\",\"enabled\":true}.")]
+    [Description("Enables an exact installed plugin version globally, or disables it without uninstalling. Requires one approval in EPLAN; repeating the same request changes nothing and asks nothing. New IDs append in enable order; another version of an enabled ID replaces it in place. Project bindings stay unchanged. Example: {\"plugin\":\"iec-base\",\"version\":\"1.1.0\",\"enabled\":true}.")]
     public static async Task<CallToolResult> SetAsync(PluginEnableService service,
         [Description("Exact installed plugin ID; no path.")][MinLength(1), MaxLength(100)] string plugin,
         [Description("Exact installed SemVer version.")][MinLength(1), MaxLength(128)] string version,

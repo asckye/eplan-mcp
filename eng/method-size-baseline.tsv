@@ -24,7 +24,7 @@ EplanMcp.Host/BindingService.WriteAsync(8)	138
 EplanMcp.Host/ContextBuilder.ReadAsync(8)	198
 EplanMcp.Host/DeviceWriteTools.DevicePlaceAsync(37)	195
 EplanMcp.Host/MacroWriteTools.MacroInsertAsync(20)	117
-EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	195
+EplanMcp.Host/McpServerSetup.AddEplanMcp(1)	191
 EplanMcp.Host/ObjectReadTools.ReadAsync(5)	123
 EplanMcp.Host/PageTools.PageGetAsync(9)	104
 EplanMcp.Host/PlacementCreatePlanning.Validate(2)	111
@@ -43,7 +43,7 @@ EplanMcp.Host/WorkflowCompilation.CompileAsync(11)	145
 EplanMcp.Host/WritePipeline.RunCoreAsync(3)	212
 EplanMcp.Packs/ConfigMerger.Merge(5)	137
 EplanMcp.Packs/ModuleInspectionReader.Read(3)	138
-EplanMcp.Packs/PackManifestValidator.Validate(1)	121
+EplanMcp.Packs/PackManifestValidator.Validate(1)	118
 EplanMcp.Packs/ResourceScanner.ScanFileAsync(6)	101
 EplanMcp.Packs/RuleInterpreter.Evaluate(5)	241
 EplanMcp.Packs/RuleValidator.Validate(3)	127

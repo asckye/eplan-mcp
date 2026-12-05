@@ -110,19 +110,65 @@ public sealed class ToolProfileTests
         Assert.Equal(JsonValueKind.False, Tools(ToolProfile.Core).Single(t => t.Name == UsageTools.UsageTool).InputSchema.GetProperty("additionalProperties").ValueKind);
     }
 
+    /// <summary>Full: five pack resources and five drawing references; drawing: only the drawing references (ADR-0070).</summary>
     [Theory]
-    [InlineData(true, 5)]
-    [InlineData(false, 0)]
-    public void PackResourceTemplates_AreInTheFullProfileOnly(bool full, int count)
+    [InlineData("Full", 10, 5)]
+    [InlineData("Drawing", 5, 5)]
+    [InlineData("Core", 0, 0)]
+    [InlineData("Discovery", 0, 0)]
+    public void Resources_PackOnesInFullAndDrawingOnesInFullAndDrawing(string profile, int count, int drawing)
+    {
+        McpServerOptions options = Options(Enum.Parse<ToolProfile>(profile), out ServiceProvider provider);
+        using (provider)
+        {
+            string[] uris = [.. (options.ResourceCollection ?? []).Select(r => r.ProtocolResourceTemplate.UriTemplate)];
+            Assert.Equal(count, uris.Length);
+            Assert.Equal(drawing, uris.Count(uri => uri.StartsWith(DrawingGuideResources.Root, StringComparison.Ordinal)));
+        }
+    }
+
+    /// <summary>
+    /// ADR-0070 (owner 2026-12-05): the drawing profile holds 38 to 45 tools and runs drawing, reviewing and the standards
+    /// evaluations on its own: the listed tools, rule plugins found, installed and enabled, and no destructive tools but
+    /// placement delete and PLC readdressing.
+    /// </summary>
+    [Fact]
+    public void Drawing_Holds38To45ToolsForDrawingReviewingAndStandards()
+    {
+        Tool[] tools = Tools(ToolProfile.Drawing);
+        Assert.InRange(tools.Length, 38, ToolProfiles.DrawingLimit);
+        Assert.Equal(ToolProfiles.Drawing.Order(StringComparer.Ordinal), tools.Select(t => t.Name).Order(StringComparer.Ordinal));
+        Assert.All(ToolProfiles.Core, name => Assert.Contains(name, ToolProfiles.Drawing));
+        string[] needed =
+        [
+            PageReviewTools.Tool, ImageExportTools.ImageTool, MacroTools.GetTool, PlcReaddressTools.Tool, StructureTools.UpdateTool,
+            ProjectWriteTools.UpdateTool, DrawingGuideTools.Tool, PackTools.ListTool, PackTools.GetTool, PluginLibraryTools.ListTool,
+            PluginInstallTools.Tool, PluginEnableTools.Tool, DeviceTools.ListTool, ConnectionTools.ListTool,
+        ];
+        Assert.All(needed, name => Assert.Contains(name, ToolProfiles.Drawing));
+        Assert.Equal([PlacementDeleteTools.Tool, PlcReaddressTools.Tool], tools.Where(t => t.Annotations?.DestructiveHint == true).Select(t => t.Name).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(PackStyleTools.Tool, ToolProfiles.Drawing);
+    }
+
+    [Fact]
+    public void Drawing_OffersThePromptsWhoseToolsItOffers()
+    {
+        McpServerOptions options = Options(ToolProfile.Drawing, out ServiceProvider provider);
+        using (provider)
+        {
+            Assert.Equal(["plc_io_check", "schematic_drawing"], (options.PromptCollection ?? []).Select(p => p.ProtocolPrompt.Name).Order(StringComparer.Ordinal));
+        }
+    }
+
+    private static McpServerOptions Options(ToolProfile profile, out ServiceProvider provider)
     {
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.ClearProviders());
-        services.AddSingleton(new ToolProfileChoice(full ? ToolProfile.Full : ToolProfile.Core));
+        services.AddSingleton(new ToolProfileChoice(profile));
         services.AddSingleton(HostConfig.Defaults(HostDataLocations.FromEnvironment()) with { ActionRun = ActionRunSwitch.On, ApiTry = ActionRunSwitch.On, ActionTry = ActionRunSwitch.On });
         services.AddEplanMcp();
-        using ServiceProvider provider = services.BuildServiceProvider();
-
-        Assert.Equal(count, provider.GetRequiredService<IOptions<McpServerOptions>>().Value.ResourceCollection?.Count ?? 0);
+        provider = services.BuildServiceProvider();
+        return provider.GetRequiredService<IOptions<McpServerOptions>>().Value;
     }
 
     private static Tool[] Tools(ToolProfile profile)

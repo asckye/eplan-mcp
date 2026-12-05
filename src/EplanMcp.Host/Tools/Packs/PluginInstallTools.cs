@@ -15,7 +15,7 @@ internal sealed class PluginInstallTools
 
     [McpServerTool(Name = Tool, Title = "Install a library plugin", ReadOnly = false, Destructive = false,
         Idempotent = true, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(PluginInstallResult))]
-    [Description("Installs an exact plugin version from eplan_pack_library_list; arguments are names, never paths. Builtin needs no approval; other sources ask in EPLAN's pack-install dialog. Denial leaves nothing installed. Does not enable plugins or change project bindings. Same version and digest is a no-op. Example: {\"library\":\"builtin\",\"plugin\":\"iec-base\",\"version\":\"1.0.0\"}.")]
+    [Description("Installs an exact plugin version from eplan_pack_library_list; arguments are names, never paths. Builtin needs no approval; other sources ask in EPLAN's pack-install dialog. Denial leaves nothing installed. Does not enable plugins or change project bindings. Same version and digest is a no-op. Example: {\"library\":\"builtin\",\"plugin\":\"iec-base\",\"version\":\"1.1.0\"}.")]
     public static async Task<CallToolResult> InstallAsync(PluginLibrarySource libraries, PackInstaller installer,
         [Description("Exact library name from eplan_pack_library_list.")] string library,
         [Description("Exact plugin ID from that library.")] string plugin,

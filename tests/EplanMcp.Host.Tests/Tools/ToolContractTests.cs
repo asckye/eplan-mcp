@@ -414,7 +414,7 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
     public void EveryTool_FollowsTheNamingRule()
     {
         // Published two-word resources and PDF import category (docs/tools/README.md#工具名称与-eplan-概念).
-        Assert.All(Tools, t => Assert.Matches("^eplan_([a-z]+|terminal_strip|page_text|action_catalog|pack_library)_([a-z]+|pdf_comments)$", t.Name));
+        Assert.All(Tools, t => Assert.Matches("^eplan_([a-z]+|terminal_strip|page_text|action_catalog|pack_library|drawing_guide|pack_style)_([a-z]+|pdf_comments)$", t.Name));
     }
 
     private const string ActionVerbs =

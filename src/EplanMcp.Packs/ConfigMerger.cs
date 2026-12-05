@@ -68,7 +68,7 @@ public static class ConfigMerger
                 }
             }
 
-            ApplyLayers(globalLayers, global: true);
+            ApplyLayers(PersonalLast(globalLayers), global: true);
             ApplyLayers(layers, global: false);
 
             reason = InvalidArgument;
@@ -117,8 +117,8 @@ public static class ConfigMerger
                 AddTrace(trace, "pack", source, "/spec", "layer", JsonNode.Parse(document.Spec.GetRawText())!, plugin);
                 Object(document.Spec, "/spec", "layer schema settings", "");
                 string? layer = document.Spec.GetProperty("layer").ValueKind == JsonValueKind.String ? document.Spec.GetProperty("layer").GetString() : null;
-                int next = layer switch { "company" => 1, "cabinet_type" => 2, _ => 0 };
-                Require(next > 0 && (global || next >= rank) && seen.Add(document.Resource.Split(':')[0] + ":" + layer), "/spec/layer", "must follow company then cabinet_type, once per pack and layer");
+                int next = layer switch { "company" => 1, "personal" => 2, "cabinet_type" => 3, _ => 0 };
+                Require(next > 0 && (global || next >= rank) && seen.Add(document.Resource.Split(':')[0] + ":" + layer), "/spec/layer", "must follow company, personal then cabinet_type, once per pack and layer");
                 rank = next;
                 string? reference = document.Spec.GetProperty("schema").ValueKind == JsonValueKind.String ? document.Spec.GetProperty("schema").GetString() : null;
                 ConfigDocument? schema = schemas.FirstOrDefault(s => s.Resource == reference || s.Resource == document.Resource.Split(':')[0] + ":" + reference);
@@ -156,6 +156,12 @@ public static class ConfigMerger
             }
         }
     }
+
+    /// <summary>ADR-0070: personal style follows every global company and cabinet type layer, whatever the enable order.</summary>
+    private static ConfigDocument[] PersonalLast(IReadOnlyList<ConfigDocument> layers) => [.. layers.Where(d => !Personal(d)), .. layers.Where(Personal)];
+
+    private static bool Personal(ConfigDocument document) => document.Spec.ValueKind == JsonValueKind.Object
+        && document.Spec.TryGetProperty("layer", out JsonElement layer) && layer.ValueKind == JsonValueKind.String && layer.GetString() == "personal";
 
     private static bool Contains(JsonObject constraint, JsonNode value) => constraint["fixed"] is { } fixedValue ? JsonNode.DeepEquals(fixedValue, value)
         : constraint["allowed"] is JsonArray set ? set.Any(v => JsonNode.DeepEquals(v, value))

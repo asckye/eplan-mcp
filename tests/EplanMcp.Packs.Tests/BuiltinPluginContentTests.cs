@@ -19,7 +19,7 @@ public sealed class BuiltinPluginContentTests
         PluginLibraryIndex index = PluginLibraryReader.Read(await File.ReadAllBytesAsync(Path.Combine(output, "library.json"), Cancel));
         PluginLibraryEntry entry = Assert.Single(index.Plugins, plugin => plugin.Id == "iec-base");
         Assert.Equal("builtin", index.Name);
-        Assert.Equal("iec-base", entry.Id);
+        Assert.Equal(("iec-base", "1.1.0"), (entry.Id, entry.Version));
         Assert.Equal(PackKind.Standard, entry.Kind);
         Assert.Equal(["IEC 60617", "IEC 81346-2"], entry.Standards);
         string extracted = Path.Combine(temporary.Root, "extracted");
@@ -31,7 +31,10 @@ public sealed class BuiltinPluginContentTests
         Assert.Empty(manifest.Rules);
 
         JsonElement schema = await SpecAsync(extracted, "config_schema", "defaults");
-        Assert.Equal(3, schema.GetProperty("items").EnumerateObject().Count());
+        // ADR-0070: six style.* keys whose schema defaults are the official EES practice, open to the personal layer.
+        Assert.Equal(9, schema.GetProperty("items").EnumerateObject().Count());
+        Assert.Equal("PLC_CBOX_PLUG", schema.GetProperty("items").GetProperty("style.plc_point.symbol").GetProperty("default").GetString());
+        Assert.Contains("personal", schema.GetProperty("items").GetProperty("style.device_tag.page_prefix").GetProperty("allowedLayers").EnumerateArray().Select(layer => layer.GetString()));
         Assert.Equal("text", schema.GetProperty("items").GetProperty("defaults.interruption.symbol").GetProperty("type").GetString());
         JsonElement settings = (await SpecAsync(extracted, "config_layer", "defaults")).GetProperty("settings");
         Assert.Equal(3, settings.EnumerateObject().Count());

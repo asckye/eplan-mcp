@@ -2,12 +2,18 @@
   "apiVersion": "eplanmcp.pack/v2",
   "kind": "config_schema",
   "metadata": { "name": "defaults" },
-  "origin": { "note": "api-notes A83" },
+  "origin": { "note": "api-notes A83; style.* keys ADR-0070, each default is what the official EES sample projects do" },
   "spec": {
     "items": {
       "defaults.interruption.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] },
       "defaults.strip_definition.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] },
-      "defaults.strip_definition.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] }
+      "defaults.strip_definition.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] },
+      "style.control_wire.cross_section_mm2": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0.14, "max": 10, "default": 1 },
+      "style.device_tag.page_prefix": { "type": "boolean", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": false },
+      "style.distribution_terminal.spare_per_group": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0, "max": 20, "default": 0 },
+      "style.letter_codes": { "type": "choice", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "enum": ["iec-81346-2", "iec-81346-2-2009", "nfpa-79"], "default": "iec-81346-2" },
+      "style.plc_point.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": "PLC_CBOX_PLUG" },
+      "style.plc_point.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0, "max": 7, "default": 2 }
     }
   }
 }

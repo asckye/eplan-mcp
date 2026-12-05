@@ -137,6 +137,20 @@ public sealed partial class EngineeringPromptsTests
         }
     }
 
+    /// <summary>ADR-0070: each prompt's registered tools are exactly the tools its text names, so profiles offer it rightly.</summary>
+    [Fact]
+    public void EveryPrompt_RegistersExactlyTheToolsItNames()
+    {
+        string[] names = ["project_review", "schematic_drawing", "bom_readiness", "plc_io_check"];
+        string[] texts = Rendered("Line1", "=AP+ST1/1", "EES");
+        Assert.Equal(names.Order(StringComparer.Ordinal), EngineeringPrompts.Tools.Keys.Order(StringComparer.Ordinal));
+        for (int i = 0; i < names.Length; i++)
+        {
+            Assert.Equal(ToolName().Matches(texts[i]).Select(m => m.Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal),
+                EngineeringPrompts.Tools[names[i]].Order(StringComparer.Ordinal));
+        }
+    }
+
     private static string[] Rendered(string project, string? scope, string? pack) =>
     [
         Text(EngineeringPrompts.ProjectReview(project, scope, pack)),

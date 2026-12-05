@@ -1210,7 +1210,7 @@
       "dependencies": 32,
       "actions": 0,
       "spec": "docs/tools/eplan_connection_list.md",
-      "small": 2,
+      "small": 3,
       "medium": 5,
       "large": 9,
       "apiNotes": [],
@@ -1328,7 +1328,7 @@
       "dependencies": 15,
       "actions": 0,
       "spec": "docs/tools/eplan_device_list.md",
-      "small": 7,
+      "small": 8,
       "medium": 3,
       "large": 13,
       "apiNotes": [
@@ -1439,6 +1439,21 @@
         "note": "Q1 拒绝、Q2 读回不一致时回滚、交叉引用跟着改名",
         "verifies": true
       }
+    },
+    {
+      "name": "eplan_drawing_guide_get",
+      "safety": "read",
+      "operations": [],
+      "apiIds": 0,
+      "operationGroups": 0,
+      "dataDictionary": 0,
+      "dependencies": 0,
+      "actions": 0,
+      "spec": "docs/tools/eplan_drawing_guide_get.md",
+      "small": 2,
+      "medium": 0,
+      "large": 0,
+      "apiNotes": []
     },
     {
       "name": "eplan_enclosure_place",
@@ -1855,7 +1870,7 @@
       "dependencies": 19,
       "actions": 0,
       "spec": "docs/tools/eplan_macro_get.md",
-      "small": 4,
+      "small": 5,
       "medium": 0,
       "large": 4,
       "apiNotes": [
@@ -2055,7 +2070,7 @@
       "dependencies": 0,
       "actions": 0,
       "spec": "docs/tools/eplan_pack_enable.md",
-      "small": 1,
+      "small": 2,
       "medium": 1,
       "large": 0,
       "apiNotes": []
@@ -2070,7 +2085,7 @@
       "dependencies": 0,
       "actions": 0,
       "spec": "docs/tools/eplan_pack_get.md",
-      "small": 0,
+      "small": 1,
       "medium": 1,
       "large": 0,
       "apiNotes": []
@@ -2102,7 +2117,7 @@
       "dependencies": 0,
       "actions": 0,
       "spec": "docs/tools/eplan_pack_install.md",
-      "small": 1,
+      "small": 2,
       "medium": 1,
       "large": 1,
       "apiNotes": []
@@ -2117,7 +2132,7 @@
       "dependencies": 0,
       "actions": 0,
       "spec": "docs/tools/eplan_pack_library_list.md",
-      "small": 2,
+      "small": 3,
       "medium": 1,
       "large": 0,
       "apiNotes": []
@@ -2132,8 +2147,23 @@
       "dependencies": 0,
       "actions": 0,
       "spec": "docs/tools/eplan_pack_list.md",
-      "small": 0,
+      "small": 1,
       "medium": 1,
+      "large": 0,
+      "apiNotes": []
+    },
+    {
+      "name": "eplan_pack_style_set",
+      "safety": "write",
+      "operations": [],
+      "apiIds": 0,
+      "operationGroups": 0,
+      "dataDictionary": 0,
+      "dependencies": 0,
+      "actions": 0,
+      "spec": "docs/tools/eplan_pack_style_set.md",
+      "small": 1,
+      "medium": 0,
       "large": 0,
       "apiNotes": []
     },
@@ -2638,7 +2668,7 @@
       "dependencies": 68,
       "actions": 0,
       "spec": "docs/tools/eplan_placement_delete.md",
-      "small": 5,
+      "small": 6,
       "medium": 1,
       "large": 5,
       "apiNotes": [
@@ -2798,7 +2828,7 @@
       "dependencies": 41,
       "actions": 0,
       "spec": "docs/tools/eplan_plc_readdress.md",
-      "small": 1,
+      "small": 2,
       "medium": 0,
       "large": 1,
       "apiNotes": []
@@ -2998,7 +3028,7 @@
       "dependencies": 31,
       "actions": 0,
       "spec": "docs/tools/eplan_project_update.md",
-      "small": 0,
+      "small": 1,
       "medium": 0,
       "large": 1,
       "apiNotes": []
@@ -3403,7 +3433,7 @@
       "dependencies": 40,
       "actions": 0,
       "spec": "docs/tools/eplan_structure_update.md",
-      "small": 0,
+      "small": 1,
       "medium": 0,
       "large": 2,
       "apiNotes": []

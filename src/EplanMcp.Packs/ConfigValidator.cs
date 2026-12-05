@@ -21,7 +21,10 @@ public static class ConfigValidator
             ["m"] = ("length", 1m),
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    private static readonly string[] _layers = ["base", "company", "cabinet_type", "project", "cabinet"];
+    private static readonly string[] _layers = ["base", "company", "personal", "cabinet_type", "project", "cabinet"];
+
+    /// <summary>The personal layer (ADR-0070) sets only defaults of keys with this prefix: style, never compliance or safety.</summary>
+    public const string PersonalPrefix = "style.";
 
     public static void Schema(JsonElement spec)
     {
@@ -87,9 +90,9 @@ public static class ConfigValidator
         Require(reference.StartsWith("config_schema/", StringComparison.Ordinal) && PackManifestValidator.IsId(reference[14..]), "/spec/schema", "must name a local config_schema/name");
         JsonElement? schema = resolve(reference);
         Require(schema.HasValue, "/spec/schema", "must reference an existing config_schema resource");
-        // Schema defaults are the base layer and binding values hold project and cabinet, so packs carry only these two.
+        // Schema defaults are the base layer and binding values hold project and cabinet, so packs carry only the other three.
         JsonElement layer = spec.GetProperty("layer");
-        Require(layer.ValueKind == JsonValueKind.String && layer.GetString() is "company" or "cabinet_type", "/spec/layer", "must be company or cabinet_type in a pack");
+        Require(layer.ValueKind == JsonValueKind.String && layer.GetString() is "company" or "personal" or "cabinet_type", "/spec/layer", "must be company, personal or cabinet_type in a pack");
         ValidateSettings(schema!.Value, spec.GetProperty("settings"), layer.GetString()!);
     }
 
@@ -97,7 +100,7 @@ public static class ConfigValidator
     public static void ValidateSettings(JsonElement schema, JsonElement settings, string layer, string at = "/spec/settings")
     {
         Schema(schema);
-        Require(_layers.Contains(layer, StringComparer.Ordinal), "/spec/layer", "must be base, company, cabinet_type, project or cabinet");
+        Require(_layers.Contains(layer, StringComparer.Ordinal), "/spec/layer", "must be base, company, personal, cabinet_type, project or cabinet");
         FiniteNumbers(settings, at);
         Settings(settings, at);
         foreach (JsonProperty entry in settings.EnumerateObject())
@@ -106,6 +109,8 @@ public static class ConfigValidator
             Require(Name(entry.Name) && schema.GetProperty("items").TryGetProperty(entry.Name, out _), pointer, "must name a key in the schema");
             JsonElement item = schema.GetProperty("items").GetProperty(entry.Name);
             Require(item.GetProperty("allowedLayers").EnumerateArray().Any(v => v.GetString() == layer), pointer, "is not allowed at this layer");
+            Require(layer != "personal" || entry.Name.StartsWith(PersonalPrefix, StringComparison.Ordinal) && !entry.Value.TryGetProperty("constraint", out _),
+                pointer, "the personal layer sets only defaults of style.* keys (ADR-0070)");
             if (entry.Value.TryGetProperty("default", out JsonElement fallback))
             {
                 Value(item, fallback, pointer + "/default");

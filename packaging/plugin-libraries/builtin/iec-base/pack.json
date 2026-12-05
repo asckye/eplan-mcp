@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "iec-base",
   "name": "IEC 基础插入符号",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "standard",
   "provides": ["defaults.strip_definition.symbol", "defaults.strip_definition.variant"],
   "standards": ["IEC 60617", "IEC 81346-2"],

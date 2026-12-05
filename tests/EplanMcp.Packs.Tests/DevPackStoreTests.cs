@@ -222,6 +222,35 @@ public sealed class DevPackStoreTests : IDisposable
         await File.WriteAllBytesAsync(Path.Combine(Pack, PackManifest.LockFileName), PackJson.Serialize(PackLock.Create(reference, [])), Cancel);
     }
 
+    /// <summary>ADR-0070: a style pack holds the schema items and one style layer; another layer replaces it; it builds.</summary>
+    [Fact]
+    public async Task SetStyle_WritesASchemaAndOneStyleLayer_ThatBuilds()
+    {
+        var items = System.Text.Json.Nodes.JsonNode.Parse("""
+            {"style.device_tag.page_prefix":{"type":"boolean","required":false,"allowedLayers":["base","company","personal","cabinet_type","project","cabinet"],"default":false}}
+            """)!.AsObject();
+        var settings = new System.Text.Json.Nodes.JsonObject { ["style.device_tag.page_prefix"] = true };
+
+        DevPackChange personal = await Store.SetStyleAsync("acme.panels", "ACME style", "personal", items, settings, "eplanmcp test", _now, Cancel);
+        DevPackChange again = await Store.SetStyleAsync("acme.panels", "ACME style", "personal", items, settings, "eplanmcp test", _now, Cancel);
+        DevPackChange company = await Store.SetStyleAsync("acme.panels", "ACME style", "company", items, settings, "eplanmcp test", _now, Cancel);
+
+        Assert.True(personal.Created);
+        Assert.Equal(["knowledge/config_layer/style.json", "knowledge/config_schema/style.json"], personal.Added.Select(r => r.Path).Order(StringComparer.Ordinal));
+        Assert.Empty(again.Added.Concat(again.Replaced));
+        Assert.Equal(["knowledge/config_layer/style.json"], company.Replaced.Select(r => r.Path));
+        PackCheckResult check = await PackVerifier.CheckDirectoryAsync(Pack, Cancel);
+        Assert.Empty(check.Problems);
+        Assert.Null(check.Manifest!.Configuration.Personal);
+        Assert.Equal(["knowledge/config_layer/style.json"], check.Manifest.Configuration.Company!.Resources);
+        var installed = new PackStore(_data.PathOf("packs"));
+        (PackInstallResult built, _) = await Store.BuildAsync("acme.panels", "1.0.0", installed, new Dictionary<string, string>(), "eplanmcp test", _now, Cancel);
+        Assert.Equal(PackInstallOutcome.Installed, built.Outcome);
+
+        await Assert.ThrowsAsync<DevPackException>(() => Store.SetStyleAsync("acme.panels", "ACME style", "personal", items,
+            new System.Text.Json.Nodes.JsonObject { ["style.device_tag.page_prefix"] = "yes" }, "eplanmcp test", _now, Cancel));
+    }
+
     public void Dispose()
     {
         _in.Dispose();

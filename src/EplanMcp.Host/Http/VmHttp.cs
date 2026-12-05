@@ -40,7 +40,7 @@ internal static class VmHttp
         var accessor = new HttpContextAccessor();
         var caller = new HttpCaller(accessor);
         builder.Services.AddSingleton<IHttpContextAccessor>(accessor).AddSingleton(caller);
-        builder.Services.AddSingleton(locations).AddSingleton(config).AddSingleton(new ToolProfileChoice(ToolProfile.Full));
+        builder.Services.AddSingleton(locations).AddSingleton(config).AddSingleton(new ToolProfileChoice(options.Profile ?? config.HttpProfile));
         builder.Services.AddSingleton<IHostedService, HttpServiceStateStore>();
         // Stateless: every request has its own McpServer, so paged reads sign their cursors with one Host-wide key.
         builder.Services.AddSingleton(provider => new PropertyGetPaging(provider.GetRequiredService<TimeProvider>(), hostWide: true));

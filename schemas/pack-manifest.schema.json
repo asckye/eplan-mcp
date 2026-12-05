@@ -369,6 +369,32 @@
           "additionalProperties": false,
           "description": "One configuration scope, such as a cabinet type, and the resources that configure it."
         },
+        "personal": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resources": {
+              "$ref": "#/properties/configuration/properties/base/properties/resources"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "description": "One configuration scope, such as a cabinet type, and the resources that configure it."
+        },
         "cabinetTypes": {
           "type": "array",
           "items": {
@@ -397,7 +423,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "The configuration layers a pack carries, from the widest: base (a base pack only), company, cabinet types. Project and cabinet values live in the project's workspace binding, never in a pack."
+      "description": "The configuration layers a pack carries, from the widest: base (a base pack only), company, personal (style.* defaults only), cabinet types. Project and cabinet values live in the project's workspace binding, never in a pack."
     },
     "rules": {
       "type": "array",

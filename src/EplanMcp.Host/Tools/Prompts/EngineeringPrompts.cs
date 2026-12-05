@@ -6,14 +6,32 @@ using ModelContextProtocol.Server;
 namespace EplanMcp.Host.Tools;
 
 /// <summary>
-/// ADR-0068: the engineering prompts, full profile only, each one user message that starts a workflow with the tools. The
-/// same workflows ship as Claude Code skills; these reach every MCP client. Argument values are the engineer's own text,
-/// quoted as data. Prompts change nothing: every write still previews and asks as its tool does.
+/// ADR-0068: the engineering prompts, each one user message that starts a workflow with the tools. The same workflows
+/// ship as Claude Code skills; these reach every MCP client. Argument values are the engineer's own text, quoted as data.
+/// Prompts change nothing: every write still previews and asks as its tool does. ADR-0070: a profile offers a prompt
+/// when it offers every tool the prompt names (<see cref="Tools"/>).
 /// </summary>
 [McpServerPromptType]
 internal sealed class EngineeringPrompts
 {
-    private const string Rules = "https://github.com/asckye/eplan-mcp/blob/main/docs/eplan/drawing-rules.md";
+    /// <summary>The tools each prompt names; a test keeps this in step with the prompt texts.</summary>
+    internal static readonly IReadOnlyDictionary<string, string[]> Tools = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["project_review"] = [SessionTools.StatusTool, UsageTools.UsageTool, ProjectTools.GetTool, PageTools.ListTool, ContextTools.GetTool,
+            RuleTools.CheckTool, PageReviewTools.Tool, CheckWriteTools.RunTool, CheckTools.ListTool, TerminalTools.ListTool,
+            DeviceTools.ListTool, PlcTools.GetTool, CableTools.GetTool, ImageExportTools.ImageTool, DrawingGuideTools.Tool],
+        ["schematic_drawing"] = [SessionTools.StatusTool, UsageTools.UsageTool, DrawingGuideTools.Tool, ContextTools.GetTool,
+            PartTools.SearchTool, MacroTools.GetTool, ConnectionWriteTools.GenerateTool, PageReviewTools.Tool, ImageExportTools.ImageTool,
+            SymbolTools.Tool],
+        ["bom_readiness"] = [SessionTools.StatusTool, UsageTools.UsageTool, PartTools.ListTool, DeviceTools.ListTool, PartTools.SearchTool,
+            PartMasterDataTools.SyncTool],
+        ["plc_io_check"] = [SessionTools.StatusTool, UsageTools.UsageTool, DeviceTools.ListTool, PlcTools.GetTool, PageReviewTools.Tool,
+            DrawingGuideTools.Tool],
+    };
+
+    /// <summary>Whether a profile offering <paramref name="offered"/> offers prompt <paramref name="prompt"/>.</summary>
+    internal static bool Offered(string prompt, IReadOnlySet<string> offered) =>
+        Tools.TryGetValue(prompt, out string[]? needed) && needed.All(offered.Contains);
 
     private const string Common =
         "Answer in my language. Start with eplan_session_status; use eplan_tool_usage before the first call of a tool. " +
@@ -37,7 +55,7 @@ internal sealed class EngineeringPrompts
             5. Devices without parts (eplan_device_list has_part false), PLC cards (eplan_plc_get: addresses, symbolic addresses, stray point names), cables (eplan_cable_get).
             6. Look for machine-made drawing: empty black boxes for standard devices, filler text such as "omitted" or "see elsewhere", hand-drawn titles or disclaimers, repeated PLC comments; check the pages with eplan_export_image inline and mark these findings "manual check".
 
-            Report one table sorted by severity (error, warning, info), then page: page or object, finding, rule or source, suggested fix, found by. Do not fix anything. Rules: {Rules} section 9.
+            Report one table sorted by severity (error, warning, info), then page: page or object, finding, rule or source, suggested fix, found by. Do not fix anything. Checklist: eplan_drawing_guide_get topic rules section 9.
 
             {Common}
             """);
@@ -53,7 +71,7 @@ internal sealed class EngineeringPrompts
         return Message("Draw EPLAN pages to a standard", $"""
             Draw in the EPLAN project {Quote(project)}: {Scope(scope)}, to the standard {Pack(pack)}.
 
-            Before drawing: read the drawing rules ({Rules}); eplan_context_get with include ["plugins"] for the company profile, which wins over the general rules; look at the matching official or company sample page; choose parts with eplan_part_search and read macros with eplan_macro_get. Then show me four ledgers and wait for my agreement: supply tree, interruption point pairs with direction, potential/0 V/PE isolation with the autoconnect breaks needed, and the project-wide terminal strip and cable names.
+            Before drawing: read the drawing rules with eplan_drawing_guide_get (the index, then each section you need), its ledgers and anti_patterns, and topic style with the project for the resolved company and personal style; eplan_context_get with include ["plugins"] for the company profile, which wins over the general rules. In a project that already has pages, copy how its pages of the same type are drawn first; where they differ from the general rules, follow the project and tell me. Otherwise look at the matching official or company sample page; choose parts with eplan_part_search and read macros with eplan_macro_get. Then show me four ledgers and wait for my agreement: supply tree, interruption point pairs with direction, potential/0 V/PE isolation with the autoconnect breaks needed, and the project-wide terminal strip and cable names.
 
             Draw one representative page completely, in the engineer's order: devices by part, terminals and cables, interruption points with an explicit symbol_variant, path function texts, eplan_connection_generate. Review it with eplan_page_review and eplan_export_image (inline true) until clean, at most three rounds. Only then draw the remaining pages in batches and review each.
 
@@ -97,7 +115,7 @@ internal sealed class EngineeringPrompts
             3. Every used channel has an address and a function text, and no two points share the same text; symbolic addresses name the final device, not a terminal.
             4. eplan_page_review on the rack and function pages.
 
-            Report one row per channel: card, channel, address, symbolic address, function text, page, finding. Do not readdress or change anything; readdressing is my decision. Rules: {Rules} section 6.
+            Report one row per channel: card, channel, address, symbolic address, function text, page, finding. Do not readdress or change anything; readdressing is my decision. Rules: eplan_drawing_guide_get topic rules section 6.
 
             {Common}
             """);

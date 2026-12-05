@@ -207,6 +207,58 @@ public sealed class DevPackStore(string root)
     }
 
     /// <summary>
+    /// ADR-0070: writes a style configuration into pack <paramref name="id"/>, created with <paramref name="name"/> when
+    /// missing: <c>config_schema/style</c> with the style keys' definitions (<paramref name="schemaItems"/>, which must
+    /// equal iec-base's so the merge accepts both) and <c>config_layer/style</c> with <paramref name="settings"/> (key to
+    /// value) at <paramref name="layer"/>, company or personal, replacing the pack's previous style layer. The pack check
+    /// validates the values against the schema and the personal layer's limits. Throws <see cref="DevPackException"/>.
+    /// </summary>
+    public async Task<DevPackChange> SetStyleAsync(string id, string name, string layer, JsonObject schemaItems, JsonObject settings, string createdBy, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        const string Style = "style";
+        KnowledgeDocument schema = new()
+        {
+            ApiVersion = KnowledgeDocument.V2ApiVersion,
+            Kind = KnowledgeKind.ConfigSchema,
+            Metadata = new() { Name = Style },
+            Spec = new JsonObject { ["items"] = schemaItems.DeepClone() },
+        };
+        KnowledgeDocument values = new()
+        {
+            ApiVersion = KnowledgeDocument.V2ApiVersion,
+            Kind = KnowledgeKind.ConfigLayer,
+            Metadata = new() { Name = Style },
+            Spec = new JsonObject
+            {
+                ["layer"] = layer,
+                ["schema"] = "config_schema/" + Style,
+                ["settings"] = new JsonObject([.. settings.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)new JsonObject { ["default"] = s.Value?.DeepClone() }))]),
+            },
+        };
+        string layerPath = KnowledgeDocument.PathOf(KnowledgeKind.ConfigLayer, Style);
+        List<PackResource> added = [], replaced = [];
+        (PackManifest manifest, string digest, bool created) = await ChangeAsync(id, name, createdBy, now, async (current, staging) =>
+        {
+            Dictionary<string, PackResource> resources = current.Resources.ToDictionary(r => r.Path, PackPath.Comparer);
+            foreach (KnowledgeDocument document in new[] { schema, values })
+            {
+                PackResource written = await WriteDocumentAsync(staging, document, cancellationToken).ConfigureAwait(false);
+                (resources.TryGetValue(written.Path, out PackResource? old) ? old.Sha256 == written.Sha256 ? null : replaced : added)?.Add(written);
+                resources[written.Path] = written;
+            }
+
+            PackScope scope = new() { Id = Style, Resources = [layerPath] };
+            PackConfiguration configuration = current.Configuration with
+            {
+                Company = layer == "company" ? scope : current.Configuration.Company?.Id == Style ? null : current.Configuration.Company,
+                Personal = layer == "personal" ? scope : current.Configuration.Personal?.Id == Style ? null : current.Configuration.Personal,
+            };
+            return Assemble(current with { Configuration = configuration }, resources.Values, current.Facts, [], []);
+        }, cancellationToken).ConfigureAwait(false);
+        return new DevPackChange(manifest, digest, created, added, replaced, [], []);
+    }
+
+    /// <summary>
     /// Freezes pack <paramref name="id"/> as <paramref name="version"/> in <paramref name="installed"/> (M6 design
     /// 4.1.5): under the pack's lock, the pack must check clean, its referenced resources must match their hashes below
     /// <paramref name="roots"/> (config.json packSources) and its dependencies must resolve to installed versions; a

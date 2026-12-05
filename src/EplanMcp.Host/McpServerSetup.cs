@@ -62,14 +62,7 @@ internal static class McpServerSetup
         services.TryAddSingleton<ExportRunner>();
         services.TryAddSingleton(ActionRunCatalog.Process);
         services.TryAddSingleton<ImportFiles>();
-        services.TryAddSingleton<PackLibrary>();
-        services.TryAddSingleton<PluginStateStore>();
-        services.TryAddSingleton<PluginEnableService>();
-        services.TryAddSingleton<PluginLibrarySource>();
-        services.TryAddSingleton<KnowledgeReviewService>();
-        services.TryAddSingleton<BindingService>();
-        services.TryAddSingleton<PackInstaller>();
-        services.TryAddSingleton<IReferenceProjectSteps, GapOnlyReferenceProjectSteps>();
+        AddPackServices(services);
         services.PostConfigure<McpServerOptions>(options => ToolSchemas.Harden(options.ToolCollection ?? []));
         services.PostConfigure<McpServerOptions>(options => PropertySchemaContract.Configure(options.ToolCollection ?? []));
         services.PostConfigure<McpServerOptions>(options => PropertyGetTools.Configure(options.ToolCollection ?? []));
@@ -198,6 +191,7 @@ internal static class McpServerSetup
             .WithTools<ActionRunTools>(HostJson.Options)
             .WithTools<ActionTryTools>(HostJson.Options)
             .WithTools<PackTools>(HostJson.Options)
+            .WithTools<PackStyleTools>(HostJson.Options)
             .WithTools<PluginLibraryTools>(HostJson.Options)
             .WithTools<PluginEnableTools>(HostJson.Options)
             .WithTools<PluginInstallTools>(HostJson.Options)
@@ -209,6 +203,8 @@ internal static class McpServerSetup
             .WithTools<PlanTools>(HostJson.Options)
             .WithTools<PlanApplyTools>(HostJson.Options)
             .WithTools<UsageTools>(HostJson.Options)
+            .WithTools<DrawingGuideTools>(HostJson.Options)
+            .WithResources<DrawingGuideResources>()
             .WithResources<PackResources>()
             .WithResources<PlanTools>()
             .WithResources<PlanApplyTools>()
@@ -223,13 +219,31 @@ internal static class McpServerSetup
         registry.Apply(options.ToolCollection ?? [], choice.Profile);
         options.ServerInstructions = ServerInstructions.Text + (options.ToolCollection?.Any(t => t.ProtocolTool.Name == ContextTools.GetTool) == true ? ServerInstructions.Plugins : string.Empty);
 
-        // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022); the
-        // engineering prompts name full-profile tools, so they follow the same rule (ADR-0068).
+        // The pack resources belong to the pack toolset, which only the full profile offers directly (ADR-0022). ADR-0070:
+        // the drawing profile keeps the drawing references, and a profile offers each prompt whose tools it all offers.
         if (choice.Profile != ToolProfile.Full)
         {
-            options.ResourceCollection?.Clear();
-            options.PromptCollection?.Clear();
+            HashSet<string> offered = [.. (options.ToolCollection ?? []).Select(t => t.ProtocolTool.Name)];
+            foreach (McpServerResource resource in options.ResourceCollection?.Where(r => choice.Profile != ToolProfile.Drawing
+                || !r.ProtocolResourceTemplate.UriTemplate.StartsWith(DrawingGuideResources.Root, StringComparison.Ordinal)).ToList() ?? [])
+            { options.ResourceCollection!.Remove(resource); }
+            foreach (McpServerPrompt prompt in options.PromptCollection?.Where(p => !EngineeringPrompts.Offered(p.ProtocolPrompt.Name, offered)).ToList() ?? [])
+            { options.PromptCollection!.Remove(prompt); }
         }
+    }
+
+    /// <summary>The packs, plugins and drawing style services (M6, ADR-0047, ADR-0070).</summary>
+    private static void AddPackServices(IServiceCollection services)
+    {
+        services.TryAddSingleton<PackLibrary>();
+        services.TryAddSingleton<PluginStateStore>();
+        services.TryAddSingleton<PluginEnableService>();
+        services.TryAddSingleton<PluginLibrarySource>();
+        services.TryAddSingleton<KnowledgeReviewService>();
+        services.TryAddSingleton<DrawingStyleReader>();
+        services.TryAddSingleton<BindingService>();
+        services.TryAddSingleton<PackInstaller>();
+        services.TryAddSingleton<IReferenceProjectSteps, GapOnlyReferenceProjectSteps>();
     }
 
     /// <summary>ADR-0063: every Bridge call passes the EPLAN window watch, which looks once when EPLAN is busy behind a window.</summary>

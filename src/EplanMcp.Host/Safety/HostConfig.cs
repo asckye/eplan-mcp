@@ -48,6 +48,10 @@ internal sealed record HostConfig(IReadOnlyList<string> ScratchRoots, OutsideScr
 {
     /// <summary>Exact Origin values permitted over HTTP; no browser origins are allowed by default (SEC-28).</summary>
     public IReadOnlyList<string> HttpAllowedOrigins { get; init; } = [];
+
+    /// <summary>The tool profile of serve --http when its command line names none: full, drawing or core (ADR-0070).</summary>
+    public Tools.ToolProfile HttpProfile { get; init; } = Tools.ToolProfile.Full;
+
     /// <summary>How long the engineer has to answer an approval or a confirmation by default (ADR-0011).</summary>
     public static readonly TimeSpan DefaultApprovalTimeout = TimeSpan.FromSeconds(120);
 
@@ -146,6 +150,11 @@ internal sealed record HostConfig(IReadOnlyList<string> ScratchRoots, OutsideScr
             return (null, $"is not valid: 'approvalTimeoutSeconds' must be a whole number of seconds from {Seconds(MinApprovalTimeout)} to {Seconds(MaxApprovalTimeout)}");
         }
 
+        if (!Http.HttpArguments.ParseProfile(file?.HttpProfile, out Tools.ToolProfile? httpProfile))
+        {
+            return (null, "is not valid: 'httpProfile' must be full, drawing or core");
+        }
+
         Dictionary<string, string> sources = file?.PackSources ?? [];
         if (sources.Any(s => s.Key.Length < 2 || !PackManifestValidator.IsId(s.Key) || string.IsNullOrWhiteSpace(s.Value) || !Path.IsPathFullyQualified(s.Value)))
         {
@@ -162,6 +171,7 @@ internal sealed record HostConfig(IReadOnlyList<string> ScratchRoots, OutsideScr
             ActionTry = file?.ActionTry ?? defaults.ActionTry,
             PackSources = new Dictionary<string, string>(sources, StringComparer.Ordinal),
             HttpAllowedOrigins = file?.HttpAllowedOrigins ?? [],
+            HttpProfile = httpProfile ?? Tools.ToolProfile.Full,
             PlanLifetimeHours = lifetime,
             EplanWindowWatch = file?.EplanWindowWatch ?? defaults.EplanWindowWatch,
         }, null);
@@ -176,6 +186,7 @@ internal sealed record HostConfig(IReadOnlyList<string> ScratchRoots, OutsideScr
         public int PlanLifetimeHours { get; set; } = 24;
         public EplanWindowWatch? EplanWindowWatch { get; set; }
         public List<string>? HttpAllowedOrigins { get; set; }
+        public string? HttpProfile { get; set; }
         public List<string>? ScratchRoots { get; set; }
 
         public OutsideScratchWrites? WritesOutsideScratch { get; set; }

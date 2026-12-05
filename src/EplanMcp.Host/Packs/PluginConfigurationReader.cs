@@ -24,7 +24,7 @@ internal sealed class PluginConfigurationReader(PackLibrary packs)
             { throw new PackFormatException("The exact installed manifest is unavailable or invalid."); }
             available = manifest;
             var loaded = new Dictionary<string, ConfigDocument?>(StringComparer.Ordinal);
-            IEnumerable<string> references = (manifest.Configuration.Base?.Resources ?? []).Concat(manifest.Configuration.Company?.Resources ?? [])
+            IEnumerable<string> references = (manifest.Configuration.Base?.Resources ?? []).Concat(manifest.Configuration.Company?.Resources ?? []).Concat(manifest.Configuration.Personal?.Resources ?? [])
                 .Concat(manifest.Configuration.CabinetTypes.SelectMany(scope => scope.Resources));
             foreach (string path in references.Distinct(PackPath.Comparer))
             {

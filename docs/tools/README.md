@@ -1,6 +1,6 @@
 # 已注册工具索引
 
-以 [server-contract.verified.json](../../tests/Contracts.Snapshots/server-contract.verified.json) 的 133 个工具及 `readOnlyHint` 为准；Profile 按 [ToolProfiles.Core](../../src/EplanMcp.Host/Tools/Common/ToolProfiles.cs) 补齐（快照不含 Profile 字段）。`full` 包含全部登记工具，默认关闭的工具仍须配置启用。
+以 [server-contract.verified.json](../../tests/Contracts.Snapshots/server-contract.verified.json) 的 135 个工具及 `readOnlyHint` 为准；Profile 按 [ToolProfiles](../../src/EplanMcp.Host/Tools/Common/ToolProfiles.cs) 的 Core 和 Drawing 补齐（快照不含 Profile 字段）。`full` 包含全部登记工具，默认关闭的工具仍须配置启用。
 
 “写入”表示 `readOnlyHint: false`，包含项目写入、本地数据和导出文件；具体安全级别、审批及验证边界见规格。规格状态括号记录首次发布版本，标签中尚无该工具时记 `Unreleased`；Implemented 不代表已经通过实机验收。未注册规格不列入此表，里程碑状态见[路线图](../roadmap.md)。
 
@@ -21,24 +21,25 @@
 | `eplan_cabinet_bind` | full | 写入 | [eplan_cabinet_bind.md](eplan_cabinet_bind.md) |
 | `eplan_cabinet_list` | full | 只读 | [eplan_cabinet_list.md](eplan_cabinet_list.md) |
 | `eplan_cable_generate` | full | 写入 | [eplan_cable_generate.md](eplan_cable_generate.md) |
-| `eplan_cable_get` | full | 只读 | [eplan_cable_get.md](eplan_cable_get.md) |
+| `eplan_cable_get` | drawing、full | 只读 | [eplan_cable_get.md](eplan_cable_get.md) |
 | `eplan_cable_renumber` | full | 写入 | [eplan_cable_renumber.md](eplan_cable_renumber.md) |
 | `eplan_check_list` | full | 只读 | [eplan_check_list.md](eplan_check_list.md) |
-| `eplan_check_run` | full | 写入 | [eplan_check_run.md](eplan_check_run.md) |
-| `eplan_circuit_trace` | full | 只读 | [eplan_circuit_trace.md](eplan_circuit_trace.md) |
-| `eplan_connection_create` | core、full | 写入 | [eplan_connection_create.md](eplan_connection_create.md) |
+| `eplan_check_run` | drawing、full | 写入 | [eplan_check_run.md](eplan_check_run.md) |
+| `eplan_circuit_trace` | drawing、full | 只读 | [eplan_circuit_trace.md](eplan_circuit_trace.md) |
+| `eplan_connection_create` | core、drawing、full | 写入 | [eplan_connection_create.md](eplan_connection_create.md) |
 | `eplan_connection_route` | full | 写入 | [eplan_connection_route.md](eplan_connection_route.md) |
-| `eplan_connection_generate` | core、full | 写入 | [eplan_connection_generate.md](eplan_connection_generate.md) |
-| `eplan_connection_list` | core、full | 只读 | [eplan_connection_list.md](eplan_connection_list.md) |
+| `eplan_connection_generate` | core、drawing、full | 写入 | [eplan_connection_generate.md](eplan_connection_generate.md) |
+| `eplan_connection_list` | core、drawing、full | 只读 | [eplan_connection_list.md](eplan_connection_list.md) |
 | `eplan_connection_number` | full | 写入 | [eplan_connection_number.md](eplan_connection_number.md) |
-| `eplan_context_get` | full | 只读 | [eplan_context_get.md](eplan_context_get.md) |
-| `eplan_device_get` | core、full | 只读 | [eplan_device_get.md](eplan_device_get.md) |
-| `eplan_device_list` | core、full | 只读 | [eplan_device_list.md](eplan_device_list.md) |
-| `eplan_device_place` | core、full | 写入 | [eplan_device_place.md](eplan_device_place.md) |
+| `eplan_context_get` | drawing、full | 只读 | [eplan_context_get.md](eplan_context_get.md) |
+| `eplan_device_get` | core、drawing、full | 只读 | [eplan_device_get.md](eplan_device_get.md) |
+| `eplan_device_list` | core、drawing、full | 只读 | [eplan_device_list.md](eplan_device_list.md) |
+| `eplan_device_place` | core、drawing、full | 写入 | [eplan_device_place.md](eplan_device_place.md) |
 | `eplan_device_renumber` | full | 写入 | [eplan_device_renumber.md](eplan_device_renumber.md) |
-| `eplan_device_update` | core、full | 写入 | [eplan_device_update.md](eplan_device_update.md) |
+| `eplan_device_update` | core、drawing、full | 写入 | [eplan_device_update.md](eplan_device_update.md) |
+| `eplan_drawing_guide_get` | drawing、full | 只读 | [eplan_drawing_guide_get.md](eplan_drawing_guide_get.md) |
 | `eplan_export_dxf` | full | 写入 | [eplan_export_dxf.md](eplan_export_dxf.md) |
-| `eplan_export_image` | core、full | 写入 | [eplan_export_image.md](eplan_export_image.md) |
+| `eplan_export_image` | core、drawing、full | 写入 | [eplan_export_image.md](eplan_export_image.md) |
 | `eplan_export_labels` | full | 写入 | [eplan_export_labels.md](eplan_export_labels.md) |
 | `eplan_export_parts` | full | 写入 | [eplan_export_parts.md](eplan_export_parts.md) |
 | `eplan_export_pdf` | full | 写入 | [eplan_export_pdf.md](eplan_export_pdf.md) |
@@ -58,63 +59,64 @@
 | `eplan_layout_place` | full | 写入 | [eplan_layout_place.md](eplan_layout_place.md) |
 | `eplan_layout_remove` | full | 写入 | [eplan_layout_remove.md](eplan_layout_remove.md) |
 | `eplan_modelview_create` | full | 写入 | [eplan_modelview_create.md](eplan_modelview_create.md) |
-| `eplan_project_update` | full | 写入 | [eplan_project_update.md](eplan_project_update.md) |
-| `eplan_project_open` | full | 写入 | [eplan_project_open.md](eplan_project_open.md) |
+| `eplan_pack_style_set` | full | 写入 | [eplan_pack_style_set.md](eplan_pack_style_set.md) |
+| `eplan_project_update` | drawing、full | 写入 | [eplan_project_update.md](eplan_project_update.md) |
+| `eplan_project_open` | drawing、full | 写入 | [eplan_project_open.md](eplan_project_open.md) |
 | `eplan_project_close` | full | 写入 | [eplan_project_close.md](eplan_project_close.md) |
 | `eplan_project_rename` | full | 写入 | [eplan_project_rename.md](eplan_project_rename.md) |
 | `eplan_masterdata_update` | full | 写入 | [eplan_masterdata_update.md](eplan_masterdata_update.md) |
 | `eplan_shield_create` | full | 写入 | [eplan_shield_create.md](eplan_shield_create.md) |
 | `eplan_plc_generate` | full | 写入 | [eplan_plc_generate.md](eplan_plc_generate.md) |
-| `eplan_plc_readdress` | full | 写入 | [eplan_plc_readdress.md](eplan_plc_readdress.md) |
-| `eplan_plc_rack` | full | 写入 | [eplan_plc_rack.md](eplan_plc_rack.md) |
+| `eplan_plc_readdress` | drawing、full | 写入 | [eplan_plc_readdress.md](eplan_plc_readdress.md) |
+| `eplan_plc_rack` | drawing、full | 写入 | [eplan_plc_rack.md](eplan_plc_rack.md) |
 | `eplan_cable_reassign` | full | 写入 | [eplan_cable_reassign.md](eplan_cable_reassign.md) |
 | `eplan_report_configure` | full | 写入 | [eplan_report_configure.md](eplan_report_configure.md) |
-| `eplan_macro_get` | full | 只读 | [eplan_macro_get.md](eplan_macro_get.md) |
-| `eplan_macro_insert` | core、full | 写入 | [eplan_macro_insert.md](eplan_macro_insert.md) |
-| `eplan_macro_list` | core、full | 只读 | [eplan_macro_list.md](eplan_macro_list.md) |
+| `eplan_macro_get` | drawing、full | 只读 | [eplan_macro_get.md](eplan_macro_get.md) |
+| `eplan_macro_insert` | core、drawing、full | 写入 | [eplan_macro_insert.md](eplan_macro_insert.md) |
+| `eplan_macro_list` | core、drawing、full | 只读 | [eplan_macro_list.md](eplan_macro_list.md) |
 | `eplan_macro_store` | full | 写入 | [eplan_macro_store.md](eplan_macro_store.md) |
-| `eplan_message_list` | full | 只读 | [eplan_message_list.md](eplan_message_list.md) |
+| `eplan_message_list` | drawing、full | 只读 | [eplan_message_list.md](eplan_message_list.md) |
 | `eplan_object_find` | full | 只读 | [eplan_object_find.md](eplan_object_find.md) |
 | `eplan_object_get` | full | 只读 | [eplan_object_get.md](eplan_object_get.md) |
 | `eplan_pack_build` | full | 写入 | [eplan_pack_build.md](eplan_pack_build.md) |
-| `eplan_pack_enable` | full | 写入 | [eplan_pack_enable.md](eplan_pack_enable.md) |
-| `eplan_pack_get` | full | 只读 | [eplan_pack_get.md](eplan_pack_get.md) |
+| `eplan_pack_enable` | drawing、full | 写入 | [eplan_pack_enable.md](eplan_pack_enable.md) |
+| `eplan_pack_get` | drawing、full | 只读 | [eplan_pack_get.md](eplan_pack_get.md) |
 | `eplan_pack_import` | full | 写入 | [eplan_pack_import.md](eplan_pack_import.md) |
-| `eplan_pack_install` | full | 写入 | [eplan_pack_install.md](eplan_pack_install.md) |
-| `eplan_pack_library_list` | full | 只读 | [eplan_pack_library_list.md](eplan_pack_library_list.md) |
-| `eplan_pack_list` | full | 只读 | [eplan_pack_list.md](eplan_pack_list.md) |
-| `eplan_page_create` | core、full | 写入 | [eplan_page_create.md](eplan_page_create.md) |
+| `eplan_pack_install` | drawing、full | 写入 | [eplan_pack_install.md](eplan_pack_install.md) |
+| `eplan_pack_library_list` | drawing、full | 只读 | [eplan_pack_library_list.md](eplan_pack_library_list.md) |
+| `eplan_pack_list` | drawing、full | 只读 | [eplan_pack_list.md](eplan_pack_list.md) |
+| `eplan_page_create` | core、drawing、full | 写入 | [eplan_page_create.md](eplan_page_create.md) |
 | `eplan_page_delete` | full | 写入 | [eplan_page_delete.md](eplan_page_delete.md) |
-| `eplan_page_get` | core、full | 只读 | [eplan_page_get.md](eplan_page_get.md) |
-| `eplan_page_list` | core、full | 只读 | [eplan_page_list.md](eplan_page_list.md) |
+| `eplan_page_get` | core、drawing、full | 只读 | [eplan_page_get.md](eplan_page_get.md) |
+| `eplan_page_list` | core、drawing、full | 只读 | [eplan_page_list.md](eplan_page_list.md) |
 | `eplan_page_open` | full | 只读 | [eplan_page_open.md](eplan_page_open.md) |
 | `eplan_page_renumber` | full | 写入 | [eplan_page_renumber.md](eplan_page_renumber.md) |
 | `eplan_page_text_replace` | full | 写入 | [eplan_page_text_replace.md](eplan_page_text_replace.md) |
-| `eplan_page_review` | core、full | 只读 | [eplan_page_review.md](eplan_page_review.md) |
-| `eplan_page_update` | core、full | 写入 | [eplan_page_update.md](eplan_page_update.md) |
+| `eplan_page_review` | core、drawing、full | 只读 | [eplan_page_review.md](eplan_page_review.md) |
+| `eplan_page_update` | core、drawing、full | 写入 | [eplan_page_update.md](eplan_page_update.md) |
 | `eplan_part_build` | full | 写入 | [eplan_part_build.md](eplan_part_build.md) |
 | `eplan_part_export` | full | 写入 | [eplan_part_export.md](eplan_part_export.md) |
 | `eplan_part_import` | full | 写入 | [eplan_part_import.md](eplan_part_import.md) |
 | `eplan_part_list` | full | 只读 | [eplan_part_list.md](eplan_part_list.md) |
-| `eplan_part_search` | core、full | 只读 | [eplan_part_search.md](eplan_part_search.md) |
+| `eplan_part_search` | core、drawing、full | 只读 | [eplan_part_search.md](eplan_part_search.md) |
 | `eplan_part_sync` | full | 写入 | [eplan_part_sync.md](eplan_part_sync.md) |
 | `eplan_placeholder_apply` | full | 写入 | [eplan_placeholder_apply.md](eplan_placeholder_apply.md) |
 | `eplan_placeholder_list` | full | 只读 | [eplan_placeholder_list.md](eplan_placeholder_list.md) |
-| `eplan_placement_create` | core、full | 写入 | [eplan_placement_create.md](eplan_placement_create.md) |
-| `eplan_placement_update` | core、full | 写入 | [eplan_placement_update.md](eplan_placement_update.md) |
+| `eplan_placement_create` | core、drawing、full | 写入 | [eplan_placement_create.md](eplan_placement_create.md) |
+| `eplan_placement_update` | core、drawing、full | 写入 | [eplan_placement_update.md](eplan_placement_update.md) |
 | `eplan_plan_apply` | full | 写入 | [eplan_plan_apply.md](eplan_plan_apply.md) |
 | `eplan_plan_get` | full | 只读 | [eplan_plan_get.md](eplan_plan_get.md) |
 | `eplan_placement_edit` | full | 写入 | [eplan_placement_edit.md](eplan_placement_edit.md) |
-| `eplan_placement_delete` | full | 写入 | [eplan_placement_delete.md](eplan_placement_delete.md) |
+| `eplan_placement_delete` | drawing、full | 写入 | [eplan_placement_delete.md](eplan_placement_delete.md) |
 | `eplan_potential_update` | full | 写入 | [eplan_potential_update.md](eplan_potential_update.md) |
-| `eplan_plc_get` | full | 只读 | [eplan_plc_get.md](eplan_plc_get.md) |
+| `eplan_plc_get` | drawing、full | 只读 | [eplan_plc_get.md](eplan_plc_get.md) |
 | `eplan_project_create` | full | 写入 | [eplan_project_create.md](eplan_project_create.md) |
-| `eplan_project_get` | core、full | 只读 | [eplan_project_get.md](eplan_project_get.md) |
-| `eplan_project_list` | core、full | 只读 | [eplan_project_list.md](eplan_project_list.md) |
+| `eplan_project_get` | core、drawing、full | 只读 | [eplan_project_get.md](eplan_project_get.md) |
+| `eplan_project_list` | core、drawing、full | 只读 | [eplan_project_list.md](eplan_project_list.md) |
 | `eplan_project_translate` | full | 写入 | [eplan_project_translate.md](eplan_project_translate.md) |
 | `eplan_property_get` | full | 只读 | [eplan_property_get.md](eplan_property_get.md) |
 | `eplan_property_schema` | full | 只读 | [eplan_property_schema.md](eplan_property_schema.md) |
-| `eplan_property_set` | core、full | 写入 | [eplan_property_set.md](eplan_property_set.md) |
+| `eplan_property_set` | core、drawing、full | 写入 | [eplan_property_set.md](eplan_property_set.md) |
 | `eplan_report_create` | full | 写入 | [eplan_report_create.md](eplan_report_create.md) |
 | `eplan_report_update` | full | 写入 | [eplan_report_update.md](eplan_report_update.md) |
 | `eplan_revision_list` | full | 只读 | [eplan_revision_list.md](eplan_revision_list.md) |
@@ -123,21 +125,21 @@
 | `eplan_selection_set` | full | 只读 | [eplan_selection_set.md](eplan_selection_set.md) |
 | `eplan_session_close` | full | 写入 | [eplan_session_close.md](eplan_session_close.md) |
 | `eplan_session_restart` | full | 写入 | [eplan_session_restart.md](eplan_session_restart.md) |
-| `eplan_session_select` | core、full | 只读 | [eplan_session_select.md](eplan_session_select.md) |
+| `eplan_session_select` | core、drawing、full | 只读 | [eplan_session_select.md](eplan_session_select.md) |
 | `eplan_session_start` | full | 写入 | [eplan_session_start.md](eplan_session_start.md) |
-| `eplan_session_status` | core、full | 只读 | [eplan_session_status.md](eplan_session_status.md) |
+| `eplan_session_status` | core、drawing、full | 只读 | [eplan_session_status.md](eplan_session_status.md) |
 | `eplan_structure_delete` | full | 写入 | [eplan_structure_delete.md](eplan_structure_delete.md) |
 | `eplan_structure_list` | full | 只读 | [eplan_structure_list.md](eplan_structure_list.md) |
 | `eplan_structure_rename` | full | 写入 | [eplan_structure_rename.md](eplan_structure_rename.md) |
-| `eplan_structure_update` | full | 写入 | [eplan_structure_update.md](eplan_structure_update.md) |
-| `eplan_symbol_search` | core、full | 只读 | [eplan_symbol_search.md](eplan_symbol_search.md) |
+| `eplan_structure_update` | drawing、full | 写入 | [eplan_structure_update.md](eplan_structure_update.md) |
+| `eplan_symbol_search` | core、drawing、full | 只读 | [eplan_symbol_search.md](eplan_symbol_search.md) |
 | `eplan_task_get` | full | 只读 | [eplan_task_get.md](eplan_task_get.md) |
 | `eplan_terminal_renumber` | full | 写入 | [eplan_terminal_renumber.md](eplan_terminal_renumber.md) |
 | `eplan_terminal_strip_get` | full | 只读 | [eplan_terminal_strip_get.md](eplan_terminal_strip_get.md) |
-| `eplan_terminal_strip_list` | full | 只读 | [eplan_terminal_strip_list.md](eplan_terminal_strip_list.md) |
+| `eplan_terminal_strip_list` | drawing、full | 只读 | [eplan_terminal_strip_list.md](eplan_terminal_strip_list.md) |
 | `eplan_tool_read` | discovery | 只读 | [eplan_tool_read.md](eplan_tool_read.md) |
 | `eplan_tool_search` | discovery | 只读 | [eplan_tool_search.md](eplan_tool_search.md) |
-| `eplan_tool_usage` | core、full、discovery | 只读 | [eplan_tool_usage.md](eplan_tool_usage.md) |
+| `eplan_tool_usage` | core、drawing、full、discovery | 只读 | [eplan_tool_usage.md](eplan_tool_usage.md) |
 | `eplan_tool_write` | discovery | 写入 | [eplan_tool_write.md](eplan_tool_write.md) |
 | `eplan_translation_export` | full | 写入 | [eplan_translation_export.md](eplan_translation_export.md) |
 | `eplan_translation_import` | full | 写入 | [eplan_translation_import.md](eplan_translation_import.md) |
@@ -186,6 +188,8 @@
 | `api` | ADR-0032 B 级离线能力目录，搜索重载组及查询签名、状态与证据 | 已提交的 API 目录与覆盖映射 |
 | `pack` | 工程包：开发目录 `packs-dev\`、已安装的版本 `packs\`（M6 设计 4.1） | 本项目的概念；包中的原生文件是 EPLAN 的宏、项目等 |
 | `pack_library` | 内置、本地和共享的插件库及其只读索引 | 本项目的概念；安装前的发现来源 |
+| `pack_style` | 开发包里的公司或个人作图风格层（[ADR-0070](../adr/0070-model-agnostic-drawing-guide-and-style-layers.md)） | 本项目的概念；`config_schema/style` 与 `config_layer/style` |
+| `drawing_guide` | 画图参考：通用作图规则分节、台账、符号针脚、反模式、解析后的作图风格（ADR-0070） | 本项目的文档，构建时嵌入 Host |
 | `asset` | 工程包中的一个资源：原生文件，或 EplanMcp 生成的知识文档（候选、模块、缺口等，M6 设计 4.1.3） | 本项目的概念 |
 | `cabinet`、`rule` | 柜与配置绑定、规则（M6 设计 4.5.1） | 本项目的概念 |
 | `context` | 按范围取得的工程上下文及来源；当前默认柜 | Host 聚合包索引与规范快照 |
@@ -215,7 +219,7 @@
 | `export` | 写文件；导出共享数据库到新目录，返回目录、文件清单和大小。 | `eplan_part_export`、`eplan_translation_export` | — |
 | `find` | 读；按字典类型和条件定位项目对象，返回一页候选及定位器，或不支持的原因。 | `eplan_object_find` | — |
 | `generate` | 写；按工程数据和规则生成或重建派生对象，返回执行状态及生成范围或变更。 | `eplan_cable_generate`、`eplan_connection_generate`、`eplan_plc_generate` | — |
-| `get` | 读；取得一个指定目标的详情或状态，通常一次返回。分页子项和批量查询见 differs。 | `eplan_action_catalog_get`、`eplan_api_get`、`eplan_asset_get`、`eplan_cable_get`、`eplan_context_get`、`eplan_device_get`、`eplan_layout_get`、`eplan_macro_get`、`eplan_object_get`、`eplan_pack_get`、`eplan_page_get`、`eplan_plan_get`、`eplan_plc_get`、`eplan_project_get`、`eplan_property_get`、`eplan_selection_get`、`eplan_task_get`、`eplan_terminal_strip_get` | `eplan_action_catalog_get`（同名定义分页）；`eplan_api_get`（签名及证据分页）；`eplan_cable_get`（芯线分页）；`eplan_context_get`（按范围聚合对象、来源和缺口）；`eplan_task_get`（可等待任务到达终态）；`eplan_layout_get`（空间与放置对象分页）；`eplan_object_get`（属性分页）；`eplan_page_get`（可选图元分页）；`eplan_plan_get`（详细记录分页）；`eplan_plc_get`（通道分页）；`eplan_property_get`（多目标、多属性查询分页）；`eplan_selection_get`（选区成员分页）；`eplan_terminal_strip_get`（端子分页） |
+| `get` | 读；取得一个指定目标的详情或状态，通常一次返回。分页子项和批量查询见 differs。 | `eplan_action_catalog_get`、`eplan_api_get`、`eplan_asset_get`、`eplan_cable_get`、`eplan_context_get`、`eplan_device_get`、`eplan_drawing_guide_get`、`eplan_layout_get`、`eplan_macro_get`、`eplan_object_get`、`eplan_pack_get`、`eplan_page_get`、`eplan_plan_get`、`eplan_plc_get`、`eplan_project_get`、`eplan_property_get`、`eplan_selection_get`、`eplan_task_get`、`eplan_terminal_strip_get` | `eplan_action_catalog_get`（同名定义分页）；`eplan_api_get`（签名及证据分页）；`eplan_cable_get`（芯线分页）；`eplan_context_get`（按范围聚合对象、来源和缺口）；`eplan_task_get`（可等待任务到达终态）；`eplan_layout_get`（空间与放置对象分页）；`eplan_object_get`（属性分页）；`eplan_page_get`（可选图元分页）；`eplan_plan_get`（详细记录分页）；`eplan_plc_get`（通道分页）；`eplan_property_get`（多目标、多属性查询分页）；`eplan_selection_get`（选区成员分页）；`eplan_terminal_strip_get`（端子分页） |
 | `import` | 写；将外部文件导入指定资源，返回导入结果及新增、更新或保留的记录。 | `eplan_pack_import`、`eplan_part_import`、`eplan_translation_import` | — |
 | `insert` | 写；在已有页面插入宏及关联设备，返回执行状态、设备和对象数量。 | `eplan_macro_insert` | — |
 | `install` | 写；安装库中指定的插件版本，返回安装记录和警告。 | `eplan_pack_install` | — |
@@ -236,7 +240,7 @@
 | `run` | 写；运行指定任务或检查，返回执行状态及原生操作结果。 | `eplan_action_run`、`eplan_check_run` | — |
 | `search` | 读；按条件搜索目录、索引或库，分页返回匹配条目和下一页游标。 | `eplan_action_catalog_search`、`eplan_api_search`、`eplan_asset_search`、`eplan_part_search`、`eplan_symbol_search` | — |
 | `select` | 读注解；选择 Host 此后连接的会话，返回选中实例。 | `eplan_session_select` | — |
-| `set` | 写；设置项目数据的值，返回变更和执行状态。 | `eplan_language_set`、`eplan_property_set`、`eplan_selection_set` | `eplan_selection_set`（读注解，改变 UI 选区，返回实际选区和未选中的对象） |
+| `set` | 写；设置项目数据的值，返回变更和执行状态。 | `eplan_language_set`、`eplan_pack_style_set`、`eplan_property_set`、`eplan_selection_set` | `eplan_selection_set`（读注解，改变 UI 选区，返回实际选区和未选中的对象） |
 | `start` | 写；启动 EPLAN 并等待插件连接，返回进程、变体、版本和耗时。 | `eplan_session_start` | — |
 | `store` | 写文件；把页或对象保存为新宏，返回路径、大小、摘要和执行状态。 | `eplan_macro_store` | — |
 | `sync` | 写；同步项目部件与共享部件库，返回两侧的增改数量和执行状态。 | `eplan_part_sync` | — |

@@ -17645,6 +17645,11 @@
             "file": "tests/EplanMcp.Host.Tests/Tools/ConnectionListToolTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "ConnectionCreateToolTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Tools/ConnectionCreateToolTests.cs"
@@ -18562,6 +18567,11 @@
             "name": "SmallProjectInventoryTests",
             "size": "Small",
             "file": "tests/EplanMcp.Host.Tests/SmallProjectInventoryTests.cs"
+          },
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
           },
           {
             "name": "DeviceToolsInteropTests",
@@ -19901,6 +19911,34 @@
           "verifies": true
         }
       ],
+      "dataDictionary": []
+    },
+    {
+      "name": "eplan_drawing_guide_get",
+      "safety": "read",
+      "host": "src/EplanMcp.Host/Tools/Guide/DrawingGuideTools.cs",
+      "operations": [],
+      "api": [],
+      "actions": [],
+      "evidence": {
+        "spec": "docs/tools/eplan_drawing_guide_get.md",
+        "specStatus": "Implemented (Unreleased)",
+        "apiNotes": [],
+        "tests": [
+          {
+            "name": "DrawingGuideTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/DrawingGuideTests.cs"
+          },
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          }
+        ],
+        "operationTests": []
+      },
+      "live": [],
       "dataDictionary": []
     },
     {
@@ -22847,6 +22885,11 @@
             "file": "tests/EplanMcp.Host.Tests/Tools/SmallProjectRedrawOverviewTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "MacroPositionTests",
             "size": "Large",
             "file": "tests/EplanMcp.Large.Tests/MacroPositionTests.cs"
@@ -25319,6 +25362,11 @@
             "file": "tests/EplanMcp.Host.Tests/Packs/PluginEnableArgumentsTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "PluginEnableServiceTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Packs/PluginEnableServiceTests.cs"
@@ -25341,6 +25389,11 @@
         "specStatus": "Implemented (v0.1.0)",
         "apiNotes": [],
         "tests": [
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
           {
             "name": "PackGetToolTests",
             "size": "Medium",
@@ -25400,6 +25453,11 @@
             "file": "tests/EplanMcp.Host.Tests/Packs/PluginInstallArgumentsTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "PluginInstallTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Packs/PluginInstallTests.cs"
@@ -25438,6 +25496,11 @@
             "file": "tests/EplanMcp.Host.Tests/Tools/ToolContractTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "PluginLibraryToolTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Packs/PluginLibraryToolTests.cs"
@@ -25461,9 +25524,37 @@
         "apiNotes": [],
         "tests": [
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "PackListToolTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Packs/PackListToolTests.cs"
+          }
+        ],
+        "operationTests": []
+      },
+      "live": [],
+      "dataDictionary": []
+    },
+    {
+      "name": "eplan_pack_style_set",
+      "safety": "write",
+      "host": "src/EplanMcp.Host/Tools/Packs/PackStyleTools.cs",
+      "operations": [],
+      "api": [],
+      "actions": [],
+      "evidence": {
+        "spec": "docs/tools/eplan_pack_style_set.md",
+        "specStatus": "Implemented (Unreleased)",
+        "apiNotes": [],
+        "tests": [
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
           }
         ],
         "operationTests": []
@@ -30039,6 +30130,11 @@
             "file": "tests/EplanMcp.Host.Tests/Tools/ToolContractTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "PlacementDeleteProtocolTests",
             "size": "Medium",
             "file": "tests/EplanMcp.Host.Tests/Tools/PlacementDeleteProtocolTests.cs"
@@ -32117,6 +32213,11 @@
             "file": "tests/EplanMcp.Host.Tests/Tools/ToolContractTests.cs"
           },
           {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
+          {
             "name": "ProjectToolsTests",
             "size": "Large",
             "file": "tests/EplanMcp.Large.Tests/ProjectToolsTests.cs"
@@ -33328,6 +33429,11 @@
         "specStatus": "Implemented (v0.5.1)",
         "apiNotes": [],
         "tests": [
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
           {
             "name": "ProjectUpdateTests",
             "size": "Large",
@@ -36754,6 +36860,11 @@
         "specStatus": "Implemented (v0.5.1)",
         "apiNotes": [],
         "tests": [
+          {
+            "name": "ToolProfileTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Host.Tests/Tools/ToolProfileTests.cs"
+          },
           {
             "name": "ProjectToolsTests",
             "size": "Large",

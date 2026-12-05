@@ -100,10 +100,7 @@ public static partial class PackManifestValidator
             }
         }
 
-        PackConfiguration configuration = manifest.Configuration;
-        CheckScopes("configuration.base", configuration.Base is { } baseScope ? [baseScope] : [], resources, Add);
-        CheckScopes("configuration.company", configuration.Company is { } company ? [company] : [], resources, Add);
-        CheckScopes("configuration.cabinetTypes", configuration.CabinetTypes, resources, Add);
+        CheckConfiguration(manifest.Configuration, resources, Add);
         for (int i = 0; i < manifest.Migrations.Count; i++)
         {
             PackMigration migration = manifest.Migrations[i];
@@ -210,6 +207,14 @@ public static partial class PackManifestValidator
                 add($"{location}.reference.path", $"must be a path below the root: it {problem}");
             }
         }
+    }
+
+    private static void CheckConfiguration(PackConfiguration configuration, HashSet<string> resources, Action<string, string> add)
+    {
+        CheckScopes("configuration.base", configuration.Base is { } baseScope ? [baseScope] : [], resources, add);
+        CheckScopes("configuration.company", configuration.Company is { } company ? [company] : [], resources, add);
+        CheckScopes("configuration.personal", configuration.Personal is { } personal ? [personal] : [], resources, add);
+        CheckScopes("configuration.cabinetTypes", configuration.CabinetTypes, resources, add);
     }
 
     private static void CheckScopes(string location, IReadOnlyList<PackScope> scopes, HashSet<string> resources, Action<string, string> add)
