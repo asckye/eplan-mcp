@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | `project` | string | 是 | — | 已打开项目的名称或路径 |
 | `page` | string | 是 | — | 完整页名，按序数精确匹配 |
-| `checks` | string[]（enum） | 否 | 全部 | 只做这些检查：`dangling_ends`、`unconnected_pins`、`overlaps`、`off_grid`、`unintended_junctions`、`interruption_pairing`、`cable_cores`、`box_crossings`、`off_area`、`wire_through_symbol`、`net_overlap`、`text_format`、`cross_reference_clash`、`path_straddle`、`page_setup`、`wire_number`、`placeholder_tag`、`filler_text`、`layout_aesthetics`、`eplan_messages`、`expected`、`rules` |
+| `checks` | string[]（enum） | 否 | 全部 | 只做这些检查：`dangling_ends`、`unconnected_pins`、`overlaps`、`off_grid`、`unintended_junctions`、`interruption_pairing`、`cable_cores`、`box_crossings`、`off_area`、`wire_through_symbol`、`net_overlap`、`text_format`、`cross_reference_clash`、`path_straddle`、`page_setup`、`wire_number`、`placeholder_tag`、`filler_text`、`layout_aesthetics`、`blank_black_box`、`decoration`、`duplicate_plc_comment`、`eplan_messages`、`expected`、`rules` |
 | `rule_packs` | string[] | 否 | 当前作用域启用的规则插件 | 1–10 个不重复的已安装插件 ID；显式 `checks` 不含 `rules` 时不评估 |
 | `expected` | object | 否 | — | 目标清单，格式与绘图工具的输入一致：`devices`（名称、符号、位置）、`connections`（两端设备与连接点）、`cables`（名称、芯线与它们应属于的连接、颜色）、`interruptions`（名称、位置）、`texts`（内容、位置、角度）。给出时做 `expected` 检查 |
 | `tolerance_mm` | number | 否 | 0.5 | 位置比较的容差 |
@@ -40,8 +40,12 @@
 | `review.layout.content_width_percent` | 0 ≤ 数值 ≤ 100（百分比） | `content_balance`：内容宽度占绘图区宽度的百分比低于此值才算窄。默认 25（A174：官方 170 张原理图页校准）。 |
 | `review.layout.centroid_offset_percent` | 0 ≤ 数值 ≤ 100（百分比） | `content_balance`：窄内容的中心偏离绘图区中心超过宽度的此百分比才提示。默认 30。 |
 | `review.layout.text_clearance_mm` | 0 ≤ 数值 ≤ 100 | `text_crowding`：自由文字与符号外框的间隙小于此值（且不相碰）时提示；0 关闭。默认 0.1 mm（A174：官方页文字与符号的间隙集中在 0.14 mm）。 |
+| `review.layout.title_text_height_mm` | 0 < 数值 ≤ 100 | `title_text`：绘图区内自由文字的高度不小于此值才算标题。默认 5 mm，待 380 页官方回归校准。 |
+| `review.layout.frame_area_percent` | 0 < 数值 ≤ 100（百分比） | `note_frame`：独立矩形的面积超过绘图区的此百分比时提示为装饰边框。默认 40。 |
 
-结果的 `layout` 返回 `parallelSpacingMm`（`null` 表示随页面网格）、`minimumTextHeightMm`、`marginMm`，以及 `contentWidthPercent`、`centroidOffsetPercent`、`textClearanceMm`（这三项只来自插件或默认值，`config.json` 没有对应项）。`layout.sources` 用同名字段逐项记录 `plugin:<插件 ID>`、`config` 或 `default`。插件值类型错误、越界或边距耗尽页面时，该项回退到下一来源，`metadata.warnings` 给出插件与键名。
+`blank_black_box` 的字母码体系取 ADR-0070 风格键 `style.letter_codes`（`iec-81346-2`、`iec-81346-2-2009`、`nfpa-79`；风格值，不要求签核），没有时按 IEC 81346-2。
+
+结果的 `layout` 返回 `parallelSpacingMm`（`null` 表示随页面网格）、`minimumTextHeightMm`、`marginMm`，以及 `contentWidthPercent`、`centroidOffsetPercent`、`textClearanceMm`、`titleTextHeightMm`、`frameAreaPercent`（这五项只来自插件或默认值，`config.json` 没有对应项）。`layout.sources` 用同名字段逐项记录 `plugin:<插件 ID>`、`config` 或 `default`。插件值类型错误、越界或边距耗尽页面时，该项回退到下一来源，`metadata.warnings` 给出插件与键名。
 
 ## 3. 输出
 - `structuredContent`：
@@ -80,6 +84,10 @@
 | `content_balance` | info | 属于 `layout_aesthetics`：页上命名符号和文字的总宽度不到绘图区宽度的 25%（默认），且中心偏离绘图区中心超过宽度的 30%（全挤在一侧）；至少 3 个对象才判断 |
 | `row_alignment` | info | 属于 `layout_aesthetics`：同一功能类别中，一个单独的设备离一行（至少两个同类设备）恰好一个栅格，且横向落在这一行的范围内（两端各放宽 4 个栅格），即本该在这一行却错了一格；每处一条，单独的设备排第一，最多列 20 个定位器。端子、PLC 连接点、连接定义点、母线文字、黑盒等连接类对象不查（官方页上它们按一个栅格竖排，A174） |
 | `text_crowding` | info | 属于 `layout_aesthetics`：自由文字与符号外框之间有空隙但小于阈值（默认 0.1 mm）；相碰或重叠归 `overlaps` |
+| `blank_black_box` | warning / info | v1.4.0 第 3 批（负责人 2026-12-05）：主功能是黑盒（类别 `Blackbox` 或符号 `SPECIAL/DC`），没有部件，盒内除设备端子外没有别的设备。标识的字母码属于有标准符号的器件（IEC：M、S、P、H、K、Q、F、X，`PH` 显示屏/HMI 除外；NFPA 79：MTR、PB、SS、LS、PL、LT、CR、CB、FU、OL、TB、M）为 warning，`fix` 为 `eplan_symbol_search`；其他（变频器、HMI、传感器、无字母码）为 info，`fix` 为 `eplan_part_search`。A173：官方样例里也有黑盒画法，所以从不报 error。模型视图和 P&ID 页不查 |
+| `title_text` | warning / info | 属于 `decoration`：只查 Circuit 和 CircuitSingleLine 页，绘图区内、打印图层上、不属于参考图层的自由文字，高度不小于 `title_text_height_mm`（默认 5 mm）。含"原理图""电路图""系统图""示意图""接线图""schematic""diagram"等为 warning，否则 info；`fix` 为 `eplan_placement_delete` |
+| `note_frame` | warning / info | 属于 `decoration`：绘图区内、打印图层上的独立矩形（不在黑盒、PLC 盒、宏框里，宽或高不小于 1 mm）。框内只有自由文字且含"仅供参考""免责""注意""说明""自动生成""AI""generated""disclaimer""note"等为 warning；框住全部（至少 3 个）命名符号或面积超过 `frame_area_percent`（默认 40%）为 info |
+| `duplicate_plc_comment` | warning / info | 同页不同通道的 PLC 连接点功能文本（20011）相同（去空格、不区分大小写；多语言按各语言内容比较）。同一设备同一通道代号（20436）或同一非空地址的点（模拟量 I+、I-、M）算一个通道；空注释（含各语言都为空的多语言串）、备用（备用、预留、spare、reserve、n.c.）和电源名（L+、M、24V、0V、GND、PE 等）不算。共用文字是占位写法（DI、DO、AI、AO、IN1、输入、信号、纯数字、等于通道地址、待定、TBD）为 warning，否则 info（双通道急停两个输入同名是正常画法）；最多列 20 个定位器 |
 | `eplan_message` | 按消息级别 | 该页上已有的 EPLAN 检查消息（只读取，不运行检查） |
 | `expected_*` | error | 与目标清单的缺失、多余、不一致 |
 | `rule:<插件ID>/<规则名>` | mandatory 为 error，recommended 为 warning | 现有语法树解释器评估失败；附规则 `spec.source` 原样作为 `reference` |
@@ -107,6 +115,7 @@
 - Small：每条规则的正反例（含 A64 主干段/分支段、A65 两页/同页配对）；`expected` 比较；分页与预算；schema 快照。
 - Medium：Fake Bridge 下的工具契约与错误码。
 - Large：在 LargeWrite 新页上故意画出每类问题（悬空线、意外连通、配错的同名中断点、芯线画在主干段），断言都被报告；修复后再审为 `clean`。虚构夹具本身含空引脚和重叠外框，按 A72 的显式精确警告多重集核对完整审查结果；任何 error、新增、漏报或错配都失败，不将该图纸称为 clean。
+- Large（v1.4.0 第 3 批）：`PageReviewStandInTests` 在 scratch 页画 8 mm 标题和 AI 免责框，断言 `title_text`、`note_frame` 为 warning；夹具官方页三项检测 0 error。`OfficialCorpusReviewTests` 加上三项检测；设 `EPLANMCP_LARGE_OFFICIAL_CORPUS_ALL=1` 审全部页（12 个项目 380 页），不再抽样。
 - Agent 评测：新增"画一页 → 审查 → 修复 → 再审为 clean"的任务。
 
 ## 8. 闭环用法（写进 usage 文本）

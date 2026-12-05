@@ -54,3 +54,52 @@ public sealed class PageReviewEvidenceTests
         Assert.Empty(EplanPageReviewReader.CableRow("+A1-W2", locator, [], rows)["cores"]!);
     }
 }
+
+#pragma warning disable CA2000 // Native fakes represent page-owned objects, never disposed by the reader.
+/// <summary>v1.4.0 batch 3: the evidence the stand-in checks read, and only when they run.</summary>
+[Trait("Size", "Small")]
+public sealed class PageReviewStandInEvidenceTests
+{
+    private static readonly string[] _all = ["blank_black_box", "duplicate_plc_comment"];
+
+    private static JObject Read(global::Eplan.EplApi.DataModel.Function function, params string[] checks)
+    {
+        var row = new JObject { ["library"] = "SPECIAL", ["symbol"] = "DC" };
+        EplanPageReviewReader.StandInEvidence(function, row, c => checks.Contains(c));
+        return row;
+    }
+
+    [Fact]
+    public void BlackBox_GetsItsPartCount()
+    {
+        var box = new global::Eplan.EplApi.DataModel.Function { FunctionCategory = global::Eplan.EplApi.Base.Enums.FunctionCategory.Blackbox };
+        Assert.Equal(0, (int?)Read(box, _all)["parts"]);
+        Assert.Null(Read(box, "duplicate_plc_comment")["parts"]);
+    }
+
+    [Fact]
+    public void PlcPoint_GetsItsRawCommentAddressAndChannel()
+    {
+        var point = new global::Eplan.EplApi.DataModel.Function { FunctionCategory = global::Eplan.EplApi.Base.Enums.FunctionCategory.PLCTerminal };
+        point.Properties.FUNC_TEXT = "zh_CN@输入;en_US@Input;";
+        point.Properties.FUNC_PLCADDRESS = "%I0.0";
+        JObject row = Read(point, _all);
+        Assert.Equal(("zh_CN@输入;en_US@Input;", "%I0.0", ""), ((string?)row["comment"], (string?)row["address"], (string?)row["channel"]));
+        Assert.Null(Read(point, "blank_black_box")["comment"]);
+    }
+
+    [Theory]
+    [InlineData(true, "EPLAN100", "", true)]
+    [InlineData(false, "EPLAN100", "", false)]
+    [InlineData(true, "EPLAN560", "en_US@Graphic.Reference;", false)]
+    public void Layers_ThatDoNotPrintOrHoldReferences_AreNotPrinted(bool printed, string name, string description, bool expected)
+    {
+        var layer = new global::Eplan.EplApi.DataModel.Layer { Id = 7, Name = name, isPrinted = printed, Description = new global::Eplan.EplApi.Base.MultiLangString(description) };
+        var placement = new global::Eplan.EplApi.DataModel.Graphics.GraphicalPlacement(1) { Layer = layer };
+        var layers = new Dictionary<int, bool>();
+        Assert.Equal(expected, EplanPageReviewReader.Printed(placement, layers));
+        layer.isPrinted = !printed;
+        Assert.Equal(expected, EplanPageReviewReader.Printed(placement, layers));   // one read per layer and review
+    }
+}
+#pragma warning restore CA2000

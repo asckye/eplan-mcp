@@ -9,6 +9,8 @@ internal sealed class PageReviewLayout
     private readonly Dictionary<string, string> _plugins = new(StringComparer.Ordinal);
     internal JsonObject Values { get; } = new();
     internal List<string> Warnings { get; } = [];
+    /// <summary>style.letter_codes when a plugin or the schema default gives it; the Bridge assumes IEC 81346-2 otherwise.</summary>
+    internal string? LetterCodes { get; private set; }
 
     internal static PageReviewLayout Read(PluginResolution resolution, bool scratch)
     {
@@ -19,6 +21,11 @@ internal sealed class PageReviewLayout
         Add("review.layout.content_width_percent", "contentWidthPercent");
         Add("review.layout.centroid_offset_percent", "centroidOffsetPercent");
         Add("review.layout.text_clearance_mm", "textClearanceMm");
+        Add("review.layout.title_text_height_mm", "titleTextHeightMm", positive: true);
+        Add("review.layout.frame_area_percent", "frameAreaPercent", positive: true);
+        // ADR-0070 style key: blank_black_box reads letter codes in the project's system; a style value, so no sign-off.
+        if (PluginConsumerDefaults.Value(resolution, "style.letter_codes") is { ValueKind: JsonValueKind.String } letters && letters.GetString() is "iec-81346-2" or "iec-81346-2-2009" or "nfpa-79")
+        { layout.LetterCodes = letters.GetString(); }
         return layout;
 
         void Add(string key, string member, bool positive = false)
@@ -51,8 +58,8 @@ internal sealed class PageReviewLayout
     }
 
     internal object Request(string project, string page, string[]? checks, JsonElement? expected, double tolerance_mm) =>
-        Values.Count == 0 ? new { project, page, checks, expected, tolerance_mm }
-            : new { project, page, checks, expected, tolerance_mm, layout = Values };
+        Values.Count == 0 ? new { project, page, checks, expected, tolerance_mm, letter_codes = LetterCodes }
+            : new { project, page, checks, expected, tolerance_mm, letter_codes = LetterCodes, layout = Values };
 
     internal void ApplySources(JsonObject data)
     {

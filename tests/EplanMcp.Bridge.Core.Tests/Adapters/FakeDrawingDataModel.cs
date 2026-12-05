@@ -265,7 +265,14 @@ internal sealed class Page : StorableObject, IWriteProtection, IDisposable
     public void Dispose() => throw new InvalidOperationException("Borrowed page must never be disposed.");
 }
 
-internal sealed class Layer { public int Id { get; set; } }
+internal sealed class Layer : IDisposable
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "EPLAN100";
+    public bool isPrinted { get; set; } = true;
+    public MultiLangString Description { get; set; } = new();
+    public void Dispose() { }
+}
 internal sealed class LayerTable { public Layer[] Layers { get; set; } = [new() { Id = 0 }, new() { Id = 3 }]; }
 
 internal sealed class Project(params Page[] pages) : StorableObject

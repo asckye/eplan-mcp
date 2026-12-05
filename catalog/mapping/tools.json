@@ -27043,6 +27043,11 @@
             "file": "tests/EplanMcp.Large.Tests/PageReviewSpeedTests.cs"
           },
           {
+            "name": "PageReviewStandInTests",
+            "size": "Large",
+            "file": "tests/EplanMcp.Large.Tests/PageReviewStandInTests.cs"
+          },
+          {
             "name": "PlacementTextCreateTests",
             "size": "Large",
             "file": "tests/EplanMcp.Large.Tests/PlacementTextCreateTests.cs"
@@ -27737,6 +27742,11 @@
             "name": "PageReviewSpeedTests",
             "size": "Large",
             "file": "tests/EplanMcp.Large.Tests/PageReviewSpeedTests.cs"
+          },
+          {
+            "name": "PageReviewStandInTests",
+            "size": "Large",
+            "file": "tests/EplanMcp.Large.Tests/PageReviewStandInTests.cs"
           },
           {
             "name": "PageReviewTests",
@@ -29786,6 +29796,11 @@
             "name": "PageReviewLayoutFaultTests",
             "size": "Large",
             "file": "tests/EplanMcp.Large.Tests/PageReviewLayoutFaultTests.cs"
+          },
+          {
+            "name": "PageReviewStandInTests",
+            "size": "Large",
+            "file": "tests/EplanMcp.Large.Tests/PageReviewStandInTests.cs"
           },
           {
             "name": "PlacementDeleteTests",

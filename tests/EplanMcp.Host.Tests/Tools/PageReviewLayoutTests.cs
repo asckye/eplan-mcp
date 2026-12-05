@@ -105,6 +105,28 @@ public sealed class PageReviewLayoutTests
         Assert.Contains(PageReviewLayoutPluginFixture.Id, warning, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("nfpa-79", "nfpa-79")]
+    [InlineData("iec-81346-2-2009", "iec-81346-2-2009")]
+    [InlineData("din", null)]   // not a system the review knows: the Bridge keeps IEC 81346-2
+    public async Task StandInThresholdsAndLetterCodes_ComeFromPlugins(string letters, string? expected)
+    {
+        // v1.4.0 batch 3: the decoration thresholds are review.layout keys; the letter codes are the ADR-0070 style key.
+        using var fixture = Fixture();
+        await PageReviewLayoutPluginFixture.InstallAsync(fixture.Locations, new()
+        {
+            ["review.layout.title_text_height_mm"] = 8,
+            ["review.layout.frame_area_percent"] = 60,
+            ["style.letter_codes"] = letters,
+        }, PageReviewRulePackFixture.Cancel);
+        JsonElement result = WriteToolHarness.Structured(await fixture.ReviewAsync(checks: ["blank_black_box", "decoration"]));
+        JsonElement request = JsonSerializer.SerializeToElement(fixture.Bridge.LastArgs);
+        Assert.Equal(expected, request.GetProperty("letter_codes").GetString());
+        JsonElement layout = result.GetProperty("layout");
+        Assert.Equal((8.0, 60.0), (layout.GetProperty("titleTextHeightMm").GetDouble(), layout.GetProperty("frameAreaPercent").GetDouble()));
+        Assert.Equal("plugin:" + PageReviewLayoutPluginFixture.Id, layout.GetProperty("sources").GetProperty("titleTextHeightMm").GetString());
+    }
+
     [Fact]
     public async Task NoThresholds_OmitsLayoutFromRequestAndReportsBridgeValues()
     {

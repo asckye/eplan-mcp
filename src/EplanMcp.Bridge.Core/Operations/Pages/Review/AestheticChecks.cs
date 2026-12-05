@@ -17,6 +17,10 @@ public sealed class ReviewAesthetics
     public double CentroidOffsetPercent { get; set; } = 30;
     /// <summary>A free text closer than this to a symbol, without touching it, is crowded.</summary>
     public double TextClearanceMm { get; set; } = 0.1;
+    /// <summary>A free text in the drawing area at least this high is a title (decoration check, batch 3).</summary>
+    public double TitleTextHeightMm { get; set; } = 5;
+    /// <summary>A free-standing rectangle covering more than this share of the drawing area is a decorative border.</summary>
+    public double FrameAreaPercent { get; set; } = 40;
 }
 
 /// <summary>

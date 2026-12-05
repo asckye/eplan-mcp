@@ -2259,7 +2259,7 @@
       "spec": "docs/tools/eplan_page_list.md",
       "small": 16,
       "medium": 7,
-      "large": 23,
+      "large": 24,
       "apiNotes": [
         "A11"
       ],
@@ -2338,7 +2338,7 @@
       "spec": "docs/tools/eplan_page_review.md",
       "small": 6,
       "medium": 2,
-      "large": 9,
+      "large": 10,
       "apiNotes": [
         "A41",
         "A64",
@@ -2647,7 +2647,7 @@
       "spec": "docs/tools/eplan_placement_create.md",
       "small": 10,
       "medium": 3,
-      "large": 19,
+      "large": 20,
       "apiNotes": [
         "A54",
         "A88"

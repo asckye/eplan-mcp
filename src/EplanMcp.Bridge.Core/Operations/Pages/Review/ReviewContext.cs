@@ -32,6 +32,8 @@ internal sealed class ReviewContext
     public JArray Issues { get; } = new();
     /// <summary>Wire routes with at least two different points.</summary>
     public double[][][] Graphical { get; }
+    /// <summary>The letter-code system of the project (style.letter_codes, ADR-0070); IEC 81346-2 when not given.</summary>
+    public string LetterCodes => (string?)Request["letter_codes"] ?? Operations.LetterCodes.Iec;
     /// <summary>Top-level placements and texts.</summary>
     public DrawingPlacement[] Placements { get; }
 

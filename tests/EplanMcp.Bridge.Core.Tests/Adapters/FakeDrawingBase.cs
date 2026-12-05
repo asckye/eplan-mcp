@@ -40,7 +40,7 @@ internal sealed class ISOCode : IDisposable
     public string GetString() => _language;
     public Language GetNumber() => _language == "??_??" ? Language.L___ : Enum.Parse<Language>(_language);
     public void Dispose() { }
-    public enum Language { en_US, de_DE, zh_CN, L___, L_en_US = en_US }
+    public enum Language { en_US, de_DE, zh_CN, L___, L_en_US = en_US, L_zh_CN = zh_CN }
 }
 
 internal sealed class LanguageList

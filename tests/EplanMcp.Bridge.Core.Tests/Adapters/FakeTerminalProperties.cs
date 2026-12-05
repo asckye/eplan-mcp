@@ -31,6 +31,7 @@ internal sealed class FunctionPropertyList(FakeCableStore? store = null, Diction
     public PropertyValue FUNC_CROSSREFERENCE { get; set; } = new("");
     public PropertyValue FUNC_PLCSYMBOLICADDRESS_MANUAL { get; set; } = new("");
     public PropertyValue FUNC_PLCADDRESS { get; set; } = new("");
+    public PropertyValue FUNC_PLCCHANNEL_DESIGNATION_CALCULATED { get; set; } = new("");
     public PropertyValue FUNC_PLCSYMBOLICADDRESS_CALCULATED { get; set; } = new("");
     public PropertyValue FUNC_PLCDATATYPE { get; set; } = new("");
     public PropertyValue FUNC_SUPPRESSCROSSREFERENCE { get; set; } = new("");

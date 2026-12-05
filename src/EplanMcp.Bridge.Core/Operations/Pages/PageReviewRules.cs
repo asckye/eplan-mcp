@@ -29,6 +29,9 @@ public static class PageReviewRules
         FillerTextCheck.Run,
         OrphanInterruptionCheck.Run,
         AestheticChecks.Run,
+        BlankBlackBoxCheck.Run,
+        DecorationCheck.Run,
+        DuplicatePlcCommentCheck.Run,
     ];
 
     internal static List<LayoutGuard.Violation> GuardViolations(PageScene scene) => ReviewGuard.Violations(scene);

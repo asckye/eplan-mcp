@@ -17,7 +17,7 @@ public sealed class OfficialCorpusReviewTests(WriteHost host, ITestOutputHelper 
     // Everything except EPLAN's own messages (they need eplan_check_run), the expected-drawing comparison and rule packs.
     private static readonly string[] _checks = ["dangling_ends", "unconnected_pins", "overlaps", "off_grid", "unintended_junctions",
         "interruption_pairing", "cable_cores", "box_crossings", "off_area", "wire_through_symbol", "net_overlap", "text_format",
-        "cross_reference_clash", "path_straddle", "page_setup", "wire_number", "placeholder_tag", "filler_text", "layout_aesthetics"];
+        "cross_reference_clash", "path_straddle", "page_setup", "wire_number", "placeholder_tag", "filler_text", "layout_aesthetics", "blank_black_box", "decoration", "duplicate_plc_comment"];
 
     private const int PerType = 3;
     private const int Circuit = 12;
@@ -47,7 +47,9 @@ public sealed class OfficialCorpusReviewTests(WriteHost host, ITestOutputHelper 
             }
             try
             {
-                List<(string Page, string Type)> sample = [.. Sample(await PagesAsync(project))];
+                // v1.4.0 batch 3 (owner 2026-12-05): _ALL=1 reviews every page (12 projects, 380 pages) instead of the sample.
+                List<(string Page, string Type)> all = await PagesAsync(project);
+                List<(string Page, string Type)> sample = Environment.GetEnvironmentVariable(CorpusVariable + "_ALL") == "1" ? all : [.. Sample(all)];
                 if (sample.FirstOrDefault(p => p.Type == "Circuit").Page is { } first && await StaleCursorAsync(project, first) is { } stale)
                 { errors.Add(Path.GetFileName(project) + " " + first + " " + stale); }
                 foreach ((string page, string type) in sample)

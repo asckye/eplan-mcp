@@ -31,13 +31,16 @@ internal sealed partial class EplanPageReviewReader(IBridgeLog? log = null) : Pa
         // Local 2026 XML: DynamicConnectionLine.GetGraphics returns the line representation; native objects stay in this read. Large verifies it.
         foreach (DynamicConnectionLine line in placed.OfType<DynamicConnectionLine>())
         { if (line.GetGraphics() is global::Eplan.EplApi.DataModel.Graphics.Line graphic) { scene.Graphical.Add([[graphic.StartPoint.X, graphic.StartPoint.Y], [graphic.EndPoint.X, graphic.EndPoint.Y]]); } }
+        bool Enabled(string check) => request["checks"] is not JArray checks || checks.Values<string>().Contains(check, StringComparer.Ordinal);
+        if (Enabled("decoration"))
+        { MarkUnprinted(scene, placed); }
         var actual = new JObject { ["devices"] = new JArray(), ["connections"] = new JArray(), ["cables"] = new JArray(), ["interruptions"] = new JArray(), ["texts"] = new JArray(), ["messages"] = new JArray() };
         foreach (DrawingPlacement p in scene.Page.Placements.Where(p => p.Parent is null))
         {
             OperationContext.Current.ThrowIfCancellationRequested();
             JObject Row() => new() { ["position"] = new JArray(p.Location), ["locator"] = BridgeJson.FromObject(p.Locator) };
             if (functions.TryGetValue(p.Locator.Oid, out Function? f) && f is not Cable)
-            { JObject row = Row(); row["tag"] = f.Name; row["category"] = f.FunctionCategory.ToString(); row["main"] = f.IsMainFunction; row["library"] = f.SymbolVariant?.SymbolLibraryName; row["symbol"] = f.SymbolVariant?.SymbolName; row["symbol_variant"] = f.SymbolVariant?.VariantNr; row["pins"] = JObject.FromObject(f.Pins.ToDictionary(p => p.Index.ToString(System.Globalization.CultureInfo.InvariantCulture), p => EplanPins.Name(p) ?? "")); row["placement"] = BridgeJson.FromObject(p); ((JArray)actual["devices"]!).Add(row); }
+            { JObject row = Row(); row["tag"] = f.Name; row["category"] = f.FunctionCategory.ToString(); row["main"] = f.IsMainFunction; row["library"] = f.SymbolVariant?.SymbolLibraryName; row["symbol"] = f.SymbolVariant?.SymbolName; row["symbol_variant"] = f.SymbolVariant?.VariantNr; row["pins"] = JObject.FromObject(f.Pins.ToDictionary(p => p.Index.ToString(System.Globalization.CultureInfo.InvariantCulture), p => EplanPins.Name(p) ?? "")); row["placement"] = BridgeJson.FromObject(p); StandInEvidence(f, row, Enabled); ((JArray)actual["devices"]!).Add(row); }
             if (p.Kind == "Text")
             { JObject row = Row(); row["text"] = p.Properties["text"]; row["angle"] = p.Properties.TryGetValue("angle", out string? angle) && double.TryParse(angle, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double degrees) ? degrees : null; ((JArray)actual["texts"]!).Add(row); }
         }
@@ -78,7 +81,6 @@ internal sealed partial class EplanPageReviewReader(IBridgeLog? log = null) : Pa
             ((JArray)actual["cables"]!).Add(CableRow(cable.Name, placement.Locator, cable.CableConnections.Select(w => w.ObjectIdentifier), (JArray)actual["connections"]!, placement.Location, points));
         }
         Lap("cables");
-        bool Enabled(string check) => request["checks"] is not JArray checks || checks.Values<string>().Contains(check, StringComparer.Ordinal);
         if (Enabled("interruption_pairing") || (request["expected"] as JObject)?["interruptions"] is not null)
         {
             foreach (InterruptionPoint p in EplanNativePreconditions.Valid(finder.GetInterruptionPoints(null)))

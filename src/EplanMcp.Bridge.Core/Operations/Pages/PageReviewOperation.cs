@@ -56,6 +56,8 @@ public sealed class PageReviewOperation(PageReviewOperation.IReader reader) : Op
             ContentWidthPercent = Read("contentWidthPercent", "content_width_percent") ?? defaults.ContentWidthPercent,
             CentroidOffsetPercent = Read("centroidOffsetPercent", "centroid_offset_percent") ?? defaults.CentroidOffsetPercent,
             TextClearanceMm = Read("textClearanceMm", "text_clearance_mm") ?? defaults.TextClearanceMm,
+            TitleTextHeightMm = Read("titleTextHeightMm", "title_text_height_mm", positive: true) ?? defaults.TitleTextHeightMm,
+            FrameAreaPercent = Read("frameAreaPercent", "frame_area_percent", positive: true) ?? defaults.FrameAreaPercent,
         };
         result["layout"] = new JObject
         {
@@ -65,6 +67,8 @@ public sealed class PageReviewOperation(PageReviewOperation.IReader reader) : Op
             ["contentWidthPercent"] = aesthetics.ContentWidthPercent,
             ["centroidOffsetPercent"] = aesthetics.CentroidOffsetPercent,
             ["textClearanceMm"] = aesthetics.TextClearanceMm,
+            ["titleTextHeightMm"] = aesthetics.TitleTextHeightMm,
+            ["frameAreaPercent"] = aesthetics.FrameAreaPercent,
             ["sources"] = sources,
         };
         if (warnings.HasValues)

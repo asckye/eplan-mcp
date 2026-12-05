@@ -35,6 +35,12 @@ public static class TextLanguages
     /// <summary>Whether two stored values hold the same texts: the language order and empty entries do not count, and plain text is language-independent.</summary>
     public static bool SameValue(string first, string second) => Entries(first).SequenceEqual(Entries(second));
 
+    /// <summary>
+    /// The texts a stored value holds, one per language, without the language codes and without empty entries: a
+    /// multi-language value whose languages are all empty (<c>zh_CN@;en_US@;</c>) has none.
+    /// </summary>
+    public static IReadOnlyList<string> Texts(string value) => [.. Entries(value).Select(e => e.Value)];
+
     private static IEnumerable<KeyValuePair<string, string>> Entries(string value)
     {
         MatchCollection found = _entry.Matches(value);

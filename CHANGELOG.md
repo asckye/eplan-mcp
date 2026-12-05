@@ -15,6 +15,7 @@
 - 新工具档位 `serve --profile drawing`：`core` 加画图参考、PLC、结构标识、检查和规则插件查询/安装/启用，共 45 个工具，带画图资源和 `schematic_drawing`、`plc_io_check` 两个 Prompt；虚拟机 HTTP 端点用 `--profile` 或 `config.json` 的 `httpProfile` 选档位。Prompts 改为在任何提供其全部工具的档位可用，规则引用改为 `eplan_drawing_guide_get`。
 - 作图风格配置：iec-base 升为 1.1.0，`config_schema/defaults` 新增 6 个 `style.*` 键，默认值即官方 EES 的做法；配置层新增 `personal`（个人，排在公司之后、柜体类型之前），只能给 `style.*` 键的默认值，不能改规则检查和安全策略。新工具 `eplan_pack_style_set`（只在 `full` 档位）把公司或个人风格写进开发包，经 `eplan_pack_build` 和 `eplan_pack_enable` 启用后对所有项目生效。
 - Claude Code 插件新增 Skill `profile-from-project`：按页面类型分层抽样代表页，产出风格对照表，工程师确认后打包成风格插件；`schematic-drawing` 改为先读项目风格、先模仿同项目同类页。
+- `eplan_page_review` 新增三项"去 AI 味"检测（只出 warning 或 info，不影响 error 计数）：`blank_black_box`（没有部件、盒内只有设备端子的黑盒；标识字母码属于电机、开关、指示灯、继电器、断路器、熔断器、端子等有标准符号的器件为 warning，`PH` 显示屏和其他设备为 info；字母码体系取 `style.letter_codes`）、`decoration`（原理图页绘图区里的大标题 `title_text` 和免责/装饰框 `note_frame`，只看打印图层，阈值插件键 `review.layout.title_text_height_mm`、`review.layout.frame_area_percent`）、`duplicate_plc_comment`（同页不同通道的 PLC 点注释相同；同一通道或地址的点、备用、电源名和空注释不算；占位写法为 warning，其他为 info）
 
 ### 变更
 
