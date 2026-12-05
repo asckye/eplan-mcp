@@ -114,13 +114,20 @@ public static partial class ConnectionCreatePlanner
             _segments = _paths.SelectMany(p => p.Zip(p.Skip(1), (a, b) => new[] { a, b })).ToList();
             _segments.AddRange(_splits.SelectMany(s => s.Segment.Select(p => new[] { p, s.Point })));
             _endpointPins.UnionWith(scene.Pins.Where(p => _splits.Any(s => s.Segment.Any(end => end.SequenceEqual(p.Value.Location)))).Select(p => p.Key));
-            _ports = _generate ? scene.Pins.Values.Select(p => (Point: p.Location, p.Direction)).Concat(_nodes.Values.SelectMany(n => n.Directions.Select(d => (n.Point, Direction: d)))).ToArray() : [];
+            // An autoconnect break already on the page (SPECIAL/ACBP) is no port: EPLAN draws no line to it and none past it.
+            _breaks = new HashSet<string>(scene.Page.Placements.Where(p => p.Properties.TryGetValue("symbol", out string? symbol) && symbol.StartsWith("SPECIAL/ACBP/", StringComparison.Ordinal))
+                .Select(p => FormattableString.Invariant($"{p.Locator.Type}/{p.Locator.Oid}")), StringComparer.Ordinal);
+            double[][] breakPoints = [.. scene.Pins.Where(p => _breaks.Contains(Owner(p.Key))).Select(p => p.Value.Location),
+                .. scene.Page.Placements.Where(p => p.Location.Length == 2 && _breaks.Contains(FormattableString.Invariant($"{p.Locator.Type}/{p.Locator.Oid}"))).Select(p => p.Location)];
+            _ports = _generate ? scene.Pins.Where(p => !_breaks.Contains(Owner(p.Key))).Select(p => (Point: p.Value.Location, p.Value.Direction)).Concat(_nodes.Values.SelectMany(n => n.Directions.Select(d => (n.Point, Direction: d)))).ToArray() : [];
             foreach (var node in _nodes.Values.Where(_ => _generate))
             {
                 foreach (string direction in node.Directions)
                 {
                     double[][] candidates = _ports.Where(p => p.Direction == Opposite(direction) && !p.Point.SequenceEqual(node.Point) && Direction(node.Point, p.Point) == direction
                         && (p.Point[0] == node.Point[0] || p.Point[1] == node.Point[1])).Select(p => p.Point).OrderBy(p => Distance(p, node.Point)).ToArray();
+                    if (candidates.Length > 0 && breakPoints.Any(b => On(b, [node.Point, candidates[0]])))
+                    { continue; }
                     if (candidates.Length > 0 && !_segments.Any(s => On(node.Point, s) && s.Any(p => !p.SequenceEqual(node.Point) && Direction(node.Point, p) == direction)))
                     {
                         _segments.Add([node.Point, candidates[0]]);
@@ -198,7 +205,9 @@ public static partial class ConnectionCreatePlanner
             // Acceptance trial: an existing corner or T-node's pins are not logical ends (EPLAN connects the devices through it),
             // and a point no new segment touches predicts nothing. A64: a variant's offset pin still belongs to the same node.
             _nodeOwners = NodeOwners(scene.Pins.Select(p => (p.Key, p.Value.Location)), scene.Page.Placements.Where(p => p.Kind == "SymbolReference").Select(p => FormattableString.Invariant($"{p.Locator.Type}/{p.Locator.Oid}")));
-            foreach (string owner in _nodeOwners.Where(_ => _generate))
+            // An autoconnect break is no device end either, but it passes nothing on: its sides stay apart.
+            _nodeOwners.UnionWith(_breaks);
+            foreach (string owner in _nodeOwners.Where(o => _generate && !_breaks.Contains(o)))
             {
                 var group = new HashSet<string>(scene.Pins.Where(p => Owner(p.Key) == owner).SelectMany(p => _groups[Key(p.Value.Location)]), StringComparer.Ordinal);
                 foreach (string key in group)
@@ -243,7 +252,7 @@ public static partial class ConnectionCreatePlanner
                 { return true; }
                 // An existing corner or T-node passes the line on through all its pins (A64: one may be offset).
                 IEnumerable<double[]> onwards = lines.Where(s => s.Any(p => p.SequenceEqual(at))).SelectMany(s => s)
-                    .Concat(scene.Pins.Where(p => owners.Contains(Owner(p.Key), StringComparer.Ordinal)).Select(p => p.Value.Location));
+                    .Concat(scene.Pins.Where(p => owners.Contains(Owner(p.Key), StringComparer.Ordinal) && !_breaks.Contains(Owner(p.Key))).Select(p => p.Value.Location));
                 foreach (double[] point in onwards.Where(p => seen.Add(Key(p))))
                 { open.Enqueue(point); }
             }

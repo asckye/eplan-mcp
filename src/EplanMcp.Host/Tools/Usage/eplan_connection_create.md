@@ -7,9 +7,9 @@
 ## Workflow
 dry_run omitted/true previews; false executes.
 Exact pins, orthogonal paths; no routing. Box endpoint pins allowed, through paths refuse. Undo: isolated nodes 1, wires 2, cables 6-8; interruptions 1. Outside scratch needs approval. Failure undoes the call. Interruption pins connect when both sides have devices.
-autoconnect_break: {kind,position}, generate:false; SPECIAL/ACBP stops autoconnect; not printed.
+autoconnect_break: {kind,position}, generate:false; SPECIAL/ACBP stops autoconnect; not printed. Existing ACBPs cut generate:true lines too.
 
-generate:false: only corner/t_node/potential_point/interruption_point/potential_definition/autoconnect_break; actualPlacements readback, no endpoint/path/pairing checks, one undo; then eplan_connection_generate once. Default true.
+generate:false: no wire/definition_point/cable_definition; actualPlacements readback, no endpoint/path/pairing checks, one undo; then eplan_connection_generate once. Default true.
 ## Fields
 Omitted interruption_point.symbol uses defaults.interruption.symbol, else BP; explicit wins. BP arrow follows current: left/top ends default incoming, right/bottom outgoing; reversed flow: symbol_variant right 2, bottom 5. metadata.plugins records sources; changes stale plans.
 t_node: angled per EES; source=side current enters (left/top); open branch=last target; variant 8=dot; source xor variant; interruption_point.sort_code (int>=0) orders (24809).

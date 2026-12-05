@@ -42,6 +42,7 @@ public static partial class ConnectionCreatePlanner
         private HashSet<string> _nodeCentres = [];
         private Dictionary<string, HashSet<string>> _groups = [];
         private HashSet<string> _nodeOwners = [];
+        private HashSet<string> _breaks = [];
         private List<double[][]> _drawn = [];
 
         public JObject Run(string? expectedFingerprint)
