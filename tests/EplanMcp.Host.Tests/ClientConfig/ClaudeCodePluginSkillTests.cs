@@ -14,7 +14,7 @@ public sealed partial class ClaudeCodePluginSkillTests
     private const string DocPrefix = "CitedDocs.";
     private const string RepoBlob = "https://github.com/asckye/eplan-mcp/blob/main/";
 
-    private static readonly string[] _engineeringSkills = ["bom-readiness", "eplan-api-cookbook", "plc-io-engineering", "project-review", "schematic-drawing"];
+    private static readonly string[] _engineeringSkills = ["bom-readiness", "eplan-api-cookbook", "eplan-tia-sync", "plc-io-engineering", "project-review", "schematic-drawing"];
 
     private static readonly Lazy<Dictionary<string, string>> _skillFiles = new(() => typeof(ClaudeCodePluginSkillTests).Assembly
         .GetManifestResourceNames()
