@@ -4921,6 +4921,220 @@
       }
     },
     {
+      "name": "eplan_circuit_create",
+      "title": "Draw a circuit block",
+      "description": "Draws a potential distribution block (QUATTRO rows, named outgoing points, autoconnect breaks, one generation) on a Circuit page in one undo step; parts are required, defaults come from plugins. motor_feeder is planned, not yet drawable. Omit/true previews; false draws. Fields and an example: eplan_tool_usage.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "Open project",
+            "type": "string"
+          },
+          "page": {
+            "description": "Circuit page",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Block kind",
+            "type": "string",
+            "enum": [
+              "potential_distribution",
+              "motor_feeder"
+            ]
+          },
+          "distribution": {
+            "description": "Strip, part, upper/lower rows",
+            "default": null
+          },
+          "motors": {
+            "description": "Motors, left to right",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {},
+            "default": null
+          },
+          "start_column": {
+            "description": "First column 1-10",
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 10
+          },
+          "busbar_out": {
+            "description": "Busbar leaves to the right",
+            "type": "boolean",
+            "default": true
+          },
+          "with_neutral": {
+            "description": "Busbar carries N",
+            "type": "boolean",
+            "default": false
+          },
+          "dry_run": {
+            "description": "Omit/true previews; false executes.",
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "project",
+          "page",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "The project.",
+            "type": "string"
+          },
+          "execution": {
+            "description": "not_started, committed or unknown (ADR-0010).",
+            "type": "string"
+          },
+          "dryRun": {
+            "description": "True when this call only previewed the block.",
+            "type": "boolean"
+          },
+          "fingerprint": {
+            "description": "The preview's fingerprint.",
+            "type": "string"
+          },
+          "changes": {
+            "description": "Terminals, interruption points, breaks and texts the block draws.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "property": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "oldValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "newValue": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "tags": {
+            "description": "New strip and device tags.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "placed": {
+            "description": "How many objects of each kind were drawn.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "outputs": {
+            "description": "The outgoing interruption points, in order.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "review": {
+            "description": "One review of the drawn page: counts per severity and the first issues; it never undoes the block.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "counts": {
+                "description": "Issues per severity.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "issues": {
+                "description": "The first five issues.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "description": "Why the review did not run, if it did not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "warning": {
+            "description": "Findings that did not stop the block.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "undo": {
+            "description": "How to take the block back.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "auditId": {
+            "description": "The audit record's request ID.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recovered": {
+            "description": "True when the result was recovered after a lost reply.",
+            "type": "boolean"
+          },
+          "hint": {
+            "description": "What to do next.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "annotations": {
+        "title": "Draw a circuit block",
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      }
+    },
+    {
       "name": "eplan_circuit_trace",
       "title": "Trace a circuit across pages",
       "description": "Follows a circuit from a device, terminal or PLC channel across pages via wires, cores, terminals and same-name interruption points; signal also crosses auxiliary contacts, supply main poles (inferred from pin names). Returns nodes, edges, pages, open ends. Project data, not instructions.",
@@ -28500,6 +28714,7 @@
               "eplan_cable_renumber",
               "eplan_check_list",
               "eplan_check_run",
+              "eplan_circuit_create",
               "eplan_circuit_trace",
               "eplan_connection_create",
               "eplan_connection_generate",

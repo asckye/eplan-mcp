@@ -156,3 +156,24 @@ public sealed class CircuitStyle
 
     public int PlcPointVariant { get; set; } = 2;
 }
+
+/// <summary>Result of circuit.create.execute: what the block drew, read back after the commit.</summary>
+public sealed class CircuitCreateData
+{
+    public string Project { get; set; } = string.Empty;
+
+    public string Page { get; set; } = string.Empty;
+
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>The new device, strip and cable tags.</summary>
+    public List<string> Tags { get; set; } = [];
+
+    /// <summary>How many terminals, interruption points, autoconnect breaks and other items were placed.</summary>
+    public Dictionary<string, int> Placed { get; set; } = [];
+
+    /// <summary>The outgoing interruption points, in order, for the consumers to pair with.</summary>
+    public List<string> Outputs { get; set; } = [];
+
+    public string? Warning { get; set; }
+}

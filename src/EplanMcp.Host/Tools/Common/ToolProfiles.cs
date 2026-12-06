@@ -39,7 +39,7 @@ internal static class ToolProfiles
 {
     public const int CoreLimit = 25;
 
-    public const int DrawingLimit = 45;
+    public const int DrawingLimit = 46;
 
     public static readonly IReadOnlySet<string> Core = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -68,7 +68,7 @@ internal static class ToolProfiles
     {
         DrawingGuideTools.Tool, MacroTools.GetTool, StructureTools.UpdateTool, ProjectWriteTools.UpdateTool,
         ProjectSessionTools.OpenTool, ContextTools.GetTool,
-        PlcTools.GetTool, PlcRackTools.Tool, PlcReaddressTools.Tool, CircuitTraceTools.TraceTool,
+        PlcTools.GetTool, PlcRackTools.Tool, PlcReaddressTools.Tool, CircuitTraceTools.TraceTool, CircuitTools.Tool,
         TerminalTools.ListTool, CableTools.GetTool, CheckWriteTools.RunTool, MessageTools.ListTool, PlacementDeleteTools.Tool,
         PackTools.ListTool, PackTools.GetTool, PluginLibraryTools.ListTool, PluginInstallTools.Tool, PluginEnableTools.Tool,
     };

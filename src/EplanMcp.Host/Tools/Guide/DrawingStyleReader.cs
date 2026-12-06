@@ -34,6 +34,20 @@ internal sealed class DrawingStyleReader(PackLibrary packs, IBridgeClient bridge
     /// <summary>The style of <paramref name="project"/> (a path or a name EPLAN knows), or of the enabled plugins alone when null.</summary>
     public async Task<(DrawingStyle? Style, BridgeError? Error)> ReadAsync(string? project, CancellationToken cancellationToken)
     {
+        (PluginResolution? resolution, string? path, BridgeError? error) = await ResolveAsync(project, cancellationToken).ConfigureAwait(false);
+        return error is not null ? (null, error) : (Resolve(path, resolution!), null);
+    }
+
+    /// <summary>
+    /// The value of a style key for a resolution (ADR-0070 precedence): the plugins' value, else the official default, else
+    /// null (the part keys of ADR-0071 have none).
+    /// </summary>
+    public static JsonElement? Value(PluginResolution resolution, string key) => PluginConsumerDefaults.Value(resolution, key)
+        ?? OfficialDefaults.Where(d => d.Key == key).Select(d => (JsonElement?)d.Value).FirstOrDefault();
+
+    /// <summary>The plugin resolution of <paramref name="project"/> (a path or a name EPLAN knows) and its path.</summary>
+    public async Task<(PluginResolution? Resolution, string? Path, BridgeError? Error)> ResolveAsync(string? project, CancellationToken cancellationToken)
+    {
         string? path = project;
         if (project is not null && !Path.IsPathFullyQualified(project))
         {
@@ -43,12 +57,12 @@ internal sealed class DrawingStyleReader(PackLibrary packs, IBridgeClient bridge
             }
             catch (BridgeCallException ex)
             {
-                return (null, ex.Error);
+                return (null, null, ex.Error);
             }
         }
 
         PluginResolution resolution = await new PluginResolver(packs).ResolveAsync(path is null ? null : PlanSnapshotHashes.ProjectKey(path), cancellationToken).ConfigureAwait(false);
-        return (Resolve(path, resolution), null);
+        return (resolution, path, null);
     }
 
     /// <summary>Lays <paramref name="resolution"/> over the official defaults; keys it lacks keep the official value.</summary>

@@ -136,8 +136,8 @@ internal static class DistributionLayout
             if (i == 0 && upper)
             {
                 terminal["terminal_strip_position"] = CircuitPlanner.Point(xs[0] - 16, y);
-                if (stripText is { Length: > 0 })
-                { terminal["terminal_strip_text"] = stripText; }
+                // A new strip needs a description (eplan_device_place); without one it is the strip's own name.
+                terminal["terminal_strip_text"] = stripText is { Length: > 0 } ? stripText : name;
             }
 
             plan.Add("device_place", $"{row}.terminal{number}", terminal);

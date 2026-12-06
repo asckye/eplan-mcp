@@ -654,6 +654,8 @@ public sealed class ToolContractTests(RegisteredToolFixture fixture)
             ListImportTools.ImportTool => 1050,
             PotentialUpdateTools.Tool => 1500,
             PartBuildTools.Tool => 1100,
+            // ADR-0071: kind, distribution, motors, columns and busbar options of one block call.
+            CircuitTools.Tool => 1200,
             _ => 1000,
         }));
         // Review 2026-11-17: the budget above counts the whole schema, which left these tools one sentence that did not say

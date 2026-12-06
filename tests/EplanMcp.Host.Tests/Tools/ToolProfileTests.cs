@@ -128,12 +128,12 @@ public sealed class ToolProfileTests
     }
 
     /// <summary>
-    /// ADR-0070 (owner 2026-12-05): the drawing profile holds 38 to 45 tools and runs drawing, reviewing and the standards
+    /// ADR-0070 (owner 2026-12-05): the drawing profile holds 38 to 46 tools (ADR-0071 adds eplan_circuit_create) and runs drawing, reviewing and the standards
     /// evaluations on its own: the listed tools, rule plugins found, installed and enabled, and no destructive tools but
     /// placement delete and PLC readdressing.
     /// </summary>
     [Fact]
-    public void Drawing_Holds38To45ToolsForDrawingReviewingAndStandards()
+    public void Drawing_Holds38To46ToolsForDrawingReviewingAndStandards()
     {
         Tool[] tools = Tools(ToolProfile.Drawing);
         Assert.InRange(tools.Length, 38, ToolProfiles.DrawingLimit);

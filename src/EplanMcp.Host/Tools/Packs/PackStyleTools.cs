@@ -48,7 +48,7 @@ internal sealed class PackStyleTools
         PackTools.CheckId(pack, violations);
         if (layer is not ("company" or "personal"))
         { violations.Add("'layer' must be company or personal."); }
-        HashSet<string> keys = [.. DrawingStyleReader.OfficialDefaults.Select(d => d.Key)];
+        HashSet<string> keys = [.. DrawingStyleReader.SchemaItems().Select(d => d.Key)];
         if (settings.ValueKind != JsonValueKind.Object || !settings.EnumerateObject().Any() || settings.EnumerateObject().Count() > MaxSettings)
         { violations.Add($"'settings' must be an object of 1 to {MaxSettings} style keys and their values."); }
         else

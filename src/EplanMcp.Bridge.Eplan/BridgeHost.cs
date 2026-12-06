@@ -210,6 +210,8 @@ internal static class BridgeHost
             new MacroInsertExecuteOperation(catalog, pages, devices, macros, inserter, transactions),
             new PlcRackPlanOperation(catalog, pages, macros, inserter, renamer),
             new PlcRackExecuteOperation(catalog, pages, macros, inserter, renamer, new EplanDevicePartAssigner()),
+            new CircuitCreatePlanOperation(catalog, pages, renamer, partsDatabase, placer, connectionCreator),
+            new CircuitCreateExecuteOperation(catalog, pages, renamer, partsDatabase, placer, connectionCreator, generator, new EplanPlacementTextWriter()),
             new PlaceholderApplyPlanOperation(catalog, pages, placeholders),
             new PlaceholderApplyExecuteOperation(catalog, pages, placeholders, new EplanPlaceholderWriter(), transactions),
             new ImportDxfPlanOperation(catalog, pages, drawings),

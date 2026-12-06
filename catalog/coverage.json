@@ -1123,6 +1123,27 @@
       }
     },
     {
+      "name": "eplan_circuit_create",
+      "safety": "write",
+      "operations": [
+        "circuit.create.execute",
+        "circuit.create.plan",
+        "page.review"
+      ],
+      "apiIds": 247,
+      "operationGroups": 147,
+      "dataDictionary": 4,
+      "dependencies": 80,
+      "actions": 0,
+      "spec": "docs/tools/eplan_circuit_create.md",
+      "small": 1,
+      "medium": 0,
+      "large": 0,
+      "apiNotes": [
+        "A55"
+      ]
+    },
+    {
       "name": "eplan_circuit_trace",
       "safety": "read",
       "operations": [
@@ -4215,6 +4236,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -4327,6 +4349,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_get",
@@ -4728,6 +4751,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -4806,6 +4830,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -5250,6 +5275,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -5333,6 +5359,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -5541,6 +5568,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -5709,6 +5737,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -5791,6 +5820,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -6017,6 +6047,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_export_plc",
@@ -6056,6 +6087,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -6096,6 +6128,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -6178,6 +6211,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -6227,6 +6261,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -7090,6 +7125,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -8110,6 +8146,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -8151,6 +8188,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -8203,6 +8241,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -8417,6 +8456,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -8456,6 +8496,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -8504,6 +8545,7 @@
         "eplan_api_try",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -8638,6 +8680,7 @@
         "eplan_cable_reassign",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -8707,6 +8750,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -8794,6 +8838,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -8842,6 +8887,7 @@
         "eplan_api_try",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -9420,6 +9466,7 @@
       "tools": [
         "eplan_api_try",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -9612,6 +9659,7 @@
         "eplan_cabinet_bind",
         "eplan_cabinet_list",
         "eplan_cable_generate",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -9672,6 +9720,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -9782,6 +9831,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_object_find",
         "eplan_object_get",
         "eplan_page_review",
@@ -9896,6 +9946,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -10716,6 +10767,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -14115,6 +14167,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_page_review",
         "eplan_placement_update"
@@ -14347,6 +14400,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -14992,6 +15046,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_context_get",
         "eplan_device_get",
@@ -15135,6 +15190,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_context_get",
@@ -15276,6 +15332,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -15392,6 +15449,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -15430,6 +15488,7 @@
       "tools": [
         "eplan_api_try",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_device_get",
         "eplan_device_place",
         "eplan_device_update",
@@ -15491,6 +15550,7 @@
         "eplan_api_try",
         "eplan_cable_generate",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_get",
@@ -15594,6 +15654,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_page_review",
@@ -15661,6 +15722,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -15705,6 +15767,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -16202,6 +16265,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -16252,6 +16316,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16280,6 +16345,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16308,6 +16374,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16346,6 +16413,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16401,6 +16469,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16429,6 +16498,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16457,6 +16527,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -16524,6 +16595,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17364,6 +17436,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -17443,6 +17516,7 @@
         "eplan_action_run",
         "eplan_action_try",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_export_plc",
         "eplan_page_review"
       ],
@@ -17548,6 +17622,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -17695,6 +17770,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17723,6 +17799,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_graphic_edit",
         "eplan_page_review",
@@ -17740,6 +17817,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17768,6 +17846,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17852,6 +17931,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17893,6 +17973,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -17970,6 +18051,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18137,6 +18219,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18210,6 +18293,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18362,6 +18446,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18390,6 +18475,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18418,6 +18504,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18456,6 +18543,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18484,6 +18572,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -18784,6 +18873,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19155,6 +19245,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19216,6 +19307,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19264,6 +19356,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19361,6 +19454,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19401,6 +19495,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19431,6 +19526,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19459,6 +19555,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19497,6 +19594,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19621,6 +19719,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19702,6 +19801,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -19988,6 +20088,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -20291,6 +20392,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -20329,6 +20431,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -20367,6 +20470,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -20459,6 +20563,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -20910,6 +21015,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -21045,6 +21151,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -21485,6 +21592,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -21922,6 +22030,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22188,6 +22297,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_page_review",
         "eplan_page_update",
         "eplan_rule_check",
@@ -22213,6 +22323,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22243,6 +22354,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22271,6 +22383,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22309,6 +22422,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22370,6 +22484,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22393,6 +22508,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22426,6 +22542,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22473,6 +22590,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22593,6 +22711,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22621,6 +22740,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -22650,6 +22770,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -23564,6 +23685,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_cable_generate",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_connection_generate",
         "eplan_context_get",
@@ -23676,6 +23798,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -23743,6 +23866,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -23839,6 +23963,7 @@
         "eplan_api_try",
         "eplan_cabinet_bind",
         "eplan_cabinet_list",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_place",
@@ -23908,6 +24033,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -24025,6 +24151,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -24108,6 +24235,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -24159,6 +24287,7 @@
         "eplan_annotation_create",
         "eplan_api_try",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -24475,6 +24604,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_generate",
         "eplan_connection_list",
@@ -24526,6 +24656,7 @@
         "eplan_cable_generate",
         "eplan_cable_get",
         "eplan_cable_reassign",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -24652,6 +24783,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -24674,6 +24806,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -24697,6 +24830,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -24924,6 +25058,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -24952,6 +25087,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -24983,6 +25119,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_export_plc",
@@ -25043,6 +25180,7 @@
         "eplan_action_try",
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -25083,6 +25221,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -26868,6 +27007,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -27128,6 +27268,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -27271,6 +27412,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -27472,6 +27614,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -27603,6 +27746,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -27743,6 +27887,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -28337,6 +28482,7 @@
         "eplan_cabinet_bind",
         "eplan_cabinet_list",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_get",
@@ -28379,6 +28525,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -28444,6 +28591,7 @@
         "eplan_cabinet_bind",
         "eplan_cabinet_list",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_context_get",
         "eplan_device_get",
@@ -28526,6 +28674,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -28581,6 +28730,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -28651,6 +28801,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -29539,6 +29690,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -29628,6 +29780,7 @@
         "eplan_cable_get",
         "eplan_cable_reassign",
         "eplan_cable_renumber",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -29738,6 +29891,7 @@
         "eplan_cable_reassign",
         "eplan_cable_renumber",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",
@@ -29925,6 +30079,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -29973,6 +30128,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -29994,6 +30150,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30015,6 +30172,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30036,6 +30194,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30057,6 +30216,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_list",
@@ -30080,6 +30240,7 @@
       "partial": false,
       "tools": [
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30121,6 +30282,7 @@
       "partial": false,
       "tools": [
         "eplan_annotation_create",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30179,6 +30341,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -30377,6 +30540,7 @@
       "tools": [
         "eplan_annotation_create",
         "eplan_api_try",
+        "eplan_circuit_create",
         "eplan_connection_create",
         "eplan_device_place",
         "eplan_graphic_edit",
@@ -31844,6 +32008,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -31857,6 +32022,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -31890,6 +32056,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -31903,6 +32070,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -31916,6 +32084,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -31959,6 +32128,7 @@
         "eplan_api_try",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_page_review"
       ],
       "route": "dedicated"
@@ -34282,6 +34452,7 @@
         "eplan_cable_renumber",
         "eplan_check_list",
         "eplan_check_run",
+        "eplan_circuit_create",
         "eplan_circuit_trace",
         "eplan_connection_create",
         "eplan_connection_generate",

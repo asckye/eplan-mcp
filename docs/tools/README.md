@@ -25,6 +25,7 @@
 | `eplan_cable_renumber` | full | 写入 | [eplan_cable_renumber.md](eplan_cable_renumber.md) |
 | `eplan_check_list` | full | 只读 | [eplan_check_list.md](eplan_check_list.md) |
 | `eplan_check_run` | drawing、full | 写入 | [eplan_check_run.md](eplan_check_run.md) |
+| `eplan_circuit_create` | drawing、full | 写入 | [eplan_circuit_create.md](eplan_circuit_create.md) |
 | `eplan_circuit_trace` | drawing、full | 只读 | [eplan_circuit_trace.md](eplan_circuit_trace.md) |
 | `eplan_connection_create` | core、drawing、full | 写入 | [eplan_connection_create.md](eplan_connection_create.md) |
 | `eplan_connection_route` | full | 写入 | [eplan_connection_route.md](eplan_connection_route.md) |

@@ -331,6 +331,18 @@ public static class OperationNames
     public const string PlcRackExecute = "plc.rack.execute";
 
     /// <summary>
+    /// The plan of eplan_circuit_create (ADR-0071): lays out the circuit block and checks every placement. Arguments:
+    /// <see cref="CircuitCreateArgs"/>; data: <see cref="WritePlan"/>.
+    /// </summary>
+    public const string CircuitCreatePlan = "circuit.create.plan";
+
+    /// <summary>
+    /// Draws a circuit block in one undo step: placements, autoconnect breaks, then one generation. Arguments:
+    /// <see cref="CircuitCreateArgs"/> with the fingerprint; data: <see cref="CircuitCreateData"/>.
+    /// </summary>
+    public const string CircuitCreateExecute = "circuit.create.execute";
+
+    /// <summary>
     /// The plan of eplan_import_dxf: finds the page and reads the file the Host resolved below its import root again,
     /// never writes. Arguments: <see cref="ImportDxfArgs"/>; data: <see cref="WritePlan"/> with details.
     /// </summary>
