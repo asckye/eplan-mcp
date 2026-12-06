@@ -47,6 +47,7 @@ public sealed partial class ModelTextTests
         ("EplanMcp.Bridge.Core.Operations.DecorationCheck", "the title and note patterns match Chinese texts on the drawing (\"原理图\", \"仅供参考\"); the review messages stay English."),
         ("EplanMcp.Bridge.Core.Operations.DuplicatePlcCommentCheck", "the spare and placeholder patterns match Chinese PLC comments (\"备用\", \"输入\"); the review messages stay English."),
         ("EplanMcp.Bridge.Core.Operations.FillerTextCheck", "the filler pattern matches Chinese texts on the drawing (\"其余详见\"); the review messages to the model stay English."),
+        ("EplanMcp.Bridge.Core.Operations.DistributionLayout", "the vertical label arrangements are EPLAN's own names (\"下方,90°\", \"上方,90°\", drawing-rules section 4) and go to EPLAN only; the model sees English messages."),
     ];
 
     private static readonly JsonSerializerOptions _readableJson = new(McpJsonUtilities.DefaultOptions)
