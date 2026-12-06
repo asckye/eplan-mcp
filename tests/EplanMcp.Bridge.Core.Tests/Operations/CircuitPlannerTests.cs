@@ -79,20 +79,20 @@ public sealed class CircuitPlannerTests
 
         // 5 outputs need terminal 1 (3 outlets) and terminal 2 (4); one spare terminal per row from the plugins.
         Assert.Equal([1, 2, 3, 4, 5, 6], plan.Items.Where(i => i.Role.Contains(".terminal", StringComparison.Ordinal)).Select(i => (int)i.Item["terminal_number"]!));
-        Assert.Equal([32.0, 44, 60], plan.Items.Where(i => i.Role.StartsWith("upper.terminal", StringComparison.Ordinal)).Select(i => (double)i.Item["x"]!));
+        Assert.Equal([64.0, 104, 144], plan.Items.Where(i => i.Role.StartsWith("upper.terminal", StringComparison.Ordinal)).Select(i => (double)i.Item["x"]!));
         Assert.Equal(["X4_B_1", "X4_B_2", "X4_B_2"], plan.Items.Where(i => i.Role.StartsWith("lower.terminal", StringComparison.Ordinal)).Select(i => (string)i.Item["symbol"]!));
         Assert.All(plan.Items.Where(i => i.Role.StartsWith("lower.terminal", StringComparison.Ordinal)), i => Assert.Equal(6, (int)i.Item["symbol_variant"]!));
-        Assert.Equal([16.0, 264], Item(plan, "upper.terminal1")["terminal_strip_position"]!.ToObject<double[]>()!);
+        Assert.Equal([24.0, 272], Item(plan, "upper.terminal1")["terminal_strip_position"]!.ToObject<double[]>()!);
         Assert.Equal("24 V DC", (string)Item(plan, "upper.terminal1")["terminal_strip_text"]!);
 
         string[] upper = [.. plan.Items.Where(i => i.Role.StartsWith("upper.output.", StringComparison.Ordinal)).Select(i => (string)i.Item["name"]!)];
         Assert.Equal(["XD2:1a", "XD2:1b", "XD2:1c", "XD2:2a", "XD2:2b"], upper);
         Assert.Equal(["XD2:4a", "XD2:4b", "XD2:4c", "XD2:5a", "XD2:5b"], plan.Items.Where(i => i.Role.StartsWith("lower.output.", StringComparison.Ordinal)).Select(i => (string)i.Item["name"]!));
         JObject first = Item(plan, "upper.output.XD2:1a"), last = Item(plan, "lower.output.XD2:5b");
-        Assert.Equal([32.0, 254], At(first));
-        Assert.Equal((3, "Up"), ((int)first["symbol_variant"]!, (string)first["direction"]!));
-        Assert.Equal([48.0, 94], At(last));
-        Assert.Equal((1, "Down"), ((int)last["symbol_variant"]!, (string)last["direction"]!));
+        Assert.Equal([64.0, 249], At(first));
+        Assert.Equal((3, "Up", DistributionLayout.LabelBelow), ((int)first["symbol_variant"]!, (string)first["direction"]!, (string)first["property_arrangement"]!));
+        Assert.Equal([108.0, 99], At(last));
+        Assert.Equal((1, "Down", DistributionLayout.LabelAbove), ((int)last["symbol_variant"]!, (string)last["direction"]!, (string)last["property_arrangement"]!));
     }
 
     [Fact]
@@ -108,35 +108,26 @@ public sealed class CircuitPlannerTests
 
         // Terminal 1 has outlets at 0/4/8, terminals 2 and 3 at 0/4/8/12: every facing pin, used or spare, gets one.
         double[] xs = [.. breaks.Select(b => At(plan.Items[b].Item)[0])];
-        Assert.Equal([32.0, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72], xs);
-        Assert.All(breaks, b => Assert.InRange(At(plan.Items[b].Item)[1], 94 + 4, 254 - 4));
+        Assert.Equal([64.0, 68, 72, 104, 108, 112, 116, 144, 148, 152, 156], xs);
+        Assert.All(breaks, b => Assert.InRange(At(plan.Items[b].Item)[1], 99 + 4, 249 - 4));
     }
 
     [Fact]
-    public void Distribution_UpperRowNearTheFrame_IsFedFromTheLeft()
+    public void Distribution_BothRows_AreFedFromTheLeftLikeTheAcceptedPage()
     {
         CircuitPlan plan = Plan(Distribution());
 
+        // Live check 2026-12-05 against the owner's =GAB page: corner 12 mm off terminal 1's inlet, point 20 mm left.
         JObject source = Item(plan, "upper.source");
-        Assert.Equal([20.0, 272], At(source));
+        Assert.Equal([44.0, 276], At(source));
         Assert.Equal((4, "Right", "XD1:1a"), ((int)source["symbol_variant"]!, (string)source["direction"]!, (string)source["name"]!));
         JObject corner = Item(plan, "upper.source.corner");
-        Assert.Equal([32.0, 272], At(corner));
+        Assert.Equal([64.0, 276], At(corner));
         Assert.Equal(["Down", "Left"], corner["directions"]!.ToObject<string[]>()!);
         JObject lower = Item(plan, "lower.source");
-        Assert.Equal([32.0, 74], At(lower));
-        Assert.Equal((5, "Up"), ((int)lower["symbol_variant"]!, (string)lower["direction"]!));
-    }
-
-    [Fact]
-    public void Distribution_UpperRowAtOrBelow248_IsFedFromAbove()
-    {
-        CircuitPlan plan = Plan(Distribution(style: new CircuitStyle { UpperRowY = 248 }));
-
-        JObject source = Item(plan, "upper.source");
-        Assert.Equal([32.0, 258], At(source));
-        Assert.Equal((7, "Down"), ((int)source["symbol_variant"]!, (string)source["direction"]!));
-        Assert.DoesNotContain(plan.Items, i => i.Role == "upper.source.corner");
+        Assert.Equal([44.0, 72], At(lower));
+        Assert.Equal((4, "Right"), ((int)lower["symbol_variant"]!, (string)lower["direction"]!));
+        Assert.Equal(["Up", "Left"], Item(plan, "lower.source.corner")["directions"]!.ToObject<string[]>()!);
     }
 
     [Fact]
@@ -145,7 +136,7 @@ public sealed class CircuitPlannerTests
         CircuitPlan plan = Plan(Distribution(upper: 3, lower: null, style: new CircuitStyle()));
 
         Assert.Equal(3, plan.Items.Count(i => i.Role.StartsWith("upper.output.", StringComparison.Ordinal)));
-        Assert.All(plan.Items.Where(i => (string?)i.Item["kind"] == "autoconnect_break"), i => Assert.Equal(248, At(i.Item)[1]));
+        Assert.All(plan.Items.Where(i => (string?)i.Item["kind"] == "autoconnect_break"), i => Assert.Equal(239, At(i.Item)[1]));
         Assert.DoesNotContain(plan.Items, i => i.Role.StartsWith("lower.", StringComparison.Ordinal));
     }
 
@@ -177,8 +168,8 @@ public sealed class CircuitPlannerTests
     {
         Assert.Contains("'-XD2' is already used", Refused(Distribution(), tags: ["=GAB+UC1-XD2"]), StringComparison.Ordinal);
 
-        CircuitCreateArgs args = Distribution(upper: 39, lower: 39);
-        args.StartColumn = 8;
+        CircuitCreateArgs args = Distribution(upper: 31, lower: 31);
+        args.StartColumn = 2;
         Assert.Contains("beyond column 10", Refused(args), StringComparison.Ordinal);
         args.StartColumn = 1;
         Plan(args);

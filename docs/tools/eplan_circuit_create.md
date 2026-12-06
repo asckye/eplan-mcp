@@ -19,7 +19,7 @@
 | `project` | string | 是 | — | 已打开项目的名称或路径 |
 | `page` | string | 是 | — | 已有 Circuit 页的完整页名 |
 | `kind` | `potential_distribution` \| `motor_feeder` | 是 | — | 块类型；`motor_feeder` 现在返回 `CAPABILITY_MISSING` |
-| `distribution` | object | `potential_distribution` 时必填 | — | `strip`、`strip_text`、`part`、`upper`/`lower`（`source`、`outputs` 1–39）、`text` |
+| `distribution` | object | `potential_distribution` 时必填 | — | `strip`、`strip_text`、`part`、`upper`/`lower`（`source`、`outputs` 1–35）、`text` |
 | `motors` | array | `motor_feeder` 时必填 | — | 从左到右的电机；规划器已实现，执行等 VM 验证 |
 | `start_column` | int 1–10 | 否 | 1 | 第一列 |
 | `busbar_out`、`with_neutral` | boolean | 否 | true、false | 电机馈电的母线选项 |

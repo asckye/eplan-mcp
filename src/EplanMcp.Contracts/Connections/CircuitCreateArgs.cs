@@ -65,7 +65,7 @@ public sealed class CircuitDistributionRow
     /// <summary>The incoming interruption point's name, the same name as the outgoing point that feeds the row.</summary>
     public string? Source { get; set; }
 
-    /// <summary>How many outgoing points the row feeds, 1 to 39.</summary>
+    /// <summary>How many outgoing points the row feeds, 1 to 35.</summary>
     public int? Outputs { get; set; }
 }
 

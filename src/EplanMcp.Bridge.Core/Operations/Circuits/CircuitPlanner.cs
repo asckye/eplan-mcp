@@ -92,15 +92,22 @@ public static class CircuitPlanner
     };
 
     /// <summary>An interruption point at its pin, with the BP variant that matches the side its wire leaves (A122).</summary>
-    internal static JObject Interruption(string name, double x, double y, string direction, int variant) => new()
+    internal static JObject Interruption(string name, double x, double y, string direction, int variant, string? arrangement = null)
     {
-        ["kind"] = "interruption_point",
-        ["name"] = name,
-        ["position"] = Point(x, y),
-        ["direction"] = direction,
-        ["symbol"] = "BP",
-        ["symbol_variant"] = variant,
-    };
+        var point = new JObject
+        {
+            ["kind"] = "interruption_point",
+            ["name"] = name,
+            ["position"] = Point(x, y),
+            ["direction"] = direction,
+            ["symbol"] = "BP",
+            ["symbol_variant"] = variant,
+        };
+        if (arrangement is not null)
+        { point["property_arrangement"] = arrangement; }
+
+        return point;
+    }
 
     internal static JObject Node(string kind, double x, double y, params string[] directions) => new()
     {

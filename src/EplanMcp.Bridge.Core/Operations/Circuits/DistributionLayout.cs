@@ -7,18 +7,20 @@ namespace EplanMcp.Bridge.Core.Operations;
 /// <summary>
 /// A potential distribution page (ADR-0071, drawing-rules section 3, official EES =GAB): one strip in an upper and an
 /// optional lower row of QUATTRO terminals. Terminal 1 of a row is <c>X4_B_1</c> (one inlet, outlets at 0/4/8 mm), the
-/// others <c>X4_B_2</c> (outlets at 0/4/8/12 mm), A123/A124; terminal 2 stands 12 mm right of terminal 1, each further
-/// one 16 mm, so every pin is on the 4 mm grid and the saddle jumper points face each other. Upper row variant 0
-/// (outlets down), lower row variant 6 (outlets up); outgoing points 8 mm from the outlets, named after them
-/// (<c>XD2:1a</c>); an autoconnect break at every facing pin before the first generation (A122, A125).
+/// others <c>X4_B_2</c> (outlets at 0/4/8/12 mm), A123/A124. As on the owner's accepted =GAB page (live check
+/// 2026-12-05): the strip text and each row's incoming point stand in the start column, fed from the left over a corner;
+/// then one terminal per 40 mm column, 12 mm right of the column's left edge, so generation draws the saddle jumper as a
+/// line between neighbours. Upper row variant 0 (outlets down), lower row variant 6 (outlets up); outgoing points 13 mm
+/// from the outlets with vertical labels, named after them (<c>XD2:1a</c>); an autoconnect break at every facing pin
+/// before the first generation (A122, A125).
 /// </summary>
 internal static class DistributionLayout
 {
-    private const int MaxOutputs = 39;
-    private const double FirstPitch = 12, Pitch = 16, PinOffset = 2, PointOffset = 8;
+    private const int MaxOutputs = 35;
+    private const double Pitch = 40, ColumnInset = 12, PinOffset = 2, PointOffset = 13, EntryOffset = 12, EntryLength = 20, StripTextOffset = 40;
 
-    /// <summary>The 24 V row's highest y for a vertical entry: above it the label would cross the frame (drawing-rules section 3).</summary>
-    private const double VerticalEntryMaxY = 248;
+    /// <summary>Vertical labels on the vertical outgoing wires (drawing-rules section 4): below the upper row, above the lower.</summary>
+    internal const string LabelBelow = "下方,90°", LabelAbove = "上方,90°";
 
     public static void Plan(CircuitCreateArgs args, CircuitStyle style, int start, CircuitTags tags, CircuitPlan plan, List<string> violations)
     {
@@ -43,16 +45,16 @@ internal static class DistributionLayout
         { return; }
 
         int perRow = Math.Max(Terminals(d.Upper!.Outputs!.Value), d.Lower is null ? 0 : Terminals(d.Lower.Outputs!.Value)) + style.SparePerGroup;
-        double x0 = CircuitPlanner.Centre(start);
-        double[] xs = [.. Enumerable.Range(0, perRow).Select(i => TerminalX(x0, i))];
-        double lastPin = xs[xs.Length - 1] + 12;
-        if (lastPin > CircuitPlanner.Right - 4)
+        if (start + perRow > 10)
         {
             violations.Add(string.Format(CultureInfo.InvariantCulture,
-                "/distribution: {0} terminals per row end at x = {1:0.#}, beyond column 10; start further left or split the outputs over two strips.", perRow, lastPin));
+                "/distribution: the incoming column and {0} terminals (one per column) need columns {1} to {2}, beyond column 10; start further left or split the outputs over two strips.",
+                perRow, start, start + perRow));
             return;
         }
 
+        double x0 = TerminalX(start, 0);
+        double[] xs = [.. Enumerable.Range(0, perRow).Select(i => TerminalX(start, i))];
         plan.Tags.Add(strip!);
         var name = CircuitTags.StripName(strip!);
         RowItems(plan, "upper", style.UpperRowY, upper: true, d.Upper, xs, numberFrom: 1, strip!, name, part!, style, d.StripText);
@@ -64,14 +66,15 @@ internal static class DistributionLayout
 
         Breaks(plan, style, d.Lower is not null, xs);
         plan.Add("connection_generate", "generate", []);
-        double bottom = (d.Lower is null ? style.UpperRowY - 18 : style.LowerRowY - PinOffset - PointOffset) - 4;
-        plan.Regions.Add([x0 - 28, bottom, lastPin + 8, style.UpperRowY + 14]);
+        double bottom = (d.Lower is null ? style.UpperRowY - PinOffset - PointOffset - 10 : style.LowerRowY - EntryOffset) - 4;
+        plan.Regions.Add([x0 - StripTextOffset, bottom, xs[xs.Length - 1] + 16, style.UpperRowY + EntryOffset + 4]);
     }
 
     /// <summary>How many terminals feed <paramref name="outputs"/> points: 3 on terminal 1, 4 on each further one.</summary>
     internal static int Terminals(int outputs) => outputs <= 3 ? 1 : 1 + ((outputs - 3 + 3) / 4);
 
-    internal static double TerminalX(double x0, int index) => index == 0 ? x0 : x0 + FirstPitch + (Pitch * (index - 1));
+    /// <summary>Terminal <paramref name="index"/> of a block starting in column <paramref name="start"/>: one column further right each.</summary>
+    internal static double TerminalX(int start, int index) => CircuitPlanner.Left + (Pitch * (start + index)) + ColumnInset;
 
     /// <summary>The outlet x offsets of a terminal: three on terminal 1, four on the others.</summary>
     internal static double[] Outlets(int index) => index == 0 ? [0, 4, 8] : [0, 4, 8, 12];
@@ -135,7 +138,7 @@ internal static class DistributionLayout
             };
             if (i == 0 && upper)
             {
-                terminal["terminal_strip_position"] = CircuitPlanner.Point(xs[0] - 16, y);
+                terminal["terminal_strip_position"] = CircuitPlanner.Point(xs[0] - StripTextOffset, y + 8);
                 // A new strip needs a description (eplan_device_place); without one it is the strip's own name.
                 terminal["terminal_strip_text"] = stripText is { Length: > 0 } ? stripText : name;
             }
@@ -146,8 +149,8 @@ internal static class DistributionLayout
             {
                 string point = name + ":" + number.ToString(CultureInfo.InvariantCulture) + (char)('a' + k);
                 plan.Add("connection_create", $"{row}.output.{point}", upper
-                    ? CircuitPlanner.Interruption(point, xs[i] + outlets[k], outletY - PointOffset, "Up", 3)
-                    : CircuitPlanner.Interruption(point, xs[i] + outlets[k], outletY + PointOffset, "Down", 1));
+                    ? CircuitPlanner.Interruption(point, xs[i] + outlets[k], outletY - PointOffset, "Up", 3, LabelBelow)
+                    : CircuitPlanner.Interruption(point, xs[i] + outlets[k], outletY + PointOffset, "Down", 1, LabelAbove));
             }
         }
 
@@ -155,27 +158,15 @@ internal static class DistributionLayout
     }
 
     /// <summary>
-    /// The row's incoming point at terminal 1's inlet. Owner 2026-12-05 (drawing-rules section 3): above y 248 a vertical
-    /// label crosses the frame, so the upper row is fed from the left: BP variant 4, 12 mm left, and a corner 8 mm above
-    /// the terminal. The lower row is fed from below (BP variant 5).
+    /// The row's incoming point, fed from the left as on the owner's accepted =GAB page: a corner 12 mm above (upper row)
+    /// or below (lower row) terminal 1's inlet, and the point 20 mm left of it with BP variant 4. The upper label then
+    /// stays clear of the frame and the column-number bar (drawing-rules section 3).
     /// </summary>
     private static void Entry(CircuitPlan plan, string row, double y, bool upper, string source, double x0)
     {
-        if (!upper)
-        {
-            plan.Add("connection_create", $"{row}.source", CircuitPlanner.Interruption(source, x0, y - PinOffset - PointOffset, "Up", 5));
-            return;
-        }
-
-        if (y > VerticalEntryMaxY)
-        {
-            double cornerY = y + PointOffset;
-            plan.Add("connection_create", $"{row}.source.corner", CircuitPlanner.Node("corner", x0, cornerY, "Down", "Left"));
-            plan.Add("connection_create", $"{row}.source", CircuitPlanner.Interruption(source, x0 - 12, cornerY, "Right", 4));
-            return;
-        }
-
-        plan.Add("connection_create", $"{row}.source", CircuitPlanner.Interruption(source, x0, y + PinOffset + PointOffset, "Down", 7));
+        double cornerY = upper ? y + EntryOffset : y - EntryOffset;
+        plan.Add("connection_create", $"{row}.source.corner", CircuitPlanner.Node("corner", x0, cornerY, upper ? "Down" : "Up", "Left"));
+        plan.Add("connection_create", $"{row}.source", CircuitPlanner.Interruption(source, x0 - EntryLength, cornerY, "Right", 4));
     }
 
     /// <summary>
@@ -184,7 +175,7 @@ internal static class DistributionLayout
     /// </summary>
     private static void Breaks(CircuitPlan plan, CircuitStyle style, bool twoRows, double[] xs)
     {
-        double y = twoRows ? Math.Round((style.UpperRowY + style.LowerRowY) / 2 / 4) * 4 : style.UpperRowY - PinOffset - PointOffset - 6;
+        double y = twoRows ? Math.Round((style.UpperRowY + style.LowerRowY) / 2 / 4) * 4 : style.UpperRowY - PinOffset - PointOffset - 10;
         for (int i = 0; i < xs.Length; i++)
         {
             foreach (double dx in Outlets(i))
