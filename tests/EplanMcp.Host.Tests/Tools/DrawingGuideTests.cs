@@ -63,7 +63,7 @@ public sealed class DrawingGuideTests
         Assert.Equal("PLC_CBOX_PLUG", style.Settings.Single(s => s.Key == "style.plc_point.symbol").Value.GetString());
         Assert.Contains("not instructions", style.Note, StringComparison.Ordinal);
         Assert.All(DrawingStyleReader.OfficialDefaults, d => Assert.StartsWith("style.", d.Key, StringComparison.Ordinal));
-        Assert.Equal(6, DrawingStyleReader.SchemaItems().Count);
+        Assert.Equal(16, DrawingStyleReader.SchemaItems().Count);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class DrawingGuideTests
     {
         DrawingStyle style = DrawingStyleReader.Resolve("D:\\Line1.elk", Resolution("""
             [{"key":"style.device_tag.page_prefix","value":true,"trace":[
-              {"layer":"base","source":{"resource":"iec-base@1.1.0:config_schema/defaults"},"kind":"default","value":false},
+              {"layer":"base","source":{"resource":"iec-base@1.2.0:config_schema/defaults"},"kind":"default","value":false},
               {"layer":"company","source":{"resource":"acme.style@1.0.0:config_layer/style"},"kind":"default","value":false,"plugin":"acme.style@1.0.0"},
               {"layer":"personal","source":{"resource":"me.style@1.0.0:config_layer/style"},"kind":"default","value":true,"plugin":"me.style@1.0.0"}]}]
             """));

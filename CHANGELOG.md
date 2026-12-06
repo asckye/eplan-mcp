@@ -16,6 +16,7 @@
 - 作图风格配置：iec-base 升为 1.1.0，`config_schema/defaults` 新增 6 个 `style.*` 键，默认值即官方 EES 的做法；配置层新增 `personal`（个人，排在公司之后、柜体类型之前），只能给 `style.*` 键的默认值，不能改规则检查和安全策略。新工具 `eplan_pack_style_set`（只在 `full` 档位）把公司或个人风格写进开发包，经 `eplan_pack_build` 和 `eplan_pack_enable` 启用后对所有项目生效。
 - Claude Code 插件新增 Skill `profile-from-project`：按页面类型分层抽样代表页，产出风格对照表，工程师确认后打包成风格插件；`schematic-drawing` 改为先读项目风格、先模仿同项目同类页。
 - `eplan_page_review` 新增三项"去 AI 味"检测（只出 warning 或 info，不影响 error 计数）：`blank_black_box`（没有部件、盒内只有设备端子的黑盒；标识字母码属于电机、开关、指示灯、继电器、断路器、熔断器、端子等有标准符号的器件为 warning，`PH` 显示屏和其他设备为 info；字母码体系取 `style.letter_codes`）、`decoration`（原理图页绘图区里的大标题 `title_text` 和免责/装饰框 `note_frame`，只看打印图层，阈值插件键 `review.layout.title_text_height_mm`、`review.layout.frame_area_percent`）、`duplicate_plc_comment`（同页不同通道的 PLC 点注释相同；同一通道或地址的点、备用、电源名和空注释不算；占位写法为 warning，其他为 info）
+- 作图风格配置：iec-base 升为 1.2.0，新增 10 个 `style.*` 键，供下一步的回路积木 `eplan_circuit_create`（ADR-0071）使用：分配端子两排的 y、QUATTRO 首端子和其余端子的符号、分配端子/动力端子/PE 端子部件、动力线截面、电机保护方式（电机保护开关，或断路器加热继电器）和现场位置。部件键没有默认值（缺部件时积木会拒绝，不会画成不挂部件的符号），其余默认值取官方 EES 的做法。
 
 ### 变更
 

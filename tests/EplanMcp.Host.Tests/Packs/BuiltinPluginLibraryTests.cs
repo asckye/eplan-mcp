@@ -40,7 +40,7 @@ public sealed class BuiltinPluginLibraryTests
             await state.WriteAsync(current with { Enabled = [new(entry.Id, entry.Version)] }, revision, TestContext.Current.CancellationToken);
             PluginResolution resolved = await new PluginResolver(packs).ResolveAsync(TestContext.Current.CancellationToken);
             Assert.Empty(resolved.Warnings);
-            Assert.Equal(["iec-base@1.1.0"], resolved.Plugins);
+            Assert.Equal(["iec-base@1.2.0"], resolved.Plugins);
             Assert.Equal("TDEF", resolved.Values.EnumerateArray().Single(value => value.GetProperty("key").GetString() == "defaults.strip_definition.symbol").GetProperty("value").GetString());
             Assert.Equal(0, resolved.Values.EnumerateArray().Single(value => value.GetProperty("key").GetString() == "defaults.strip_definition.variant").GetProperty("value").GetInt32());
             var interruption = Assert.Single(resolved.Values.EnumerateArray(), value => value.GetProperty("key").GetString() == "defaults.interruption.symbol");

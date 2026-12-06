@@ -77,3 +77,4 @@
 | [0068](0068-mcp-prompts-and-engineering-skills.md) | 用 MCP Prompts 和随插件分发的 Skills 提供工程场景入口（审图、按标准画图、BOM 体检、PLC I/O 核对） | Accepted | 双向门 |
 | [0069](0069-circuit-trace-semantics.md) | 电路追踪 `eplan_circuit_trace` 的遍历语义（按连接点名推断触点和主极，标 inferred） | Accepted |
 | [0070](0070-model-agnostic-drawing-guide-and-style-layers.md) | 任何模型都能读到的画图参考（`eplan_drawing_guide_get` 与 `eplanmcp://drawing` 资源）、45 个工具的 `drawing` 档位、只管风格的 `personal` 配置层 | Accepted（2026-12-05） | 双向门 |
+| [0071](0071-circuit-blocks.md) | 用一个工具 `eplan_circuit_create` 一次画出电位分配页和电机回路（单事务、部件必填、默认值全走插件配置） | Accepted（2026-12-05） | 双向门 |

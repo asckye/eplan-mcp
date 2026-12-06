@@ -2,7 +2,7 @@
   "apiVersion": "eplanmcp.pack/v2",
   "kind": "config_schema",
   "metadata": { "name": "defaults" },
-  "origin": { "note": "api-notes A83; style.* keys ADR-0070, each default is what the official EES sample projects do" },
+  "origin": { "note": "api-notes A83; style.* keys ADR-0070 and ADR-0071, each default is what the official EES sample projects do (EES_stacking_iec =GAB/5 distribution rows, A123/A124 QUATTRO symbols); part keys have no default" },
   "spec": {
     "items": {
       "defaults.interruption.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] },
@@ -10,10 +10,20 @@
       "defaults.strip_definition.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "cabinet_type", "project", "cabinet"] },
       "style.control_wire.cross_section_mm2": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0.14, "max": 10, "default": 1 },
       "style.device_tag.page_prefix": { "type": "boolean", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": false },
+      "style.distribution.lower_row_y": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 20, "max": 280, "default": 84 },
+      "style.distribution.upper_row_y": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 20, "max": 280, "default": 264 },
+      "style.distribution_terminal.first_symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": "X4_B_1" },
+      "style.distribution_terminal.part": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"] },
       "style.distribution_terminal.spare_per_group": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0, "max": 20, "default": 0 },
+      "style.distribution_terminal.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": "X4_B_2" },
+      "style.field_location": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": "M" },
       "style.letter_codes": { "type": "choice", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "enum": ["iec-81346-2", "iec-81346-2-2009", "nfpa-79"], "default": "iec-81346-2" },
+      "style.motor_feeder.protection": { "type": "choice", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "enum": ["motor_protection_switch", "breaker_overload"], "default": "motor_protection_switch" },
+      "style.pe_terminal.part": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"] },
       "style.plc_point.symbol": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "default": "PLC_CBOX_PLUG" },
-      "style.plc_point.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0, "max": 7, "default": 2 }
+      "style.plc_point.variant": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0, "max": 7, "default": 2 },
+      "style.power_terminal.part": { "type": "text", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"] },
+      "style.power_wire.cross_section_mm2": { "type": "number", "required": false, "allowedLayers": ["base", "company", "personal", "cabinet_type", "project", "cabinet"], "min": 0.14, "max": 240 }
     }
   }
 }

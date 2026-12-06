@@ -28924,6 +28924,11 @@
         "apiNotes": [],
         "tests": [
           {
+            "name": "CircuitPlannerTests",
+            "size": "Small",
+            "file": "tests/EplanMcp.Bridge.Core.Tests/Operations/CircuitPlannerTests.cs"
+          },
+          {
             "name": "DevicePlaceOperationTests",
             "size": "Small",
             "file": "tests/EplanMcp.Bridge.Core.Tests/Operations/DevicePlaceOperationTests.cs"

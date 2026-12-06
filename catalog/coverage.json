@@ -2521,7 +2521,7 @@
       "dependencies": 16,
       "actions": 0,
       "spec": "docs/tools/eplan_part_search.md",
-      "small": 3,
+      "small": 4,
       "medium": 2,
       "large": 8,
       "apiNotes": [],

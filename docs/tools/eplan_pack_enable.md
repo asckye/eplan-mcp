@@ -36,4 +36,4 @@
 
 ## 7. 测试
 Small：参数、精确审批文本。Medium：启停、保序、重复请求、未安装版本、拒绝、revision 竞争、查询标记。
-无需 Large。可运行任务：安装 `iec-base@1.1.0` 后调用 `{"plugin":"iec-base","version":"1.1.0","enabled":true}`，在 EPLAN 批准，再用 `eplan_pack_list` 核对标记。
+无需 Large。可运行任务：安装 `iec-base@1.2.0` 后调用 `{"plugin":"iec-base","version":"1.2.0","enabled":true}`，在 EPLAN 批准，再用 `eplan_pack_list` 核对标记。
