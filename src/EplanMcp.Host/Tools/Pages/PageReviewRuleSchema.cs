@@ -11,26 +11,34 @@ internal static class PageReviewRuleSchema
         JsonNode output = JsonNode.Parse(tool.OutputSchema!.Value.GetRawText())!;
         JsonNode properties = output["properties"]!;
         output["required"]!.AsArray().Add("layout");
-        properties["layout"] = JsonNode.Parse("""
-            {
-              "type":"object","additionalProperties":false,
-              "required":["parallelSpacingMm","minimumTextHeightMm","marginMm","sources"],
-              "properties":{
-                "parallelSpacingMm":{"type":["number","null"]},
-                "minimumTextHeightMm":{"type":"number"},
-                "marginMm":{"type":"number"},
-                "sources":{
-                  "type":"object","additionalProperties":false,
-                  "required":["parallelSpacingMm","minimumTextHeightMm","marginMm"],
-                  "properties":{
-                    "parallelSpacingMm":{"$ref":"#/$defs/layoutSource"},
-                    "minimumTextHeightMm":{"$ref":"#/$defs/layoutSource"},
-                    "marginMm":{"$ref":"#/$defs/layoutSource"}
-                  }
-                }
-              }
-            }
-            """);
+        var layoutRequired = new JsonArray();
+        var layoutProperties = new JsonObject();
+        var sourcesRequired = new JsonArray();
+        var sourcesProperties = new JsonObject();
+        foreach (PageReviewLayout.LayoutField field in PageReviewLayout.Fields)
+        {
+            layoutRequired.Add(field.Member);
+            layoutProperties[field.Member] = field.Nullable
+                ? new JsonObject { ["type"] = new JsonArray("number", "null") }
+                : new JsonObject { ["type"] = "number" };
+            sourcesRequired.Add(field.Member);
+            sourcesProperties[field.Member] = new JsonObject { ["$ref"] = "#/$defs/layoutSource" };
+        }
+        layoutRequired.Add("sources");
+        layoutProperties["sources"] = new JsonObject
+        {
+            ["type"] = "object",
+            ["additionalProperties"] = false,
+            ["required"] = sourcesRequired,
+            ["properties"] = sourcesProperties,
+        };
+        properties["layout"] = new JsonObject
+        {
+            ["type"] = "object",
+            ["additionalProperties"] = false,
+            ["required"] = layoutRequired,
+            ["properties"] = layoutProperties,
+        };
         output["$defs"]!["layoutSource"] = JsonNode.Parse("""{"type":"string","pattern":"^(config|default|plugin:[a-z0-9]+(?:[.-][a-z0-9]+)*)$"}""");
         JsonNode issue = properties["issues"]!["items"]!["properties"]!;
         issue["code"] = new JsonObject { ["anyOf"] = new JsonArray(issue["code"]!.DeepClone(), JsonNode.Parse("""{"type":"string","pattern":"^rule(?:_unknown)?:[^/]+/[^/]+$"}""")) };

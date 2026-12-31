@@ -6,6 +6,20 @@ namespace EplanMcp.Host.Tools;
 
 internal sealed class PageReviewLayout
 {
+    internal readonly record struct LayoutField(string Key, string Member, bool Positive = false, bool Nullable = false);
+
+    internal static readonly LayoutField[] Fields =
+    [
+        new("review.layout.parallel_spacing_mm", "parallelSpacingMm", Nullable: true),
+        new("review.layout.minimum_text_height_mm", "minimumTextHeightMm", Positive: true),
+        new("review.layout.margin_mm", "marginMm"),
+        new("review.layout.content_width_percent", "contentWidthPercent"),
+        new("review.layout.centroid_offset_percent", "centroidOffsetPercent"),
+        new("review.layout.text_clearance_mm", "textClearanceMm"),
+        new("review.layout.title_text_height_mm", "titleTextHeightMm", Positive: true),
+        new("review.layout.frame_area_percent", "frameAreaPercent", Positive: true),
+    ];
+
     private readonly Dictionary<string, string> _plugins = new(StringComparer.Ordinal);
     internal JsonObject Values { get; } = new();
     internal List<string> Warnings { get; } = [];
@@ -15,14 +29,10 @@ internal sealed class PageReviewLayout
     internal static PageReviewLayout Read(PluginResolution resolution, bool scratch)
     {
         var layout = new PageReviewLayout();
-        Add("review.layout.parallel_spacing_mm", "parallelSpacingMm");
-        Add("review.layout.minimum_text_height_mm", "minimumTextHeightMm", positive: true);
-        Add("review.layout.margin_mm", "marginMm");
-        Add("review.layout.content_width_percent", "contentWidthPercent");
-        Add("review.layout.centroid_offset_percent", "centroidOffsetPercent");
-        Add("review.layout.text_clearance_mm", "textClearanceMm");
-        Add("review.layout.title_text_height_mm", "titleTextHeightMm", positive: true);
-        Add("review.layout.frame_area_percent", "frameAreaPercent", positive: true);
+        foreach (LayoutField field in Fields)
+        {
+            Add(field.Key, field.Member, field.Positive);
+        }
         // ADR-0070 style key: blank_black_box reads letter codes in the project's system; a style value, so no sign-off.
         if (PluginConsumerDefaults.Value(resolution, "style.letter_codes") is { ValueKind: JsonValueKind.String } letters && letters.GetString() is "iec-81346-2" or "iec-81346-2-2009" or "nfpa-79")
         { layout.LetterCodes = letters.GetString(); }

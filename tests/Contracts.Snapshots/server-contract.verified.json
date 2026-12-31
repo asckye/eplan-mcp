@@ -17191,6 +17191,11 @@
               "parallelSpacingMm",
               "minimumTextHeightMm",
               "marginMm",
+              "contentWidthPercent",
+              "centroidOffsetPercent",
+              "textClearanceMm",
+              "titleTextHeightMm",
+              "frameAreaPercent",
               "sources"
             ],
             "properties": {
@@ -17206,13 +17211,33 @@
               "marginMm": {
                 "type": "number"
               },
+              "contentWidthPercent": {
+                "type": "number"
+              },
+              "centroidOffsetPercent": {
+                "type": "number"
+              },
+              "textClearanceMm": {
+                "type": "number"
+              },
+              "titleTextHeightMm": {
+                "type": "number"
+              },
+              "frameAreaPercent": {
+                "type": "number"
+              },
               "sources": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
                   "parallelSpacingMm",
                   "minimumTextHeightMm",
-                  "marginMm"
+                  "marginMm",
+                  "contentWidthPercent",
+                  "centroidOffsetPercent",
+                  "textClearanceMm",
+                  "titleTextHeightMm",
+                  "frameAreaPercent"
                 ],
                 "properties": {
                   "parallelSpacingMm": {
@@ -17222,6 +17247,21 @@
                     "$ref": "#/$defs/layoutSource"
                   },
                   "marginMm": {
+                    "$ref": "#/$defs/layoutSource"
+                  },
+                  "contentWidthPercent": {
+                    "$ref": "#/$defs/layoutSource"
+                  },
+                  "centroidOffsetPercent": {
+                    "$ref": "#/$defs/layoutSource"
+                  },
+                  "textClearanceMm": {
+                    "$ref": "#/$defs/layoutSource"
+                  },
+                  "titleTextHeightMm": {
+                    "$ref": "#/$defs/layoutSource"
+                  },
+                  "frameAreaPercent": {
                     "$ref": "#/$defs/layoutSource"
                   }
                 }
